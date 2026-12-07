@@ -1,9 +1,13 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useMemo } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { PLAN_CATALOG, PUBLIC_PLAN_IDS } from '../../lib/plans.js';
 import PlanCard from '../../components/plans/PlanCard.jsx';
-import UpgradeDialog from '../../components/plans/UpgradeDialog.jsx';
-import { useNavigate } from 'react-router-dom';
+import { useToast } from '../../context/ToastContext.jsx';
+import {
+  buildContactMessage,
+  buildPassRequestMessage,
+  buildWhatsAppUrl,
+} from '../../lib/whatsapp.js';
 
 const FAQ = [
   { q: 'Que se passe-t-il à la fin de mon Pass ?', a: "À l'expiration, une période de grâce de 30 jours s'applique, puis les limites du plan gratuit reprennent. Aucune donnée n'est supprimée ; les fonctions premium se verrouillent." },
@@ -13,10 +17,17 @@ const FAQ = [
   { q: 'Mes données sont-elles supprimées ?', a: "Non. Aucune donnée n'est supprimée à l'expiration. Seules les fonctions premium sont verrouillées jusqu'à réactivation." },
 ];
 
+const PLAN_LABELS = {
+  free: 'Gratuit',
+  event_pass: 'Pass Événement',
+  pro: 'Pro',
+};
+
+const REDIRECT_NOTICE = 'Vous allez être redirigé vers WhatsApp pour finaliser votre souscription.';
+
 export default function Tarifs() {
   const navigate = useNavigate();
-  const [upgradeOpen, setUpgradeOpen] = useState(false);
-  const [upgradePlan, setUpgradePlan] = useState('event_pass');
+  const toast = useToast();
 
   const plans = useMemo(() => PUBLIC_PLAN_IDS.map((id) => PLAN_CATALOG[id]).filter(Boolean), []);
 
@@ -43,33 +54,34 @@ export default function Tarifs() {
         {plans.map((plan) => {
           const highlighted = plan.id === 'event_pass';
           const price = plan.priceFcfa === null ? null : plan.priceFcfa;
+          const planName = PLAN_LABELS[plan.id] || plan.id;
           let ctaLabel = 'Commencer gratuitement';
-          if (plan.id === 'event_pass') ctaLabel = 'Choisir le Pass';
-          if (plan.id === 'pro') ctaLabel = 'Nous contacter';
+          let ctaHref = null;
+          let onCta = () => navigate('/dashboard/creer');
+
+          if (plan.id === 'event_pass') {
+            ctaLabel = 'Choisir le pass';
+            ctaHref = buildWhatsAppUrl(
+              buildPassRequestMessage(planName, price),
+            );
+            onCta = () => toast.info(REDIRECT_NOTICE);
+          }
+          if (plan.id === 'pro') {
+            ctaLabel = 'Nous contacter';
+            ctaHref = buildWhatsAppUrl(buildContactMessage());
+            onCta = () => toast.info(REDIRECT_NOTICE);
+          }
+
           return (
             <PlanCard
               key={plan.id}
-              title={plan.id === 'free' ? 'Gratuit' : plan.id === 'event_pass' ? 'Pass Événement' : 'Pro'}
+              title={planName}
               subtitle={plan.id === 'free' ? 'Pour découvrir Célébra' : plan.id === 'event_pass' ? 'Pour votre mariage, baptême ou anniversaire' : 'Pour les organisateurs, photographes et salles de fêtes'}
               priceFcfa={price}
               highlighted={highlighted}
               ctaLabel={ctaLabel}
-              onCta={() => {
-                if (plan.id === 'free') {
-                  navigate('/dashboard/creer');
-                  return;
-                }
-                if (plan.id === 'event_pass') {
-                  setUpgradePlan('event_pass');
-                  setUpgradeOpen(true);
-                  return;
-                }
-                if (plan.id === 'pro') {
-                  setUpgradePlan('pro');
-                  setUpgradeOpen(true);
-                  return;
-                }
-              }}
+              ctaHref={ctaHref}
+              onCta={onCta}
               features={[
                 plan.id === 'free' ? '1 événement actif' : plan.id === 'event_pass' ? '1 événement par pass' : '50 événements actifs (usage raisonnable)',
                 `${plan.limits.maxPhotosPerEvent} photos par événement`,
@@ -148,7 +160,6 @@ export default function Tarifs() {
           <Link to="/contact" className="btn-outline">Contact</Link>
         </div>
       </section>
-    <UpgradeDialog open={upgradeOpen} onClose={() => setUpgradeOpen(false)} planRequested={upgradePlan} />
   </div>
 );
 }

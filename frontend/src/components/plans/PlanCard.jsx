@@ -1,4 +1,4 @@
-export default function PlanCard({ title, subtitle, priceFcfa, features = [], ctaLabel, onCta, highlighted = false, className = '' }) {
+export default function PlanCard({ title, subtitle, priceFcfa, features = [], ctaLabel, ctaHref, onCta, highlighted = false, className = '' }) {
   const priceLabel = priceFcfa === null || priceFcfa === undefined ? 'Bientôt' : `${priceFcfa.toLocaleString('fr-FR')} FCFA`;
   return (
     <div className={`card p-6 flex flex-col ${highlighted ? 'ring-2 ring-celebra-gold' : ''} ${className}`}>
@@ -12,7 +12,19 @@ export default function PlanCard({ title, subtitle, priceFcfa, features = [], ct
         ))}
       </ul>
       {ctaLabel && (
-        <button className={highlighted ? 'btn-primary mt-4' : 'btn-outline mt-4'} onClick={onCta}>{ctaLabel}</button>
+        ctaHref ? (
+          <a
+            className={`${highlighted ? 'btn-primary' : 'btn-outline'} mt-4`}
+            href={ctaHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={onCta}
+          >
+            {ctaLabel}
+          </a>
+        ) : (
+          <button className={highlighted ? 'btn-primary mt-4' : 'btn-outline mt-4'} onClick={onCta}>{ctaLabel}</button>
+        )
       )}
     </div>
   );
