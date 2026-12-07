@@ -21,10 +21,8 @@ const SAMPLES = {
   mariage: {
     groomName: 'Ibrahima',
     brideName: 'Aminata',
-    timeline: [{ time: '10:00', title: 'Ceremonie', description: 'Echange des voeux' }],
     dressCode: 'Elegant',
     practicalInfo: 'Parking disponible sur place.',
-    giftList: ['Service de table', 'Linge de maison'],
     contacts: [{ label: 'Telephone', value: '+221771234567' }],
   },
   anniversaire: {
@@ -69,7 +67,6 @@ const SAMPLES = {
     babyName: 'Bebe',
     parentsMessage: 'Nous vous attendons.',
     practicalInfo: 'A partir de 15h.',
-    giftList: ['Couches', 'Body'],
   },
   soiree: {
     partyType: 'concert',

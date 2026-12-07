@@ -43,10 +43,8 @@ export const CATEGORY_FIELDS = Object.freeze({
     fields: [
       { key: 'groomName', type: 'text', label: 'Nom du marie', maxLength: 120 },
       { key: 'brideName', type: 'text', label: 'Nom de la mariee', maxLength: 120 },
-      { key: 'timeline', type: 'program', label: 'Moments cles' },
       { key: 'dressCode', type: 'text', label: 'Code vestimentaire', maxLength: 160 },
       { key: 'practicalInfo', type: 'textarea', label: 'Informations pratiques' },
-      { key: 'giftList', type: 'list', label: 'Liste de cadeaux' },
       { key: 'contacts', type: 'contacts', label: 'Contacts' },
     ],
   },
@@ -139,7 +137,6 @@ export const CATEGORY_FIELDS = Object.freeze({
       { key: 'babyName', type: 'text', label: 'Prenom du bebe (facultatif)', maxLength: 80 },
       { key: 'parentsMessage', type: 'textarea', label: 'Message des parents' },
       { key: 'practicalInfo', type: 'textarea', label: 'Informations pratiques' },
-      { key: 'giftList', type: 'list', label: 'Liste de cadeaux' },
     ],
   },
 
