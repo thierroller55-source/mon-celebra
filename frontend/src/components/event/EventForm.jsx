@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import UpgradeDialog from '../plans/UpgradeDialog.jsx';
 import CategoryForm from '../form/CategoryForm.jsx';
 import MapPicker from '../map/MapPicker.jsx';
-import AddressSearch from '../map/AddressSearch.jsx';
 import { PLACE_TYPES } from '../../utils/constants.js';
 import { geoService } from '../../services/geo.service.js';
 import { templateService } from '../../services/template.service.js';
@@ -611,57 +610,21 @@ export default function EventForm({
       <section className="card space-y-4 p-6">
         <h2 className="font-semibold">{t('editor.placeSection')}</h2>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field htmlFor="locationLabel" label={t('editor.locationLabel')}>
-            <input
-              id="locationLabel"
-              name="locationLabel"
-              className="input"
-              value={form.locationLabel}
-              onChange={handleChange}
-            />
-          </Field>
-          <Field htmlFor="locationType" label={t('editor.locationType')}>
-            <select
-              id="locationType"
-              name="locationType"
-              className="input"
-              value={form.locationType}
-              onChange={handleChange}
-            >
-              {PLACE_TYPES.map((type) => (
-                <option key={type.value} value={type.value}>
-                  {type.label}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
-
-        <Field htmlFor="locationName" label={t('editor.locationName')}>
-          <input
-            id="locationName"
-            name="locationName"
+        <Field htmlFor="locationType" label={t('editor.locationType')}>
+          <select
+            id="locationType"
+            name="locationType"
             className="input"
-            value={form.locationName}
+            value={form.locationType}
             onChange={handleChange}
-          />
+          >
+            {PLACE_TYPES.map((type) => (
+              <option key={type.value} value={type.value}>
+                {type.label}
+              </option>
+            ))}
+          </select>
         </Field>
-
-        <div>
-          <p className="label mb-1">{t('editor.searchAddress')}</p>
-          <AddressSearch
-            onSelect={({ address, lat, lng }) => {
-              setLocationNote('');
-              setForm((f) => ({
-                ...f,
-                locationAddress: address,
-                latitude: lat.toFixed(6),
-                longitude: lng.toFixed(6),
-              }));
-            }}
-          />
-        </div>
 
         <div>
           <p className="label">{t('editor.mapPosition')}</p>
@@ -707,45 +670,6 @@ export default function EventForm({
         </Field>
 
         {locationNote && <p className="text-sm text-celebra-dark/70">{locationNote}</p>}
-
-        <Field htmlFor="locationAddress" label={t('editor.address')}>
-          <input
-            id="locationAddress"
-            name="locationAddress"
-            className="input"
-            value={form.locationAddress}
-            onChange={handleChange}
-          />
-        </Field>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field htmlFor="latitude" label={t('editor.latitude')}>
-            <input
-              id="latitude"
-              name="latitude"
-              type="number"
-              step="any"
-              min="-90"
-              max="90"
-              className="input"
-              value={form.latitude}
-              onChange={handleChange}
-            />
-          </Field>
-          <Field htmlFor="longitude" label={t('editor.longitude')}>
-            <input
-              id="longitude"
-              name="longitude"
-              type="number"
-              step="any"
-              min="-180"
-              max="180"
-              className="input"
-              value={form.longitude}
-              onChange={handleChange}
-            />
-          </Field>
-        </div>
       </section>
 
       <section className="card space-y-4 p-6">
