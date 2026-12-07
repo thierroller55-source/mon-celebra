@@ -44,7 +44,7 @@ export default function EventEdit() {
 
   const handleSubmit = async (
     payload,
-    { posterFile, removePoster, posterQr, rightsConfirmed },
+    { posterFile, removePoster, posterQr, rightsConfirmed, music },
   ) => {
     setError('');
     setFieldErrors({});
@@ -76,6 +76,23 @@ export default function EventEdit() {
       if (posterResult?.posterQrReadable === false) {
         toast.info(t('poster.readabilityWarning'));
       }
+
+      if (music?.file) {
+        await eventService.uploadMusic(id, {
+          file: music.file,
+          duration: music.duration,
+        });
+      } else if (music?.url) {
+        await eventService.uploadMusic(id, {
+          url: music.url,
+          filename: music.filename,
+          duration: music.duration,
+          mimeType: music.mimeType,
+        });
+      } else if (music?.remove) {
+        await eventService.removeMusic(id);
+      }
+
       navigate(`/dashboard/evenements/${id}`);
     } catch (err) {
       setFieldErrors(getFieldErrors(err));

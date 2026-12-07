@@ -67,6 +67,53 @@ export async function uploadImage(buffer, { folder = 'moncelebra', extension = '
   return uploadToLocal(buffer, { extension });
 }
 
+function uploadAudioToCloudinary(buffer, { folder }) {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinaryV2.uploader.upload_stream(
+      // Cloudinary range l'audio sous la ressource "video".
+      { folder, resource_type: 'video' },
+      (error, result) => {
+        if (error) return reject(error);
+        return resolve({
+          url: result.secure_url,
+          publicId: result.public_id,
+          provider: 'cloudinary',
+        });
+      },
+    );
+    stream.end(buffer);
+  });
+}
+
+/**
+ * Stocke un fichier audio et renvoie son URL publique + identifiant.
+ * Cloudinary (resource_type "video") en production, local sinon.
+ */
+export async function uploadAudio(buffer, { folder = 'moncelebra/music', extension = 'mp3' } = {}) {
+  if (env.cloudinary.enabled) {
+    return uploadAudioToCloudinary(buffer, { folder });
+  }
+  return uploadToLocal(buffer, { extension });
+}
+
+/** Supprime un fichier audio stocke (Cloudinary "video" ou fichier local). */
+export async function deleteAudio(publicId) {
+  if (!publicId) return false;
+
+  if (env.cloudinary.enabled) {
+    const result = await cloudinaryV2.uploader.destroy(publicId, { resource_type: 'video' });
+    return result.result === 'ok';
+  }
+
+  const safeName = path.basename(publicId);
+  try {
+    await fs.unlink(path.join(env.uploadDir, safeName));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Recupere les octets d'une image stockee (locale ou distante) afin de la
  * restituer via l'API, par exemple pour un acces same-origin (proxy affiche).

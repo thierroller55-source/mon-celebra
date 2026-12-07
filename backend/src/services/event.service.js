@@ -6,7 +6,7 @@ import { Template } from '../models/Template.js';
 import { ApiError } from '../utils/ApiError.js';
 import { generateUniqueEventSlug } from './slug.service.js';
 import { processImage, processPoster } from './image.service.js';
-import { uploadImage, deleteImage } from './storage.service.js';
+import { uploadImage, deleteImage, deleteAudio } from './storage.service.js';
 import { deletePosterAssets, removeEventPoster } from './poster.service.js';
 import {
   countActiveEventPasses,
@@ -191,6 +191,11 @@ export async function deleteEvent(event) {
   await Promise.allSettled(publicIds.map((id) => deleteImage(id)));
   await deletePosterAssets(event);
 
+  const music = event.settings?.music;
+  if (music?.publicId && music.provider !== 'external') {
+    await deleteAudio(music.publicId).catch(() => {});
+  }
+
   await Promise.all([
     Rsvp.deleteMany({ eventId: event._id }),
     GuestbookMessage.deleteMany({ eventId: event._id }),
@@ -294,7 +299,14 @@ export async function duplicateEvent(ownerId, event) {
     program: event.program ? JSON.parse(JSON.stringify(event.program)) : [],
     details: event.details ? JSON.parse(JSON.stringify(event.details)) : {},
     visibility: event.visibility,
-    settings: event.settings ? JSON.parse(JSON.stringify(event.settings)) : {},
+    settings: event.settings
+      ? (() => {
+          const settings = JSON.parse(JSON.stringify(event.settings));
+          delete settings.music;
+          delete settings.musicUrl;
+          return settings;
+        })()
+      : {},
     status: EVENT_STATUS.DRAFT,
   });
 

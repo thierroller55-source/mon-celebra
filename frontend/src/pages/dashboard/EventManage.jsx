@@ -12,11 +12,15 @@ import {
   MessageSquare,
   Eye,
   Pencil,
+  Share2,
 } from 'lucide-react';
 import { eventService } from '../../services/event.service.js';
 import { getErrorMessage } from '../../services/api.js';
 import { useToast } from '../../context/ToastContext.jsx';
+import { useTranslation } from 'react-i18next';
 import PosterDownload from '../../components/event/PosterDownload.jsx';
+import { copyText } from '../../lib/clipboard.js';
+import { publicEventUrl } from '../../lib/poster.js';
 
 const RESPONSE_LABELS = { yes: 'Oui', no: 'Non', maybe: 'Peut-etre' };
 const HOST_RESPONSE_LABELS = { accepted: 'Accepte', declined: 'Refuse' };
@@ -40,6 +44,7 @@ function formatDate(value) {
 export default function EventManage() {
   const { id } = useParams();
   const toast = useToast();
+  const { t } = useTranslation();
 
   const [event, setEvent] = useState(null);
   const [rsvps, setRsvps] = useState([]);
@@ -84,6 +89,22 @@ export default function EventManage() {
     } catch (err) {
       toast.error(getErrorMessage(err));
     }
+  };
+
+  const handleShareLink = async () => {
+    if (!event) return;
+    const url = publicEventUrl(event.slug);
+    if (navigator.share && (!navigator.canShare || navigator.canShare({ url }))) {
+      try {
+        await navigator.share({ title: event.title, url });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    const ok = await copyText(url);
+    if (ok) toast.success(t('common.linkCopiedSuccess'));
+    else toast.error(t('common.copyFailed'));
   };
 
   const handleModerate = async (msgId, status) => {
@@ -173,6 +194,9 @@ export default function EventManage() {
               <ExternalLink size={15} /> Voir la page
             </Link>
           )}
+          <button type="button" className="btn-outline" onClick={handleShareLink}>
+            <Share2 size={15} /> {t('common.share')}
+          </button>
         </div>
       </div>
 

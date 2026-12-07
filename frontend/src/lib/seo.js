@@ -14,6 +14,11 @@ function upsertMeta(attr, key, content) {
   el.setAttribute('content', content);
 }
 
+function removeMeta(attr, key) {
+  const el = document.head.querySelector(`meta[${attr}="${key}"]`);
+  if (el) el.remove();
+}
+
 function upsertLink(rel, href, hreflang) {
   const selector = hreflang
     ? `link[rel="${rel}"][hreflang="${hreflang}"]`
@@ -35,15 +40,42 @@ export function applyEventSeo(event) {
   const pageUrl = `${PUBLIC_BASE}/${lang}/e/${slug}`;
   const title = event?.title || APP_NAME;
   const description = event?.tagline || event?.description || title;
+  const image =
+    event?.poster?.composedUrl ||
+    event?.poster?.sourceUrl ||
+    event?.mainImage?.url ||
+    event?.design?.coverImage?.url ||
+    `${PUBLIC_BASE}/og-default.png`;
+  const isDefaultImage = !(
+    event?.poster?.composedUrl ||
+    event?.poster?.sourceUrl ||
+    event?.mainImage?.url ||
+    event?.design?.coverImage?.url
+  );
 
   document.title = title;
   upsertMeta('name', 'description', description);
+  upsertMeta('property', 'og:site_name', APP_NAME);
   upsertMeta('property', 'og:title', title);
   upsertMeta('property', 'og:description', description);
   upsertMeta('property', 'og:type', 'article');
   upsertMeta('property', 'og:url', pageUrl);
   upsertMeta('property', 'og:locale', lang);
-  if (event?.mainImage?.url) upsertMeta('property', 'og:image', event.mainImage.url);
+  upsertMeta('property', 'og:image', image);
+  upsertMeta('property', 'og:image:alt', title);
+  upsertMeta('name', 'twitter:card', 'summary_large_image');
+  upsertMeta('name', 'twitter:title', title);
+  upsertMeta('name', 'twitter:description', description);
+  upsertMeta('name', 'twitter:image', image);
+  upsertMeta('name', 'twitter:image:alt', title);
+
+  if (isDefaultImage) {
+    upsertMeta('property', 'og:image:width', '1200');
+    upsertMeta('property', 'og:image:height', '630');
+  } else {
+    removeMeta('property', 'og:image:width');
+    removeMeta('property', 'og:image:height');
+  }
 
   upsertLink('canonical', pageUrl);
   ['fr', 'en', 'wo'].forEach((code) =>

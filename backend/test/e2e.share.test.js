@@ -71,7 +71,11 @@ test('robot social : Open Graph complet pour un evenement public', async () => {
   assert.ok(html.includes('<meta property="og:locale" content="en_US">'));
   assert.ok(html.includes(`<link rel="canonical" href="${pageUrl}">`));
   assert.ok(html.includes('<meta name="robots" content="index, follow">'));
-  assert.ok(html.includes('<meta name="twitter:card" content="summary">'));
+  assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image">'));
+  // Aucune affiche : image de secours 1200x630 servie par le frontend.
+  assert.ok(html.includes(`<meta property="og:image" content="${env.clientUrl}/og-default.png">`));
+  assert.ok(html.includes('<meta property="og:image:width" content="1200">'));
+  assert.ok(html.includes('<meta property="og:image:height" content="630">'));
 });
 
 test('robot social : le titre est echappe (pas d injection HTML)', async () => {

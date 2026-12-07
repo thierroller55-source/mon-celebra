@@ -1,7 +1,7 @@
 import multer from 'multer';
 import { env } from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
-import { ALLOWED_IMAGE_MIME, QUOTAS } from '../config/constants.js';
+import { ALLOWED_AUDIO_MIME, ALLOWED_IMAGE_MIME, QUOTAS } from '../config/constants.js';
 import { PLAN_CATALOG, PLAN_IDS } from '../config/plans.js';
 
 const storage = multer.memoryStorage();
@@ -14,6 +14,18 @@ function fileFilter(req, file, cb) {
     ApiError.badRequest(
       "Format d'image non autorise. Formats acceptes : JPEG, PNG, WebP.",
       'INVALID_FILE_TYPE',
+    ),
+  );
+}
+
+function audioFilter(req, file, cb) {
+  if (ALLOWED_AUDIO_MIME.includes(file.mimetype)) {
+    return cb(null, true);
+  }
+  return cb(
+    ApiError.badRequest(
+      "Format audio non autorise. Formats acceptes : MP3, WAV, M4A, AAC, OGG.",
+      'INVALID_AUDIO_TYPE',
     ),
   );
 }
@@ -44,3 +56,12 @@ export const uploadMultiple = multer({
   fileFilter,
   limits: { fileSize: maxSize, files: galleryHardLimit },
 }).array('photos', galleryHardLimit);
+
+const audioMaxSize = QUOTAS.MAX_AUDIO_SIZE_MB * 1024 * 1024;
+
+/** Upload d'un fichier audio (champ "audio") pour la musique d'ambiance. */
+export const uploadAudio = multer({
+  storage,
+  fileFilter: audioFilter,
+  limits: { fileSize: audioMaxSize, files: 1 },
+}).single('audio');

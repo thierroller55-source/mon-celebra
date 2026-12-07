@@ -1,12 +1,26 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Eye, Trash2, Upload, Link2, Loader2, Settings2, Pencil } from 'lucide-react';
+import {
+  Plus,
+  Eye,
+  Trash2,
+  Upload,
+  Link2,
+  Loader2,
+  Settings2,
+  Pencil,
+  Share2,
+  Download,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useLocale, useLocalePath } from '../../context/LocaleContext.jsx';
+import { useToast } from '../../context/ToastContext.jsx';
 import { eventService } from '../../services/event.service.js';
 import { getErrorMessage } from '../../services/api.js';
 import { formatDate } from '../../lib/date.js';
+import { copyText } from '../../lib/clipboard.js';
+import { publicEventUrl, downloadBlob, posterFileName } from '../../lib/poster.js';
 
 const STATUS_CLASS = {
   published: 'bg-green-50 text-green-700',
@@ -17,6 +31,7 @@ const STATUS_CLASS = {
 export default function Dashboard() {
   const { user } = useAuth();
   const { t } = useTranslation();
+  const toast = useToast();
   const { locale } = useLocale();
   const lp = useLocalePath();
 
@@ -101,8 +116,49 @@ export default function Dashboard() {
     }
   };
 
-  const handleCopyLink = (event) => {
-    navigator.clipboard?.writeText(`${window.location.origin}/e/${event.slug}`);
+  const handleCopyLink = async (event) => {
+    const ok = await copyText(publicEventUrl(event.slug));
+    if (ok) {
+      toast.success(t('common.linkCopiedSuccess'));
+    } else {
+      toast.error(t('common.copyFailed'));
+    }
+  };
+
+  const handleShare = async (event) => {
+    const url = publicEventUrl(event.slug);
+    const shareData = {
+      title: event.title,
+      text: event.tagline || t('common.shareText'),
+      url,
+    };
+    if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    const ok = await copyText(url);
+    if (ok) {
+      toast.success(t('common.linkCopiedSuccess'));
+    } else {
+      toast.error(t('common.copyFailed'));
+    }
+  };
+
+  const handleDownloadPoster = async (event) => {
+    setBusyId(event._id);
+    try {
+      const blob = await eventService.fetchComposedPosterBlob(event._id);
+      downloadBlob(blob, posterFileName(event.slug, blob.type));
+      toast.success(t('poster.downloaded'));
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setBusyId(null);
+    }
   };
 
   return (
@@ -238,6 +294,29 @@ export default function Dashboard() {
                   >
                     <Link2 size={15} />
                   </button>
+                  <button
+                    type="button"
+                    className="btn-outline"
+                    onClick={() => handleShare(event)}
+                    title={t('common.share')}
+                  >
+                    <Share2 size={15} />
+                  </button>
+                  {event.mainImage?.url && (
+                    <button
+                      type="button"
+                      className="btn-outline"
+                      disabled={busyId === event._id}
+                      onClick={() => handleDownloadPoster(event)}
+                      title={t('common.downloadPoster')}
+                    >
+                      {busyId === event._id ? (
+                        <Loader2 className="animate-spin" size={15} />
+                      ) : (
+                        <Download size={15} />
+                      )}
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="btn-outline text-red-600"

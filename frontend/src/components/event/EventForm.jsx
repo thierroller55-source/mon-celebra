@@ -1,5 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Loader2, ImagePlus, X, LocateFixed, Link2, Loader, Crown, Check } from 'lucide-react';
+import {
+  Loader2,
+  ImagePlus,
+  X,
+  LocateFixed,
+  Link2,
+  Loader,
+  Crown,
+  Check,
+  Music,
+  Upload,
+  Trash2,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import UpgradeDialog from '../plans/UpgradeDialog.jsx';
 import CategoryForm from '../form/CategoryForm.jsx';
@@ -19,6 +31,43 @@ function toDateInput(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
   return date.toISOString().slice(0, 10);
+}
+
+function formatDuration(seconds) {
+  if (!Number.isFinite(seconds) || seconds <= 0) return '';
+  const total = Math.round(seconds);
+  const minutes = Math.floor(total / 60);
+  const rest = total % 60;
+  return `${minutes}:${String(rest).padStart(2, '0')}`;
+}
+
+const AUDIO_TYPES = [
+  'audio/mpeg',
+  'audio/mp3',
+  'audio/wav',
+  'audio/x-wav',
+  'audio/wave',
+  'audio/mp4',
+  'audio/x-m4a',
+  'audio/aac',
+  'audio/ogg',
+  'audio/webm',
+];
+
+const BLOCKED_AUDIO_HOSTS = [
+  'youtube.com',
+  'youtu.be',
+  'spotify.com',
+  'deezer.com',
+  'soundcloud.com',
+  'music.apple.com',
+];
+
+function readEventMusic(event) {
+  const music = event?.settings?.music;
+  if (music?.url) return music;
+  if (event?.settings?.musicUrl) return { url: event.settings.musicUrl };
+  return null;
 }
 
 function buildInitial(categorySlug, event = null) {
@@ -102,6 +151,23 @@ export default function EventForm({
   const [templatesLoading, setTemplatesLoading] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
 
+  const [musicFile, setMusicFile] = useState(null);
+  const [musicLink, setMusicLink] = useState('');
+  const [musicSavedUrl, setMusicSavedUrl] = useState('');
+  const [musicPreview, setMusicPreview] = useState(() => readEventMusic(event)?.url || '');
+  const [musicMeta, setMusicMeta] = useState(() => {
+    const music = readEventMusic(event);
+    return music
+      ? {
+          filename: music.filename || '',
+          duration: music.duration ?? null,
+          mimeType: music.mimeType || '',
+        }
+      : null;
+  });
+  const [musicRemove, setMusicRemove] = useState(false);
+  const [musicError, setMusicError] = useState('');
+
   useEffect(() => {
     setForm(buildInitial(categorySlug, event));
     setDetails(event?.details || {});
@@ -114,6 +180,23 @@ export default function EventForm({
     setRemovePoster(false);
     setLinkValue('');
     setLocationNote('');
+
+    const existingMusic = readEventMusic(event);
+    setMusicFile(null);
+    setMusicLink('');
+    setMusicSavedUrl('');
+    setMusicPreview(existingMusic?.url || '');
+    setMusicMeta(
+      existingMusic
+        ? {
+            filename: existingMusic.filename || '',
+            duration: existingMusic.duration ?? null,
+            mimeType: existingMusic.mimeType || '',
+          }
+        : null,
+    );
+    setMusicRemove(false);
+    setMusicError('');
   }, [categorySlug, event]);
 
   useEffect(
@@ -121,6 +204,13 @@ export default function EventForm({
       if (posterFile && posterPreview) URL.revokeObjectURL(posterPreview);
     },
     [posterFile, posterPreview],
+  );
+
+  useEffect(
+    () => () => {
+      if (musicPreview?.startsWith('blob:')) URL.revokeObjectURL(musicPreview);
+    },
+    [musicPreview],
   );
 
   useEffect(() => {
@@ -233,6 +323,85 @@ export default function EventForm({
     }
   };
 
+  const handleMusicSelect = (file) => {
+    if (!file) return;
+    if (file.type && !AUDIO_TYPES.includes(file.type)) {
+      setMusicError(t('music.invalidType'));
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      setMusicError(t('music.tooLarge'));
+      return;
+    }
+    if (musicPreview?.startsWith('blob:')) URL.revokeObjectURL(musicPreview);
+    const objectUrl = URL.createObjectURL(file);
+    setMusicFile(file);
+    setMusicSavedUrl('');
+    setMusicLink('');
+    setMusicRemove(false);
+    setMusicError('');
+    setMusicPreview(objectUrl);
+    setMusicMeta({ filename: file.name, duration: null, mimeType: file.type });
+
+    const audio = new Audio();
+    audio.preload = 'metadata';
+    audio.src = objectUrl;
+    audio.onloadedmetadata = () => {
+      const value = audio.duration;
+      setMusicMeta((meta) => ({
+        ...(meta || {}),
+        duration: Number.isFinite(value) && value > 0 ? value : null,
+      }));
+    };
+  };
+
+  const handleMusicLink = () => {
+    const value = musicLink.trim();
+    if (!value) return;
+    let parsed;
+    try {
+      parsed = new URL(value);
+    } catch {
+      setMusicError(t('music.invalidLink'));
+      return;
+    }
+    if (!['http:', 'https:'].includes(parsed.protocol)) {
+      setMusicError(t('music.invalidLink'));
+      return;
+    }
+    const host = parsed.hostname.replace(/^www\./i, '').toLowerCase();
+    const blocked = BLOCKED_AUDIO_HOSTS.some(
+      (domain) => host === domain || host.endsWith(`.${domain}`),
+    );
+    if (blocked) {
+      setMusicError(t('music.notDirect'));
+      return;
+    }
+    if (musicPreview?.startsWith('blob:')) URL.revokeObjectURL(musicPreview);
+    setMusicFile(null);
+    setMusicRemove(false);
+    setMusicError('');
+    setMusicSavedUrl(value);
+    setMusicPreview(value);
+    setMusicMeta({
+      filename: decodeURIComponent(parsed.pathname.split('/').pop() || ''),
+      duration: null,
+      mimeType: '',
+    });
+    setMusicLink('');
+  };
+
+  const handleMusicRemove = () => {
+    if (musicPreview?.startsWith('blob:')) URL.revokeObjectURL(musicPreview);
+    setMusicFile(null);
+    setMusicLink('');
+    setMusicSavedUrl('');
+    setMusicPreview('');
+    setMusicMeta(null);
+    setMusicRemove(true);
+    setMusicError('');
+  };
+
   const handlePosterSelect = (file) => {
     if (!file) return;
     const allowed = ['image/jpeg', 'image/png', 'image/webp'];
@@ -334,6 +503,14 @@ export default function EventForm({
       removePoster,
       posterQr,
       rightsConfirmed,
+      music: {
+        file: musicFile,
+        url: musicSavedUrl,
+        remove: musicRemove,
+        duration: musicMeta?.duration ?? null,
+        filename: musicMeta?.filename || '',
+        mimeType: musicMeta?.mimeType || '',
+      },
     });
   };
 
@@ -696,6 +873,88 @@ export default function EventForm({
           </div>
         ) : (
           <p className="text-sm text-celebra-dark/50">{t('editor.galleryHint')}</p>
+        )}
+      </section>
+
+      <section className="card space-y-4 p-6">
+        <h2 className="font-semibold">🎵 {t('music.sectionTitle')}</h2>
+        <p className="text-sm text-celebra-dark/60">{t('music.sectionHint')}</p>
+
+        <div>
+          <label htmlFor="musicFile" className="label">
+            {t('music.import')}
+          </label>
+          <input
+            id="musicFile"
+            type="file"
+            accept={AUDIO_TYPES.join(',')}
+            className="input"
+            onChange={(e) => handleMusicSelect(e.target.files?.[0])}
+          />
+          <p className="mt-1 text-xs text-celebra-dark/50">{t('music.formats')}</p>
+        </div>
+
+        <div>
+          <label htmlFor="musicLink" className="label">
+            {t('music.linkLabel')}
+          </label>
+          <div className="flex gap-2">
+            <input
+              id="musicLink"
+              className="input"
+              value={musicLink}
+              onChange={(e) => setMusicLink(e.target.value)}
+              placeholder={t('music.linkPlaceholder')}
+            />
+            <button
+              type="button"
+              className="btn-outline shrink-0"
+              onClick={handleMusicLink}
+              disabled={!musicLink.trim()}
+            >
+              <Link2 size={15} />
+              {t('music.useLink')}
+            </button>
+          </div>
+        </div>
+
+        {musicError && (
+          <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+            {musicError}
+          </p>
+        )}
+
+        {musicPreview && !musicRemove ? (
+          <div className="space-y-3 rounded-xl border border-celebra-dark/15 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="flex items-center gap-2 truncate text-sm font-medium">
+                <Music size={15} className="shrink-0 text-celebra-gold" />
+                <span className="truncate">{musicMeta?.filename || t('music.selected')}</span>
+              </p>
+              {musicMeta?.duration ? (
+                <span className="shrink-0 text-xs text-celebra-dark/50">
+                  {formatDuration(musicMeta.duration)}
+                </span>
+              ) : null}
+            </div>
+            <audio controls src={musicPreview} className="w-full" preload="metadata" />
+            <div className="flex flex-wrap gap-2">
+              <label htmlFor="musicFile" className="btn-outline cursor-pointer">
+                <Upload size={15} />
+                {t('music.replace')}
+              </label>
+              <button
+                type="button"
+                className="btn-outline text-red-600"
+                onClick={handleMusicRemove}
+              >
+                <Trash2 size={15} />
+                {t('music.remove')}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <p className="text-sm text-celebra-dark/50">{t('music.none')}</p>
         )}
       </section>
 

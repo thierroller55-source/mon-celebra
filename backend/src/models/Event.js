@@ -40,6 +40,23 @@ const designSchema = new mongoose.Schema(
   { _id: false },
 );
 
+const musicSchema = new mongoose.Schema(
+  {
+    url: { type: String, required: true },
+    publicId: { type: String, default: null },
+    provider: {
+      type: String,
+      enum: ['local', 'cloudinary', 'external'],
+      default: 'external',
+    },
+    filename: { type: String, trim: true, maxlength: 200 },
+    mimeType: { type: String, trim: true, maxlength: 100 },
+    duration: { type: Number, default: null, min: 0 },
+    updatedAt: { type: Date, default: null },
+  },
+  { _id: false },
+);
+
 const settingsSchema = new mongoose.Schema(
   {
     rsvpEnabled: { type: Boolean, default: true },
@@ -47,6 +64,7 @@ const settingsSchema = new mongoose.Schema(
     guestbookModeration: { type: Boolean, default: true },
     countdownEnabled: { type: Boolean, default: true },
     musicUrl: { type: String, default: null },
+    music: { type: musicSchema, default: undefined },
   },
   { _id: false },
 );

@@ -41,6 +41,9 @@ export function renderShareHtml({
   description,
   pageUrl,
   imageUrl = null,
+  imageWidth = null,
+  imageHeight = null,
+  imageAlt = null,
   language = 'fr',
   robots = 'index, follow',
 }) {
@@ -64,8 +67,14 @@ export function renderShareHtml({
 
   if (safeImage) {
     meta.push(`<meta property="og:image" content="${safeImage}">`);
-    meta.push(`<meta property="og:image:alt" content="${safeTitle}">`);
+    if (/^https:\/\//i.test(imageUrl)) {
+      meta.push(`<meta property="og:image:secure_url" content="${safeImage}">`);
+    }
+    if (imageWidth) meta.push(`<meta property="og:image:width" content="${imageWidth}">`);
+    if (imageHeight) meta.push(`<meta property="og:image:height" content="${imageHeight}">`);
+    meta.push(`<meta property="og:image:alt" content="${escapeHtml(imageAlt || safeTitle)}">`);
     meta.push(`<meta name="twitter:image" content="${safeImage}">`);
+    meta.push(`<meta name="twitter:image:alt" content="${escapeHtml(imageAlt || safeTitle)}">`);
   }
 
   return `<!doctype html>

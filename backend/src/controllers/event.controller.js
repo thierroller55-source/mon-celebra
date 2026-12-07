@@ -5,7 +5,7 @@ import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import * as eventService from '../services/event.service.js';
 import * as posterService from '../services/poster.service.js';
-import { fetchImageBytes } from '../services/storage.service.js';
+import { fetchImageBytes, uploadAudio, deleteAudio } from '../services/storage.service.js';
 import { notify } from '../services/notification.service.js';
 import { getEventEntitlements } from '../services/plan.service.js';
 
@@ -134,6 +134,145 @@ export const updateEventPosterSettings = asyncHandler(async (req, res) => {
 
 export const deleteEventPoster = asyncHandler(async (req, res) => {
   const event = await posterService.removeEventPoster(req.event);
+  res.json({ success: true, data: { event } });
+});
+
+const AUDIO_EXT_BY_MIME = {
+  'audio/mpeg': 'mp3',
+  'audio/mp3': 'mp3',
+  'audio/wav': 'wav',
+  'audio/x-wav': 'wav',
+  'audio/wave': 'wav',
+  'audio/mp4': 'm4a',
+  'audio/x-m4a': 'm4a',
+  'audio/aac': 'aac',
+  'audio/ogg': 'ogg',
+  'audio/webm': 'webm',
+};
+
+const BLOCKED_AUDIO_HOSTS = [
+  'youtube.com',
+  'youtu.be',
+  'spotify.com',
+  'deezer.com',
+  'soundcloud.com',
+  'music.apple.com',
+];
+
+function normalizeDuration(value) {
+  const duration = Number(value);
+  return Number.isFinite(duration) && duration > 0 ? duration : null;
+}
+
+function parseAudioLink(raw) {
+  let url;
+  try {
+    url = new URL(String(raw).trim());
+  } catch {
+    throw ApiError.badRequest('Lien audio invalide.', 'INVALID_AUDIO_URL');
+  }
+  if (!['http:', 'https:'].includes(url.protocol)) {
+    throw ApiError.badRequest('Le lien audio doit utiliser http ou https.', 'INVALID_AUDIO_URL');
+  }
+  const host = url.hostname.replace(/^www\./i, '').toLowerCase();
+  const isStreaming = BLOCKED_AUDIO_HOSTS.some(
+    (domain) => host === domain || host.endsWith(`.${domain}`),
+  );
+  if (isStreaming) {
+    throw ApiError.badRequest(
+      "Ce lien n'est pas un fichier audio direct. Utilisez un lien MP3, WAV ou M4A.",
+      'AUDIO_LINK_NOT_DIRECT',
+    );
+  }
+  return url;
+}
+
+/** Rejette un lien qui renvoie une page HTML plutot qu'un fichier audio. */
+async function assertDirectAudioLink(url) {
+  let response;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    response = await fetch(url, {
+      method: 'HEAD',
+      signal: controller.signal,
+      redirect: 'follow',
+    });
+  } catch {
+    // Serveur injoignable ou HEAD refuse : on ne bloque pas la sauvegarde.
+    return;
+  } finally {
+    clearTimeout(timer);
+  }
+  const type = (response.headers.get('content-type') || '').toLowerCase();
+  if (type.startsWith('text/html')) {
+    throw ApiError.badRequest(
+      "Ce lien ne pointe pas directement vers un fichier audio.",
+      'AUDIO_LINK_NOT_AUDIO',
+    );
+  }
+}
+
+export const uploadEventMusic = asyncHandler(async (req, res) => {
+  const event = req.event;
+  let music;
+
+  if (req.file) {
+    const extension = AUDIO_EXT_BY_MIME[req.file.mimetype] || 'mp3';
+    const stored = await uploadAudio(req.file.buffer, {
+      folder: `moncelebra/events/${event._id}/music`,
+      extension,
+    });
+    music = {
+      url: stored.url,
+      publicId: stored.publicId,
+      provider: stored.provider,
+      filename: req.file.originalname?.slice(0, 200) || null,
+      mimeType: req.file.mimetype,
+      duration: normalizeDuration(req.body?.duration),
+      updatedAt: new Date(),
+    };
+  } else {
+    const raw = req.body?.url;
+    if (!raw) {
+      throw ApiError.badRequest(
+        'Fournissez un fichier audio ou un lien.',
+        'NO_AUDIO',
+      );
+    }
+    const url = parseAudioLink(raw);
+    await assertDirectAudioLink(url.href);
+    music = {
+      url: url.href,
+      publicId: null,
+      provider: 'external',
+      filename: req.body?.filename?.slice(0, 200) || url.pathname.split('/').pop() || null,
+      mimeType: req.body?.mimeType || null,
+      duration: normalizeDuration(req.body?.duration),
+      updatedAt: new Date(),
+    };
+  }
+
+  const previous = event.settings?.music;
+  if (previous?.publicId && previous.provider !== 'external') {
+    await deleteAudio(previous.publicId).catch(() => {});
+  }
+
+  event.set('settings.music', music);
+  event.set('settings.musicUrl', music.url);
+  await event.save();
+  res.status(201).json({ success: true, data: { event } });
+});
+
+export const deleteEventMusic = asyncHandler(async (req, res) => {
+  const event = req.event;
+  const previous = event.settings?.music;
+  if (previous?.publicId && previous.provider !== 'external') {
+    await deleteAudio(previous.publicId).catch(() => {});
+  }
+  event.set('settings.music', undefined);
+  event.set('settings.musicUrl', null);
+  await event.save();
   res.json({ success: true, data: { event } });
 });
 

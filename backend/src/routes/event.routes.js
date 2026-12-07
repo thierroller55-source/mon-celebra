@@ -3,7 +3,7 @@ import { verifyToken } from '../middleware/auth.js';
 import { requireEventOwner } from '../middleware/ownership.js';
 import { validate } from '../middleware/validate.js';
 import { posterWriteLimiter } from '../middleware/rateLimiter.js';
-import { uploadMultiple, uploadPoster } from '../middleware/upload.js';
+import { uploadMultiple, uploadPoster, uploadAudio } from '../middleware/upload.js';
 import { createEventSchema, updateEventSchema } from '../validators/event.schema.js';
 import { posterImportSchema, posterSettingsSchema } from '../validators/poster.schema.js';
 import { guestbookModerationSchema } from '../validators/guestbook.schema.js';
@@ -34,6 +34,8 @@ import {
   uploadEventPoster,
   updateEventPosterSettings,
   deleteEventPoster,
+  uploadEventMusic,
+  deleteEventMusic,
 } from '../controllers/event.controller.js';
 import { getEventQr } from '../controllers/qrcode.controller.js';
 import { forbidPlanFieldsOnEvent } from '../middleware/planFieldsGuard.js';
@@ -75,6 +77,9 @@ router.put(
   updateEventPosterSettings,
 );
 router.delete('/:id/poster', requireEventOwner, posterWriteLimiter, deleteEventPoster);
+
+router.post('/:id/music', requireEventOwner, posterWriteLimiter, uploadAudio, uploadEventMusic);
+router.delete('/:id/music', requireEventOwner, deleteEventMusic);
 
 router.get('/:id/rsvp', requireEventOwner, listRsvp);
 router.get('/:id/rsvp/export', requireEventOwner, exportRsvp);

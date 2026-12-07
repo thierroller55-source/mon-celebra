@@ -9,9 +9,49 @@ import {
   renderShareHtml,
 } from '../services/share.service.js';
 
+const DEFAULT_SHARE_IMAGE = '/og-default.png';
+const DEFAULT_SHARE_IMAGE_WIDTH = 1200;
+const DEFAULT_SHARE_IMAGE_HEIGHT = 630;
+
 function eventPageUrl(event, slug) {
   const language = ['fr', 'en', 'wo'].includes(event?.language) ? event.language : 'fr';
   return `${env.clientUrl}/${language}/e/${encodeURIComponent(slug)}`;
+}
+
+/** Image de partage : affiche composee, affiche source, image principale, couverture. */
+function pickShareImage(event) {
+  return (
+    event?.poster?.composedUrl ||
+    event?.poster?.sourceUrl ||
+    event?.mainImage?.url ||
+    event?.design?.coverImage?.url ||
+    null
+  );
+}
+
+/** Description courte et dynamique, a defaut la description du site. */
+function buildShareDescription(event) {
+  if (event?.tagline) return event.tagline;
+  if (event?.description) return event.description;
+
+  const details = event?.details || {};
+  const couple =
+    details.groomName && details.brideName
+      ? `${details.groomName} & ${details.brideName}`
+      : null;
+  const celebrated =
+    couple ||
+    details.celebrantName ||
+    details.babyName ||
+    details.graduateName ||
+    details.establishmentName ||
+    details.commemoratedName ||
+    null;
+
+  if (celebrated) {
+    return `Decouvrez l'invitation de ${celebrated} : informations, programme, lieu et tous les details de l'evenement.`;
+  }
+  return SITE_DESCRIPTION;
 }
 
 /**
@@ -63,12 +103,18 @@ export const getEventSharePage = asyncHandler(async (req, res) => {
     return;
   }
 
+  const ownImage = pickShareImage(event);
+  const imageUrl = ownImage || `${env.clientUrl}${DEFAULT_SHARE_IMAGE}`;
+
   res.type('html').send(
     renderShareHtml({
       title: event.title || APP_NAME,
-      description: event.tagline || event.description || event.title,
+      description: buildShareDescription(event),
       pageUrl,
-      imageUrl: event.mainImage?.url || null,
+      imageUrl,
+      imageWidth: ownImage ? null : DEFAULT_SHARE_IMAGE_WIDTH,
+      imageHeight: ownImage ? null : DEFAULT_SHARE_IMAGE_HEIGHT,
+      imageAlt: event.title || APP_NAME,
       language: event.language,
       robots: 'index, follow',
     }),

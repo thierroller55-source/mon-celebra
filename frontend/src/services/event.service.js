@@ -39,6 +39,17 @@ export const eventService = {
     api.put(`/events/${id}/poster`, payload).then((r) => r.data.data),
   removeEventPoster: (id) =>
     api.delete(`/events/${id}/poster`).then((r) => r.data.data.event),
+  uploadMusic: (id, { file, url, filename, duration, mimeType } = {}) => {
+    const formData = new FormData();
+    if (file) formData.append('audio', file);
+    if (url) formData.append('url', url);
+    if (filename) formData.append('filename', filename);
+    if (mimeType) formData.append('mimeType', mimeType);
+    if (duration != null) formData.append('duration', String(duration));
+    return api.post(`/events/${id}/music`, formData).then((r) => r.data.data.event);
+  },
+  removeMusic: (id) =>
+    api.delete(`/events/${id}/music`).then((r) => r.data.data.event),
   fetchQrBlobUrl: (id) =>
     api
       .get(`/events/${id}/qrcode`, { responseType: 'blob' })

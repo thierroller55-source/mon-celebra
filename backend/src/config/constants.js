@@ -98,6 +98,7 @@ export const QUOTAS = Object.freeze({
   MAX_GALLERY_PHOTOS: PLAN_CATALOG[PLAN_IDS.FREE].limits.maxPhotosPerEvent,
   MAX_FILE_SIZE_MB: 3,
   MAX_POSTER_SIZE_MB: 10,
+  MAX_AUDIO_SIZE_MB: 15,
 });
 
 export const ALLOWED_IMAGE_MIME = Object.freeze([
@@ -107,3 +108,17 @@ export const ALLOWED_IMAGE_MIME = Object.freeze([
 ]);
 
 export const ALLOWED_IMAGE_EXT = Object.freeze(['.jpg', '.jpeg', '.png', '.webp']);
+
+/** Formats audio acceptes pour la musique d'ambiance. */
+export const ALLOWED_AUDIO_MIME = Object.freeze([
+  'audio/mpeg',
+  'audio/mp3',
+  'audio/wav',
+  'audio/x-wav',
+  'audio/wave',
+  'audio/mp4',
+  'audio/x-m4a',
+  'audio/aac',
+  'audio/ogg',
+  'audio/webm',
+]);

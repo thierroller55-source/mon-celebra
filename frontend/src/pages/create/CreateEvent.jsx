@@ -48,7 +48,7 @@ export default function CreateEvent({ categorySlug: categorySlugProp }) {
 
   const handleSubmit = async (
     payload,
-    { files, publishNow, posterFile, posterQr, rightsConfirmed },
+    { files, publishNow, posterFile, posterQr, rightsConfirmed, music },
   ) => {
     if (!user) {
       try {
@@ -86,6 +86,19 @@ export default function CreateEvent({ categorySlug: categorySlugProp }) {
       event = posterResult.event;
       if (posterResult.posterQrReadable === false) {
         toast.info(t('poster.readabilityWarning'));
+      }
+      if (music?.file) {
+        event = await eventService.uploadMusic(event._id, {
+          file: music.file,
+          duration: music.duration,
+        });
+      } else if (music?.url) {
+        event = await eventService.uploadMusic(event._id, {
+          url: music.url,
+          filename: music.filename,
+          duration: music.duration,
+          mimeType: music.mimeType,
+        });
       }
       if (publishNow) {
         event = await eventService.publish(event._id);

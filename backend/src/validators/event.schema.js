@@ -41,12 +41,22 @@ const designSchema = z.object({
     .optional(),
 });
 
+const musicSchema = z.object({
+  url: z.string().trim().url().max(1000),
+  publicId: z.string().trim().max(300).nullable().optional(),
+  provider: z.enum(['local', 'cloudinary', 'external']).optional(),
+  filename: z.string().trim().max(200).optional(),
+  mimeType: z.string().trim().max(100).optional(),
+  duration: z.coerce.number().min(0).optional(),
+});
+
 const settingsSchema = z.object({
   rsvpEnabled: z.boolean().optional(),
   guestbookEnabled: z.boolean().optional(),
   guestbookModeration: z.boolean().optional(),
   countdownEnabled: z.boolean().optional(),
   musicUrl: z.string().trim().max(500).nullable().optional(),
+  music: musicSchema.optional(),
 });
 
 /* ------------------------------------------------------------------ */
