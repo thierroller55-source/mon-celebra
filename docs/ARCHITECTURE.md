@@ -398,18 +398,16 @@ Ajouter une catégorie = insérer un document + décrire ses champs dans `fields
 // mariage
 details = {
   groomName, brideName,
-  timeline: [ { date, title, description, photo: { url, publicId } } ],
-  weddingProgram: [ { time, title, description } ],
   dressCode, practicalInfo,
-  giftList: [ String ]
+  contacts: [ { label, value } ]
 }
 
 // anniversaire
 details = {
   celebrantName, age,
   theme, celebrantPhoto: { url, publicId },
-  wishlist: [ String ],
-  isSurprise: Boolean
+  isSurprise: Boolean,
+  contacts: [ { label, value } ]
 }
 
 // bapteme
