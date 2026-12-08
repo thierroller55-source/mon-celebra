@@ -427,15 +427,6 @@ export default function EventForm({
     }));
   };
 
-  const handlePosterMeta = ({ width }) => {
-    if (!posterFile) return;
-    if (width < 800) {
-      setPosterError(t('editor.posterTooSmall', { width }));
-      return;
-    }
-    setPosterError('');
-  };
-
   const clearPoster = () => {
     setPosterFile(null);
     setPosterPreview('');
@@ -572,7 +563,6 @@ export default function EventForm({
                 qr={posterQr}
                 caption={posterCaption}
                 onChange={setPosterQr}
-                onImageMeta={handlePosterMeta}
                 t={t}
               />
             </div>

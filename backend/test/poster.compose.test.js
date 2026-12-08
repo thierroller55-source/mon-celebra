@@ -106,20 +106,37 @@ test('le QR compose est effectivement decodable', async () => {
   assert.equal(inspection.decodedUrl, qrUrl);
 });
 
-test('la validation refuse un fichier non image et une image trop petite', async () => {
+test('la validation refuse un fichier non image mais accepte toutes les tailles', async () => {
   await assert.rejects(
     () => validatePosterSource(Buffer.from('pas une image')),
     /image valide|Format d'image/,
   );
 
   const tiny = await solidImage(400, 400, '#FFFFFF');
-  await assert.rejects(
-    () => validatePosterSource(tiny),
-    /trop petite/,
-  );
+  const tinyMeta = await validatePosterSource(tiny);
+  assert.equal(tinyMeta.width, 400);
+  assert.equal(tinyMeta.format, 'png');
 
   const valid = await solidImage(900, 1200, '#FFFFFF');
   const metadata = await validatePosterSource(valid);
   assert.equal(metadata.width, 900);
   assert.equal(metadata.format, 'png');
+});
+
+test('une petite photo est agrandie pour garder un QR lisible', async () => {
+  const qrUrl = 'https://example.test/e/petite-photo';
+  const source = await solidImage(360, 480, '#FFFFFF');
+  const result = await composePosterBuffer({
+    sourceBuffer: source,
+    qrUrl,
+    qr: { position: 'bottom-right' },
+    caption: getPosterCaption('fr'),
+  });
+
+  assert.equal(result.width, 600);
+  assert.equal(result.height, 800);
+  const metadata = await sharp(result.buffer).metadata();
+  assert.equal(metadata.width, 600);
+  assert.equal(metadata.height, 800);
+  assert.equal((await inspectPosterQr(result.buffer, qrUrl)).qrReadable, true);
 });

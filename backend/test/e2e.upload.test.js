@@ -249,10 +249,10 @@ test('affiche QR : import, composition, reglages, lecture et suppression', async
   await api.delete(`/events/${id}`);
 });
 
-test('affiche QR : droits obligatoires et largeur minimale', async () => {
+test('affiche QR : droits obligatoires et toutes tailles acceptees', async () => {
   const created = await api.post('/events', {
     category: 'mariage',
-    title: 'Affiche QR refusee',
+    title: 'Affiche QR petite',
     date: '2026-11-01',
   });
   assert.equal(created.status, 201, JSON.stringify(created.body));
@@ -277,13 +277,14 @@ test('affiche QR : droits obligatoires et largeur minimale', async () => {
   })
     .png()
     .toBuffer();
-  const tooSmall = await uploadEventPoster(
+  const small = await uploadEventPoster(
     id,
     new Blob([tiny], { type: 'image/png' }),
-    'trop-petite.png',
+    'petite.png',
   );
-  assert.equal(tooSmall.status, 400);
-  assert.equal(tooSmall.body.code, 'POSTER_TOO_SMALL');
+  assert.equal(small.status, 201, JSON.stringify(small.body));
+  assert.ok(small.body.data.event.poster.composedUrl.includes('/uploads/'));
+  assert.equal(small.body.data.posterQrReadable, true, 'QR lisible apres agrandissement');
 
   await api.delete(`/events/${id}`);
 });

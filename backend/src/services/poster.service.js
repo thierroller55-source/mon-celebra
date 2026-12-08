@@ -17,7 +17,9 @@ import {
 
 const MAX_COMPOSED_BYTES = 5 * 1024 * 1024;
 const HARD_MAX_SOURCE_BYTES = 10 * 1024 * 1024;
-const MIN_POSTER_WIDTH = 800;
+// Toute taille de photo est acceptee. Les images plus petites sont agrandies
+// a la composition pour conserver un QR code scannable.
+const MIN_COMPOSED_WIDTH = 600;
 const ALLOWED_POSTER_FORMATS = ['jpeg', 'png', 'webp'];
 const QR_ERROR_CORRECTION = 'H';
 const CAPTION_FONT =
@@ -48,7 +50,7 @@ function readPosterDimensions(metadata) {
 
 /**
  * Verifie le fichier reel (et non le mimetype declare par le client) avant
- * tout traitement couteux : format, poids et largeur minimale.
+ * tout traitement couteux : format et poids.
  */
 export async function validatePosterSource(buffer, { maxBytes = HARD_MAX_SOURCE_BYTES } = {}) {
   if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
@@ -88,13 +90,6 @@ export async function validatePosterSource(buffer, { maxBytes = HARD_MAX_SOURCE_
   if (!width || !height) {
     throw ApiError.badRequest("Ce fichier n'est pas une image valide.", 'INVALID_POSTER');
   }
-  if (width < MIN_POSTER_WIDTH) {
-    throw ApiError.badRequest(
-      `L'affiche est trop petite (${width} px de large). La largeur minimale est de ${MIN_POSTER_WIDTH} px.`,
-      'POSTER_TOO_SMALL',
-    );
-  }
-
   return { width, height, format: metadata.format };
 }
 
@@ -188,16 +183,20 @@ export async function composePosterBuffer({
     throw ApiError.badRequest("Affiche invalide.", 'INVALID_POSTER');
   }
 
+  const scale = width < MIN_COMPOSED_WIDTH ? MIN_COMPOSED_WIDTH / width : 1;
+  const outputWidth = Math.max(1, Math.round(width * scale));
+  const outputHeight = Math.max(1, Math.round(height * scale));
+
   const settings = resolveQrPlacement({
     qr,
-    width,
-    height,
+    width: outputWidth,
+    height: outputHeight,
     caption: caption || '',
   });
   const layout = computeQrLayout({
     qr: settings,
-    width,
-    height,
+    width: outputWidth,
+    height: outputHeight,
     caption: caption || '',
   });
 
@@ -214,8 +213,14 @@ export async function composePosterBuffer({
     .toBuffer();
 
   const overlay = buildOverlaySvg(layout);
-  const canvas = sharp(sourceBuffer)
-    .rotate()
+  let canvas = sharp(sourceBuffer).rotate();
+  if (outputWidth !== width || outputHeight !== height) {
+    canvas = canvas.resize(outputWidth, outputHeight, {
+      fit: 'fill',
+      kernel: 'lanczos3',
+    });
+  }
+  canvas = canvas
     .composite([
       { input: overlay, top: 0, left: 0 },
       { input: qrBuffer, top: layout.qrY, left: layout.qrX },
@@ -236,14 +241,14 @@ export async function composePosterBuffer({
   return {
     buffer,
     format,
-    width,
-    height,
+    width: outputWidth,
+    height: outputHeight,
     bytes: buffer.length,
     qr: {
       ...settings,
-      size: layout.qrSize / width,
-      x: layout.qrX / width,
-      y: layout.qrY / height,
+      size: layout.qrSize / outputWidth,
+      x: layout.qrX / outputWidth,
+      y: layout.qrY / outputHeight,
     },
   };
 }

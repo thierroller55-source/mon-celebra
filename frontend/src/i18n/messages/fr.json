@@ -126,12 +126,12 @@
   },
   "editor": {
     "posterTitle": "Affiche de l'événement",
-    "posterHint": "Importez votre affiche (affiche, flyer, faire-part). Votre QR code y sera ajouté automatiquement. Formats acceptés : JPEG, PNG ou WebP (10 Mo max, 800 px de large minimum).",
+    "posterHint": "Importez votre affiche (affiche, flyer, faire-part). Votre QR code y sera ajouté automatiquement. Formats acceptés : JPEG, PNG ou WebP (10 Mo max, toutes tailles).",
     "posterAlt": "Affiche",
     "posterReplace": "Remplacer l'affiche",
     "posterRemove": "Supprimer l'affiche",
     "posterImport": "Importer votre affiche",
-    "posterFormats": "JPEG, PNG ou WebP - 10 Mo max - 800 px min",
+    "posterFormats": "JPEG, PNG ou WebP - 10 Mo max - toutes tailles",
     "eventSection": "Événement",
     "title": "Titre",
     "titlePlaceholder": "Titre de l'événement",
@@ -185,7 +185,6 @@
     "templateLoading": "Chargement des modèles...",
     "posterInvalidType": "Format non pris en charge. Utilisez un fichier JPEG, PNG ou WebP.",
     "posterTooLarge": "Cette image dépasse 10 Mo. Choisissez un fichier plus léger.",
-    "posterTooSmall": "Cette image est trop petite ({width} px de large). La largeur minimale est de 800 px.",
     "posterRights": "Je confirme avoir le droit d'utiliser ce visuel.",
     "posterRightsHint": "N'importez pas d'image trouvée sur Internet sans autorisation.",
     "posterRightsRequired": "Cochez la case pour confirmer que vous avez le droit d'utiliser cette affiche."
