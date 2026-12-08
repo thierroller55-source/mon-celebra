@@ -1,6 +1,28 @@
 import axios from 'axios';
 
-const baseURL = import.meta.env.VITE_API_URL || '/api';
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1']);
+
+/**
+ * En production, on privilegie le proxy same-origin `/api` (rewrite Vercel)
+ * afin que le cookie httpOnly de session reste first-party. Sinon Safari et
+ * Chrome mobile bloquent le cookie tiers et le refresh echoue a chaque visite.
+ * VITE_API_URL reste utilise en developpement local (backend Render ou autre).
+ */
+export function resolveApiBaseUrl(configured, location) {
+  if (!configured) return '/api';
+  const loc = location ?? (typeof window !== 'undefined' ? window.location : null);
+  if (!loc) return configured;
+  try {
+    const target = new URL(configured, loc.origin);
+    const isLocal = LOCAL_HOSTS.has(loc.hostname);
+    if (!isLocal && target.origin !== loc.origin) return '/api';
+    return configured;
+  } catch {
+    return '/api';
+  }
+}
+
+const baseURL = resolveApiBaseUrl(import.meta.env?.VITE_API_URL);
 
 export const api = axios.create({
   baseURL,
@@ -18,6 +40,13 @@ export function clearAccessToken() {
   accessToken = null;
 }
 
+// Permet au contexte d'authentification de rouvrir une session invite quand le
+// refresh cookie a disparu (cookie tiers, expiration). Renvoie un access token.
+let guestReauth = null;
+export function setGuestReauthHandler(handler) {
+  guestReauth = handler;
+}
+
 api.interceptors.request.use((config) => {
   if (accessToken) {
     config.headers.Authorization = `Bearer ${accessToken}`;
@@ -28,6 +57,7 @@ api.interceptors.request.use((config) => {
 // Un access token expire (401) declenche une seule tentative de refresh via le
 // cookie httpOnly, puis la requete d'origine est rejouee automatiquement.
 let refreshPromise = null;
+let reauthPromise = null;
 
 api.interceptors.response.use(
   (response) => response,
@@ -49,6 +79,25 @@ api.interceptors.response.use(
         return api(config);
       } catch {
         clearAccessToken();
+        // Cookie de refresh indisponible : on retente une session invite si
+        // l'utilisateur courant est un invite, plutot que de laisser l'app
+        // envoyer des requetes sans token ("Authentification requise.").
+        if (guestReauth) {
+          try {
+            reauthPromise =
+              reauthPromise ||
+              Promise.resolve(guestReauth()).finally(() => {
+                reauthPromise = null;
+              });
+            const token = await reauthPromise;
+            if (token) {
+              config.headers.Authorization = `Bearer ${token}`;
+              return api(config);
+            }
+          } catch {
+            // La reauthentification invite a echoue : on laisse l'erreur 401.
+          }
+        }
       }
     }
 

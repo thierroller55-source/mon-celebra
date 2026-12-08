@@ -7,7 +7,11 @@ import {
   useState,
 } from 'react';
 import { authService } from '../services/auth.service.js';
-import { clearAccessToken, setAccessToken } from '../services/api.js';
+import {
+  clearAccessToken,
+  setAccessToken,
+  setGuestReauthHandler,
+} from '../services/api.js';
 
 const AuthContext = createContext(null);
 
@@ -63,6 +67,18 @@ export function AuthProvider({ children }) {
     clearAccessToken();
     setUser(null);
   }, []);
+
+  // Quand un refresh echoue pour un invite, on rouvre silencieusement une
+  // session invite et l'intercepteur rejoue la requete authentifiee.
+  useEffect(() => {
+    setGuestReauthHandler(async () => {
+      if (user && !user.isGuest) return null;
+      const data = await authService.guest();
+      applySession(data);
+      return data.accessToken;
+    });
+    return () => setGuestReauthHandler(null);
+  }, [user, applySession]);
 
   useEffect(() => {
     let active = true;
