@@ -3,60 +3,67 @@ import { env } from '../config/env.js';
 import { APP_NAME } from '../config/brand.js';
 import { EVENT_STATUS, EVENT_VISIBILITY } from '../config/constants.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
+import { logger } from '../utils/logger.js';
 import {
   SITE_DESCRIPTION,
   isSocialBot,
   renderShareHtml,
 } from '../services/share.service.js';
+import {
+  buildShareDescription,
+  buildShareTitle,
+} from '../services/shareContent.service.js';
+import {
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_WIDTH,
+  refreshEventShareImage,
+} from '../services/ogImage.service.js';
 
-const DEFAULT_SHARE_IMAGE = '/og-default.png';
-const DEFAULT_SHARE_IMAGE_WIDTH = 1200;
-const DEFAULT_SHARE_IMAGE_HEIGHT = 630;
+const DEFAULT_SHARE_IMAGE = '/og-default.jpg';
 
 function eventPageUrl(event, slug) {
   const language = ['fr', 'en', 'wo'].includes(event?.language) ? event.language : 'fr';
   return `${env.clientUrl}/${language}/e/${encodeURIComponent(slug)}`;
 }
 
-/** Image de partage : affiche composee, affiche source, image principale, couverture. */
-function pickShareImage(event) {
-  return (
-    event?.poster?.composedUrl ||
-    event?.poster?.sourceUrl ||
-    event?.mainImage?.url ||
-    event?.design?.coverImage?.url ||
-    null
-  );
+function defaultImageUrl() {
+  return `${env.clientUrl}${DEFAULT_SHARE_IMAGE}`;
 }
 
-/** Description courte et dynamique, a defaut la description du site. */
-function buildShareDescription(event) {
-  if (event?.tagline) return event.tagline;
-  if (event?.description) return event.description;
+function setShareCache(res, { indexable }) {
+  res.set(
+    'Cache-Control',
+    indexable
+      ? 'public, max-age=0, s-maxage=60, stale-while-revalidate=300'
+      : 'public, max-age=0, s-maxage=30, stale-while-revalidate=60',
+  );
+  res.set('CDN-Cache-Control', indexable ? 'max-age=60' : 'max-age=30');
+  res.set('Vary', 'User-Agent');
+}
 
-  const details = event?.details || {};
-  const couple =
-    details.groomName && details.brideName
-      ? `${details.groomName} & ${details.brideName}`
-      : null;
-  const celebrated =
-    couple ||
-    details.celebrantName ||
-    details.babyName ||
-    details.graduateName ||
-    details.establishmentName ||
-    details.commemoratedName ||
-    null;
-
-  if (celebrated) {
-    return `Decouvrez l'invitation de ${celebrated} : informations, programme, lieu et tous les details de l'evenement.`;
-  }
-  return SITE_DESCRIPTION;
+function renderGeneric(res, { event, pageUrl, status = 200 }) {
+  setShareCache(res, { indexable: false });
+  res
+    .status(status)
+    .type('html')
+    .send(
+      renderShareHtml({
+        title: `Invitation ${APP_NAME}`,
+        description: SITE_DESCRIPTION,
+        pageUrl,
+        imageUrl: defaultImageUrl(),
+        imageWidth: OG_IMAGE_WIDTH,
+        imageHeight: OG_IMAGE_HEIGHT,
+        imageAlt: `Invitation ${APP_NAME}`,
+        language: event?.language,
+        robots: 'noindex, nofollow',
+      }),
+    );
 }
 
 /**
  * Apercu Open Graph pour les robots sociaux.
- * - robot : HTML avec les balises OG (ou page neutre si evenement protege).
+ * - robot : HTML avec les balises OG (200 generique si non publiable).
  * - navigateur : redirection vers la page publique de la SPA.
  */
 export const getEventSharePage = asyncHandler(async (req, res) => {
@@ -65,56 +72,48 @@ export const getEventSharePage = asyncHandler(async (req, res) => {
   const pageUrl = eventPageUrl(event, slug);
 
   if (!isSocialBot(req.get('user-agent'))) {
+    res.set('Cache-Control', 'no-store');
     res.redirect(302, pageUrl);
     return;
   }
 
-  const isPublished = event?.status === EVENT_STATUS.PUBLISHED;
-  if (!isPublished) {
-    res
-      .status(404)
-      .type('html')
-      .send(
-        renderShareHtml({
-          title: APP_NAME,
-          description: SITE_DESCRIPTION,
-          pageUrl,
-          robots: 'noindex, nofollow',
-        }),
-      );
+  if (!event) {
+    renderGeneric(res, { event: null, pageUrl, status: 404 });
     return;
   }
 
+  const isPublished = event.status === EVENT_STATUS.PUBLISHED;
   const isProtected =
     event.visibility === EVENT_VISIBILITY.PRIVATE ||
     event.visibility === EVENT_VISIBILITY.PASSWORD;
 
-  if (isProtected) {
-    res
-      .type('html')
-      .send(
-        renderShareHtml({
-          title: APP_NAME,
-          description: SITE_DESCRIPTION,
-          pageUrl,
-          robots: 'noindex, nofollow',
-        }),
-      );
+  if (!isPublished || isProtected) {
+    renderGeneric(res, { event, pageUrl });
     return;
   }
 
-  const ownImage = pickShareImage(event);
-  const imageUrl = ownImage || `${env.clientUrl}${DEFAULT_SHARE_IMAGE}`;
+  if (!event.share?.imageUrl) {
+    try {
+      await refreshEventShareImage(event);
+    } catch (error) {
+      logger.warn(`Generation OG impossible pour ${slug}: ${error.message}`);
+    }
+  }
 
+  const title = buildShareTitle(event);
+  const imageUrl = event.share?.imageUrl || defaultImageUrl();
+
+  setShareCache(res, { indexable: true });
   res.type('html').send(
     renderShareHtml({
-      title: event.title || APP_NAME,
+      title,
       description: buildShareDescription(event),
       pageUrl,
       imageUrl,
-      imageWidth: ownImage ? null : DEFAULT_SHARE_IMAGE_WIDTH,
-      imageHeight: ownImage ? null : DEFAULT_SHARE_IMAGE_HEIGHT,
-      imageAlt: event.title || APP_NAME,
+      imageWidth: OG_IMAGE_WIDTH,
+      imageHeight: OG_IMAGE_HEIGHT,
+      imageType: 'image/jpeg',
+      imageAlt: title,
       language: event.language,
       robots: 'index, follow',
     }),

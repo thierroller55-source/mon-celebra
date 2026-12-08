@@ -40,13 +40,14 @@
     "notFoundTitle": "Xët wi ñu koo fekkul",
     "notFoundText": "Xët wi nga seet amul walla ñu koo togg.",
     "backHome": "Dellu ci kër gi",
-    "footerTagline": "Ñépp jamono war nañu koo ñaxtu."
+    "footerTagline": "Ñépp jamono war nañu koo ñaxtu.",
+    "shareMessage": "Xoolal sunu wone : {title}\n{url}"
   },
   "music": {
     "sectionTitle": "Muusig bu evenmã bi",
-    "sectionHint": "Yokk muusig bu gan bi mën a déglu ci xët wu ñu wàcce. Du tàmbali boppam.",
+    "sectionHint": "Yokk muusig bu sa gan dégglu su ñu ubbi xët wu ñu wàcce. Mu ngi tàmbali boppam su navigateur bi taxawaloo.",
     "import": "Yóbb muusig",
-    "formats": "Fichier audio ba 15 Mo. Formats : MP3, WAV, M4A, AAC, OGG.",
+    "formats": "Fichier audio ba 1,5 Mo (MP3 lañu koy digal, 96-128 kbps). Formats : MP3, WAV, M4A, AAC, OGG.",
     "linkLabel": "Wallu lëkkal muusig bu jub",
     "linkPlaceholder": "https://exemple.com/musique.mp3",
     "useLink": "Jëfandikoo lëkkal bi",
@@ -55,7 +56,7 @@
     "remove": "Far",
     "none": "Amul muusig ba léegi.",
     "invalidType": "Format audio bi ñu déggul. Jëfandikoo MP3, WAV, M4A, AAC walla OGG.",
-    "tooLarge": "Fichier audio bi ápp na 15 Mo.",
+    "tooLarge": "Fichier audio bi ápp na 1,5 Mo. Jëfandikoo MP3 bu woyof (96-128 kbps).",
     "invalidLink": "Lëkkal bi baaxul. Tëpp adrës audio bu mat (http walla https).",
     "notDirect": "Lëkkal bi du fichier audio bu jub. Jëfandikoo lëkkal MP3, WAV walla M4A.",
     "play": "Déglu sunu muusig",
@@ -63,7 +64,12 @@
     "progress": "Tolluwaay",
     "volume": "Baat",
     "mute": "Tëx baat bi",
-    "unmute": "Delloo baat bi"
+    "unmute": "Delloo baat bi",
+    "openingTitle": "Dalal jàmm !",
+    "openingText": "Ubbi wone bi ngir tàmbali muusig {title}.",
+    "openInvitation": "Ubbi wone bi",
+    "continueWithout": "Continuu te amul muusig",
+    "unavailable": "Muusig bi amul léegi."
   },
   "dashboard": {
     "title": "Samay evenman",
@@ -87,7 +93,8 @@
       "draft": "Buroyon",
       "published": "Feeñ na",
       "archived": "Denk na"
-    }
+    },
+    "musicUnavailable": "Muusig bu evenman bii amul. Xoolal fichier bi walla lëkkal bi."
   },
   "account": {
     "title": "Sama kont",
@@ -287,5 +294,36 @@
     "reports": "Yónnee yi",
     "categories": "Xeet yi",
     "templates": "Modèl yi"
+  },
+  "preview": {
+    "title": "Xool bu partaas",
+    "hint": "Xoolal li sa gan di gis ci WhatsApp ak réseaux sociaux yi.",
+    "check": "Xoolal aperçu bi",
+    "refresh": "Yeesal aperçu bi",
+    "updated": "Aperçu bi yeesal nañu koo.",
+    "draftHint": "Evenman bu ñu feeñalul di wone aperçu bu néew. Feeñal ko ngir partaas contenu bi.",
+    "ok": "Aperçu bi baax na.",
+    "issues": "Am na yi ñu war a soppi.",
+    "fields": {
+      "title": "Turu",
+      "description": "Faramfacce",
+      "status": "Tontu",
+      "image": "Nataal bu partaas",
+      "issues": "Yi ñu war a soppi"
+    },
+    "checks": {
+      "status": "Xët bi tontuwul bu baax.",
+      "noRedirect": "Xët bi di jëlewaat ci lu des taxaw.",
+      "title": "Turu bi matul walla ápp na 70 caractères.",
+      "description": "Faramfacce bi matul walla ápp na 160 caractères.",
+      "type": "Open Graph type war na doon « website ».",
+      "siteName": "Turu site bi matul.",
+      "url": "URL Open Graph bi am na paramètre version.",
+      "image": "Nataal bu partaas bi matul.",
+      "imageType": "Nataal bi du JPEG.",
+      "imageDimensions": "Nataal bi du 1200 × 630.",
+      "imagePayload": "Nataal bi manul a jot, dégg na walla baaxul.",
+      "twitterCard": "Carte Twitter bi du grand format."
+    }
   }
 }

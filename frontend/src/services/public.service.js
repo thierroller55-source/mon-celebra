@@ -22,5 +22,10 @@ export const publicService = {
       .then((r) => r.data.data.message);
   },
 
+  trackMusicEvent: (slug, payload) =>
+    api
+      .post(`/public/events/${slug}/music-event`, payload, { timeout: 5000 })
+      .catch(() => {}),
+
   report: (payload) => api.post('/reports', payload).then((r) => r.data.data),
 };

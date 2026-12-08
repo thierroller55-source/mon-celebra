@@ -98,7 +98,7 @@ export const QUOTAS = Object.freeze({
   MAX_GALLERY_PHOTOS: PLAN_CATALOG[PLAN_IDS.FREE].limits.maxPhotosPerEvent,
   MAX_FILE_SIZE_MB: 3,
   MAX_POSTER_SIZE_MB: 10,
-  MAX_AUDIO_SIZE_MB: 15,
+  MAX_AUDIO_SIZE_MB: 1.5,
 });
 
 export const ALLOWED_IMAGE_MIME = Object.freeze([

@@ -117,7 +117,7 @@ export default function Dashboard() {
   };
 
   const handleCopyLink = async (event) => {
-    const ok = await copyText(publicEventUrl(event.slug));
+    const ok = await copyText(publicEventUrl(event.slug, event.share?.version));
     if (ok) {
       toast.success(t('common.linkCopiedSuccess'));
     } else {
@@ -126,11 +126,10 @@ export default function Dashboard() {
   };
 
   const handleShare = async (event) => {
-    const url = publicEventUrl(event.slug);
+    const url = publicEventUrl(event.slug, event.share?.version);
     const shareData = {
       title: event.title,
-      text: event.tagline || t('common.shareText'),
-      url,
+      text: t('common.shareMessage', { title: event.title, url }),
     };
     if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
       try {

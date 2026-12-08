@@ -8,6 +8,9 @@ import * as posterService from '../services/poster.service.js';
 import { fetchImageBytes, uploadAudio, deleteAudio } from '../services/storage.service.js';
 import { notify } from '../services/notification.service.js';
 import { getEventEntitlements } from '../services/plan.service.js';
+import { refreshEventShareImage } from '../services/ogImage.service.js';
+import { checkEventShare as runShareCheck } from '../services/socialPreview.service.js';
+import { QUOTAS } from '../config/constants.js';
 
 export const listEvents = asyncHandler(async (req, res) => {
   const events = await Event.find({ ownerId: req.user.id }).sort({ createdAt: -1 });
@@ -41,6 +44,18 @@ export const publishEvent = asyncHandler(async (req, res) => {
 export const unpublishEvent = asyncHandler(async (req, res) => {
   const event = await eventService.unpublishEvent(req.event);
   res.json({ success: true, data: { event } });
+});
+
+/** Regenera l'image Open Graph et incremente sa version. */
+export const refreshEventShare = asyncHandler(async (req, res) => {
+  const event = await refreshEventShareImage(req.event);
+  res.json({ success: true, data: { event } });
+});
+
+/** Verifie l'apercu de partage avec le User-Agent WhatsApp. */
+export const checkEventShare = asyncHandler(async (req, res) => {
+  const preview = await runShareCheck(req.event);
+  res.json({ success: true, data: { preview } });
 });
 
 export const uploadMainImage = asyncHandler(async (req, res) => {
@@ -199,10 +214,13 @@ async function assertDirectAudioLink(url) {
       redirect: 'follow',
     });
   } catch {
-    // Serveur injoignable ou HEAD refuse : on ne bloque pas la sauvegarde.
-    return;
+    // Serveur injoignable : on conserve le lien mais on le signale indisponible.
+    return { available: false };
   } finally {
     clearTimeout(timer);
+  }
+  if (!response.ok && response.status !== 405 && response.status !== 501) {
+    return { available: false };
   }
   const type = (response.headers.get('content-type') || '').toLowerCase();
   if (type.startsWith('text/html')) {
@@ -211,6 +229,15 @@ async function assertDirectAudioLink(url) {
       'AUDIO_LINK_NOT_AUDIO',
     );
   }
+
+  const length = Number(response.headers.get('content-length'));
+  if (Number.isFinite(length) && length > QUOTAS.MAX_AUDIO_SIZE_MB * 1024 * 1024) {
+    throw ApiError.badRequest(
+      `Le fichier audio depasse ${QUOTAS.MAX_AUDIO_SIZE_MB} Mo. Utilisez un MP3 leger (96-128 kbps).`,
+      'AUDIO_TOO_LARGE',
+    );
+  }
+  return { available: true };
 }
 
 export const uploadEventMusic = asyncHandler(async (req, res) => {
@@ -241,11 +268,12 @@ export const uploadEventMusic = asyncHandler(async (req, res) => {
       );
     }
     const url = parseAudioLink(raw);
-    await assertDirectAudioLink(url.href);
+    const probe = await assertDirectAudioLink(url.href);
     music = {
       url: url.href,
       publicId: null,
       provider: 'external',
+      available: probe.available,
       filename: req.body?.filename?.slice(0, 200) || url.pathname.split('/').pop() || null,
       mimeType: req.body?.mimeType || null,
       duration: normalizeDuration(req.body?.duration),

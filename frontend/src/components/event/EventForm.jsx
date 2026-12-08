@@ -329,7 +329,7 @@ export default function EventForm({
       setMusicError(t('music.invalidType'));
       return;
     }
-    if (file.size > 15 * 1024 * 1024) {
+    if (file.size > 1.5 * 1024 * 1024) {
       setMusicError(t('music.tooLarge'));
       return;
     }

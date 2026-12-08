@@ -7,6 +7,7 @@ import { categoryService } from '../../services/category.service.js';
 import { getErrorMessage } from '../../services/api.js';
 import { resolveVariant } from '../../templates/registry.js';
 import EventTemplate from '../../templates/EventTemplate.jsx';
+import EventMusic from '../../components/event/EventMusic.jsx';
 import { applyEventSeo } from '../../lib/seo.js';
 import { APP_NAME } from '../../lib/brand.js';
 import { DEFAULT_LOCALE } from '../../i18n/config.js';
@@ -163,6 +164,15 @@ export default function EventPublic() {
   }
 
   const variant = resolveVariant(event.templateId?.componentKey);
+  const musicUrl =
+    event.settings?.music?.available === false
+      ? ''
+      : event.settings?.music?.url || event.settings?.musicUrl || '';
 
-  return <EventTemplate event={event} category={category} variant={variant} accessCode={code} />;
+  return (
+    <>
+      <EventMusic src={musicUrl} slug={event.slug} title={event.title} />
+      <EventTemplate event={event} category={category} variant={variant} accessCode={code} />
+    </>
+  );
 }

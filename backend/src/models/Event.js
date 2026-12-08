@@ -52,6 +52,17 @@ const musicSchema = new mongoose.Schema(
     filename: { type: String, trim: true, maxlength: 200 },
     mimeType: { type: String, trim: true, maxlength: 100 },
     duration: { type: Number, default: null, min: 0 },
+    available: { type: Boolean, default: true },
+    updatedAt: { type: Date, default: null },
+  },
+  { _id: false },
+);
+
+const shareSchema = new mongoose.Schema(
+  {
+    imageUrl: { type: String, default: null },
+    imagePublicId: { type: String, default: null },
+    version: { type: Number, default: 0, min: 0 },
     updatedAt: { type: Date, default: null },
   },
   { _id: false },
@@ -144,6 +155,7 @@ const eventSchema = new mongoose.Schema(
 
     mainImage: { type: imageSchema, default: undefined },
     poster: { type: posterSchema, default: undefined },
+    share: { type: shareSchema, default: () => ({ version: 0 }) },
     gallery: { type: [galleryItemSchema], default: [] },
 
     templateId: {

@@ -14,6 +14,8 @@ import {
   fetchImageBytes,
   uploadImage,
 } from './storage.service.js';
+import { refreshEventShareImage } from './ogImage.service.js';
+import { logger } from '../utils/logger.js';
 
 const MAX_COMPOSED_BYTES = 5 * 1024 * 1024;
 const HARD_MAX_SOURCE_BYTES = 10 * 1024 * 1024;
@@ -333,6 +335,12 @@ export async function composeAndStorePoster(
     await deleteImage(previous).catch(() => {});
   }
 
+  if (event.status === 'published') {
+    await refreshEventShareImage(event).catch((error) => {
+      logger.warn(`Apercu OG non actualise pour ${event.slug}: ${error.message}`);
+    });
+  }
+
   return event;
 }
 
@@ -435,6 +443,13 @@ export async function removeEventPoster(event) {
   await event.save();
 
   await Promise.allSettled([...new Set(ids)].map((id) => deleteImage(id)));
+
+  if (event.status === 'published') {
+    await refreshEventShareImage(event).catch((error) => {
+      logger.warn(`Apercu OG non actualise pour ${event.slug}: ${error.message}`);
+    });
+  }
+
   return event;
 }
 

@@ -8,6 +8,10 @@ export const eventService = {
   remove: (id) => api.delete(`/events/${id}`).then((r) => r.data),
   publish: (id) => api.post(`/events/${id}/publish`).then((r) => r.data.data.event),
   unpublish: (id) => api.post(`/events/${id}/unpublish`).then((r) => r.data.data.event),
+  refreshShare: (id) =>
+    api.post(`/events/${id}/share/refresh`).then((r) => r.data.data.event),
+  checkShare: (id) =>
+    api.post(`/events/${id}/share/check`).then((r) => r.data.data.preview),
   addPhotos: (id, files) => {
     const formData = new FormData();
     files.forEach((file) => formData.append('photos', file));

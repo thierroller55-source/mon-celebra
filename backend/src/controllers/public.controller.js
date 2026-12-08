@@ -19,6 +19,7 @@ import {
 } from '../config/constants.js';
 import { getEventEntitlements } from '../services/plan.service.js';
 import { GuestbookMessage } from '../models/GuestbookMessage.js';
+import { logger } from '../utils/logger.js';
 
 function findPublishedEvent(slug, { withAccessCode = false } = {}) {
   const query = Event.findOne({ slug, status: EVENT_STATUS.PUBLISHED });
@@ -217,6 +218,40 @@ export const createReport = asyncHandler(async (req, res) => {
     success: true,
     data: { message: 'Merci, votre signalement a bien ete pris en compte.' },
   });
+});
+
+const MUSIC_METRIC_TYPES = new Set([
+  'autoplay_success',
+  'autoplay_blocked',
+  'open_click',
+  'gesture_fallback',
+  'mute',
+  'unmute',
+  'skip',
+  'error',
+  'resume_visible',
+]);
+
+/**
+ * Metrique anonyme de lecture musicale : stockee uniquement dans les logs pour
+ * comparer les taux de lecture reussie par type d'appareil, sans cookie.
+ */
+export const trackMusicEvent = asyncHandler(async (req, res) => {
+  const event = await findPublishedEvent(req.params.slug).select('_id');
+  if (!event) {
+    res.status(204).end();
+    return;
+  }
+
+  const type = String(req.body?.type || '').slice(0, 40);
+  const device = String(req.body?.device || '').slice(0, 30);
+  if (MUSIC_METRIC_TYPES.has(type)) {
+    logger.info(
+      `music_event event=${event._id} type=${type} device=${device || 'unknown'}`,
+    );
+  }
+
+  res.status(204).end();
 });
 
 /** Export iCalendar (.ics) pour l'agenda de l'invite. */

@@ -13,8 +13,10 @@ const PUBLIC_BASE = (
 ).replace(/\/+$/, '');
 
 /** URL publique encodee dans le QR code (jamais localhost). */
-export function publicEventUrl(slug) {
-  return `${PUBLIC_BASE}/e/${slug}`;
+export function publicEventUrl(slug, version = 0) {
+  const base = `${PUBLIC_BASE}/e/${slug}`;
+  const value = Number(version) || 0;
+  return value > 0 ? `${base}?v=${value}` : base;
 }
 
 /** Nom du fichier telecharge, aligne sur le format reel du blob. */

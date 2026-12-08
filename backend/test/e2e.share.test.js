@@ -72,10 +72,15 @@ test('robot social : Open Graph complet pour un evenement public', async () => {
   assert.ok(html.includes(`<link rel="canonical" href="${pageUrl}">`));
   assert.ok(html.includes('<meta name="robots" content="index, follow">'));
   assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image">'));
-  // Aucune affiche : image de secours 1200x630 servie par le frontend.
-  assert.ok(html.includes(`<meta property="og:image" content="${env.clientUrl}/og-default.png">`));
+  // Aucune affiche : une image OG JPEG est generee et versionnee.
+  const image = /<meta property="og:image" content="([^"]+)">/.exec(html)?.[1];
+  assert.ok(image, 'og:image manquante');
+  assert.match(image, /\.jpg(?:\?v=\d+)?$/);
+  assert.ok(html.includes('<meta property="og:image:type" content="image/jpeg">'));
   assert.ok(html.includes('<meta property="og:image:width" content="1200">'));
   assert.ok(html.includes('<meta property="og:image:height" content="630">'));
+  assert.match(res.headers.get('cache-control') || '', /s-maxage=\d+/);
+  assert.match(res.headers.get('vary') || '', /User-Agent/i);
 });
 
 test('robot social : le titre est echappe (pas d injection HTML)', async () => {
@@ -93,6 +98,20 @@ test('robot social : le titre est echappe (pas d injection HTML)', async () => {
   assert.ok(html.includes('&amp; Cie'));
 });
 
+test('robot social : meme titre generique enrichi avec les noms', async () => {
+  const { api } = await createUserClient(baseUrl);
+  const event = await makePublishedEvent(api, {
+    category: 'mariage',
+    title: 'Mariage',
+    details: { groomName: 'Stefane', brideName: 'Luxcia' },
+  });
+
+  const res = await fetchShare(event.slug, BOT_UA);
+  assert.equal(res.status, 200);
+  const html = await res.text();
+  assert.ok(html.includes('<meta property="og:title" content="Mariage de Stefane &amp; Luxcia">'));
+});
+
 test('robot social : evenement prive ou protege -> apercu neutre sans fuite', async () => {
   const cases = [
     { title: 'Anniversaire prive', visibility: 'private' },
@@ -108,11 +127,12 @@ test('robot social : evenement prive ou protege -> apercu neutre sans fuite', as
     const html = await res.text();
     assert.ok(!html.includes(overrides.title), `titre fuite : ${overrides.title}`);
     assert.ok(html.includes('<meta name="robots" content="noindex, nofollow">'));
-    assert.ok(!html.includes('property="og:image"'));
+    assert.match(html, /property="og:image" content="[^"]+og-default\.jpg"/);
+    assert.ok(html.includes('<meta property="og:image:type" content="image/jpeg">'));
   }
 });
 
-test('robot social : evenement non publie ou inconnu -> 404 noindex', async () => {
+test('robot social : brouillon -> 200 neutre, inconnu -> 404 neutre', async () => {
   const { api } = await createUserClient(baseUrl);
   const created = await api.post('/events', {
     category: 'graduation',
@@ -121,13 +141,36 @@ test('robot social : evenement non publie ou inconnu -> 404 noindex', async () =
   });
   assert.equal(created.status, 201, JSON.stringify(created.body));
 
-  for (const slug of [created.body.data.event.slug, 'slug-inexistant-xyz']) {
-    const res = await fetchShare(slug, BOT_UA);
-    assert.equal(res.status, 404);
-    const html = await res.text();
-    assert.ok(html.includes('<meta name="robots" content="noindex, nofollow">'));
-    assert.ok(!html.includes('Brouillon pas publie'));
-  }
+  const draft = await fetchShare(created.body.data.event.slug, BOT_UA);
+  assert.equal(draft.status, 200);
+  const draftHtml = await draft.text();
+  assert.ok(draftHtml.includes('<meta name="robots" content="noindex, nofollow">'));
+  assert.ok(!draftHtml.includes('Brouillon pas publie'));
+  assert.match(draftHtml, /og-default\.jpg/);
+
+  const unknown = await fetchShare('slug-inexistant-xyz', BOT_UA);
+  assert.equal(unknown.status, 404);
+  const unknownHtml = await unknown.text();
+  assert.ok(unknownHtml.includes('<meta name="robots" content="noindex, nofollow">'));
+  assert.match(unknownHtml, /og-default\.jpg/);
+});
+
+test('apercu : le bouton actualiser incremente la version sans polluer le canonical', async () => {
+  const { api } = await createUserClient(baseUrl);
+  const event = await makePublishedEvent(api, { title: 'Version OG' });
+  assert.ok(event.share?.version >= 1);
+
+  const refreshed = await api.post(`/events/${event._id}/share/refresh`);
+  assert.equal(refreshed.status, 200, JSON.stringify(refreshed.body));
+  const updated = refreshed.body.data.event;
+  assert.equal(updated.share.version, event.share.version + 1);
+  assert.match(updated.share.imageUrl, new RegExp(`\\?v=${updated.share.version}$`));
+
+  const res = await fetchShare(event.slug, BOT_UA);
+  assert.equal(res.status, 200);
+  const html = await res.text();
+  assert.ok(html.includes(`content="${updated.share.imageUrl}"`));
+  assert.ok(!html.includes('?v=') || html.includes(`<link rel="canonical" href="${env.clientUrl}/fr/e/${event.slug}">`));
 });
 
 test('navigateur : redirection vers la page publique de la SPA', async () => {

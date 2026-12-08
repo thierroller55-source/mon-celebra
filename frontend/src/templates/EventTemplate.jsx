@@ -6,7 +6,6 @@ import GuestbookSection from '../components/event/GuestbookSection.jsx';
 import ReportButton from '../components/event/ReportButton.jsx';
 import MapView from '../components/map/MapView.jsx';
 import DirectionsButton from '../components/map/DirectionsButton.jsx';
-import AudioPlayer from '../components/event/AudioPlayer.jsx';
 import DetailsRenderer from './DetailsRenderer.jsx';
 import { formatDate } from '../lib/date.js';
 import { useLocale } from '../context/LocaleContext.jsx';
@@ -85,7 +84,6 @@ export default function EventTemplate({ event, category = null, variant = 'class
     (loc) => loc && (loc.label || loc.name || loc.address),
   );
   const detailsFields = category?.fieldsSchema?.fields || [];
-  const musicUrl = event.settings?.music?.url || event.settings?.musicUrl || '';
 
   const heroStyle = style.background
     ? { background: `linear-gradient(135deg, ${primary}, ${secondary})` }
@@ -144,12 +142,6 @@ export default function EventTemplate({ event, category = null, variant = 'class
         {event.settings?.countdownEnabled !== false && event.date && (
           <section className="mb-12">
             <Countdown date={event.date} startTime={event.startTime} accent={primary} />
-          </section>
-        )}
-
-        {musicUrl && (
-          <section className="mb-12">
-            <AudioPlayer src={musicUrl} title={t('music.play')} />
           </section>
         )}
 

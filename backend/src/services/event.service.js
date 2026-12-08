@@ -9,6 +9,11 @@ import { processImage, processPoster } from './image.service.js';
 import { uploadImage, deleteImage, deleteAudio } from './storage.service.js';
 import { deletePosterAssets, removeEventPoster } from './poster.service.js';
 import {
+  deleteEventShareImage,
+  refreshEventShareImage,
+} from './ogImage.service.js';
+import { logger } from '../utils/logger.js';
+import {
   countActiveEventPasses,
   getActiveEventLimit,
   getEventEntitlements,
@@ -165,6 +170,13 @@ export async function updateEvent(event, data) {
   }
 
   await event.save();
+
+  if (event.status === EVENT_STATUS.PUBLISHED) {
+    await refreshEventShareImage(event).catch((error) => {
+      logger.warn(`Apercu OG non actualise pour ${event.slug}: ${error.message}`);
+    });
+  }
+
   return event;
 }
 
@@ -172,6 +184,11 @@ export async function publishEvent(event) {
   event.status = EVENT_STATUS.PUBLISHED;
   event.publishedAt = new Date();
   await event.save();
+
+  await refreshEventShareImage(event).catch((error) => {
+    logger.warn(`Apercu OG non genere a la publication de ${event.slug}: ${error.message}`);
+  });
+
   return event;
 }
 
@@ -190,6 +207,7 @@ export async function deleteEvent(event) {
 
   await Promise.allSettled(publicIds.map((id) => deleteImage(id)));
   await deletePosterAssets(event);
+  await deleteEventShareImage(event);
 
   const music = event.settings?.music;
   if (music?.publicId && music.provider !== 'external') {
@@ -220,6 +238,12 @@ export async function setMainImage(event, file) {
   await event.save();
 
   if (previous) await deleteImage(previous).catch(() => {});
+
+  if (event.status === EVENT_STATUS.PUBLISHED) {
+    await refreshEventShareImage(event).catch((error) => {
+      logger.warn(`Apercu OG non actualise pour ${event.slug}: ${error.message}`);
+    });
+  }
 
   return event;
 }

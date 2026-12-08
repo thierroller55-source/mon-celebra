@@ -1,0 +1,118 @@
+{
+  "base": "https://mon-celebra.vercel.app",
+  "renderBase": "https://mon-celebra.onrender.com",
+  "timeoutMs": 20000,
+  "delayMs": 120,
+  "userAgents": {
+    "whatsapp": "WhatsApp/2.23.20.0",
+    "facebook": "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
+    "twitter": "Twitterbot/1.0",
+    "telegram": "TelegramBot (like TwitterBot)",
+    "slack": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+    "linkedin": "LinkedInBot/1.0 (compatible; Mozilla/5.0; Apache-HttpClient +http://www.linkedin.com)"
+  },
+  "cases": [
+    {
+      "id": "published-sans-photo",
+      "slug": "test-rsvp-host",
+      "kind": "published",
+      "language": "fr",
+      "current": {
+        "frontStatus": 200,
+        "apiStatus": 200,
+        "robots": "index, follow"
+      },
+      "target": {
+        "frontStatus": 200,
+        "apiStatus": 200,
+        "robots": "index, follow",
+        "redirectsMax": 0,
+        "maxColdMs": 2000,
+        "maxWarmMs": 2000,
+        "cache": "shared",
+        "ogType": "website",
+        "twitterCard": "summary_large_image",
+        "siteName": "Mon Celebra",
+        "locale": "fr_FR",
+        "titleMax": 70,
+        "descriptionMax": 160,
+        "noDuplicateMeta": true,
+        "requireImage": true,
+        "image": {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 630,
+          "maxBytes": 307200
+        },
+        "canonical": "https://mon-celebra.vercel.app/fr/e/test-rsvp-host"
+      },
+      "forbidden": []
+    },
+    {
+      "id": "draft-avec-affiche",
+      "slug": "mariage-3",
+      "kind": "draft",
+      "language": "fr",
+      "current": {
+        "frontStatus": 404,
+        "apiStatus": 404,
+        "robots": "noindex, nofollow",
+        "imageAbsent": true
+      },
+      "target": {
+        "frontStatus": 200,
+        "apiStatus": 200,
+        "robots": "noindex, nofollow",
+        "redirectsMax": 0,
+        "maxColdMs": 2000,
+        "maxWarmMs": 2000,
+        "cache": "shared",
+        "ogType": "website",
+        "twitterCard": "summary_large_image",
+        "siteName": "Mon Celebra",
+        "locale": "fr_FR",
+        "titleMax": 70,
+        "descriptionMax": 160,
+        "noDuplicateMeta": true,
+        "requireImage": true,
+        "image": {
+          "format": "jpeg",
+          "width": 1200,
+          "height": 630,
+          "maxBytes": 307200
+        },
+        "imageMustBeGeneric": true,
+        "canonical": "https://mon-celebra.vercel.app/fr/e/mariage-3"
+      },
+      "forbidden": [
+        "Stefane",
+        "Luxcia",
+        "Vener celebre notre. Union",
+        "J'invite a tout le monde d venir sur notre mariage",
+        "6b180f579070f1b110d0893c",
+        "itcy6fos00nmtx0kbzcz"
+      ],
+      "imageForbidden": [
+        "6b180f579070f1b110d0893c",
+        "itcy6fos00nmtx0kbzcz",
+        "/poster/"
+      ]
+    },
+    {
+      "id": "private-modele",
+      "enabled": false,
+      "slug": "modele-prive",
+      "kind": "private",
+      "language": "fr",
+      "note": "À activer après création d'un événement privé publié."
+    },
+    {
+      "id": "password-modele",
+      "enabled": false,
+      "slug": "modele-protege",
+      "kind": "password",
+      "language": "fr",
+      "note": "À activer après création d'un événement protégé publié."
+    }
+  ]
+}

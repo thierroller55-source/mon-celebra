@@ -40,13 +40,14 @@
     "notFoundTitle": "Page introuvable",
     "notFoundText": "La page que vous cherchez n'existe pas ou a été déplacée.",
     "backHome": "Retour à l'accueil",
-    "footerTagline": "Chaque moment mérite d'être célébré."
+    "footerTagline": "Chaque moment mérite d'être célébré.",
+    "shareMessage": "Découvrez notre invitation : {title}\n{url}"
   },
   "music": {
     "sectionTitle": "Musique d'ambiance de votre événement",
-    "sectionHint": "Ajoutez une musique que vos invités pourront écouter sur la page publique. Elle ne démarre jamais automatiquement.",
+    "sectionHint": "Ajoutez une musique que vos invités entendront en arrivant sur la page publique. Elle démarre automatiquement si le navigateur l'autorise.",
     "import": "Importer une musique",
-    "formats": "Fichier audio jusqu'à 15 Mo. Formats : MP3, WAV, M4A, AAC, OGG.",
+    "formats": "Fichier audio jusqu'à 1,5 Mo (MP3 conseillé, 96-128 kbps). Formats : MP3, WAV, M4A, AAC, OGG.",
     "linkLabel": "Ou coller un lien audio direct",
     "linkPlaceholder": "https://exemple.com/musique.mp3",
     "useLink": "Utiliser ce lien",
@@ -55,7 +56,7 @@
     "remove": "Supprimer",
     "none": "Aucune musique pour le moment.",
     "invalidType": "Format audio non pris en charge. Utilisez MP3, WAV, M4A, AAC ou OGG.",
-    "tooLarge": "Le fichier audio dépasse 15 Mo.",
+    "tooLarge": "Le fichier audio dépasse 1,5 Mo. Utilisez un MP3 léger (96-128 kbps).",
     "invalidLink": "Lien invalide. Collez une adresse audio complète (http ou https).",
     "notDirect": "Ce lien n'est pas un fichier audio direct. Utilisez un lien MP3, WAV ou M4A.",
     "play": "Écouter notre musique",
@@ -63,7 +64,12 @@
     "progress": "Progression",
     "volume": "Volume",
     "mute": "Couper le son",
-    "unmute": "Rétablir le son"
+    "unmute": "Rétablir le son",
+    "openingTitle": "Bienvenue !",
+    "openingText": "Ouvrez l'invitation pour lancer la musique de {title}.",
+    "openInvitation": "Ouvrir l'invitation",
+    "continueWithout": "Continuer sans musique",
+    "unavailable": "La musique est momentanément indisponible."
   },
   "dashboard": {
     "title": "Mes événements",
@@ -87,7 +93,8 @@
       "draft": "Brouillon",
       "published": "Publié",
       "archived": "Archivé"
-    }
+    },
+    "musicUnavailable": "La musique de cet événement n'est pas disponible. Vérifiez le fichier ou le lien."
   },
   "account": {
     "title": "Mon compte",
@@ -287,5 +294,36 @@
     "reports": "Signalements",
     "categories": "Catégories",
     "templates": "Modèles"
+  },
+  "preview": {
+    "title": "Aperçu du partage",
+    "hint": "Vérifiez ce que verront vos invités sur WhatsApp et les réseaux sociaux.",
+    "check": "Vérifier l'aperçu",
+    "refresh": "Actualiser l'aperçu",
+    "updated": "Aperçu actualisé.",
+    "draftHint": "Un événement non publié affiche un aperçu neutre. Publiez-le pour partager son contenu.",
+    "ok": "L'aperçu est conforme.",
+    "issues": "Quelques points sont à corriger.",
+    "fields": {
+      "title": "Titre",
+      "description": "Description",
+      "status": "Réponse",
+      "image": "Image de partage",
+      "issues": "Points à corriger"
+    },
+    "checks": {
+      "status": "La page ne répond pas correctement.",
+      "noRedirect": "La page redirige au lieu de répondre directement.",
+      "title": "Le titre dépasse 70 caractères ou manque.",
+      "description": "La description dépasse 160 caractères ou manque.",
+      "type": "Le type Open Graph devrait être « website ».",
+      "siteName": "Le nom du site manque.",
+      "url": "L'URL Open Graph contient un paramètre de version.",
+      "image": "L'image de partage manque.",
+      "imageType": "L'image n'est pas au format JPEG.",
+      "imageDimensions": "L'image n'est pas en 1200 × 630.",
+      "imagePayload": "L'image est inaccessible, trop lourde ou mal dimensionnée.",
+      "twitterCard": "La carte Twitter n'est pas en grand format."
+    }
   }
 }

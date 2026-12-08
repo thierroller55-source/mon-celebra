@@ -41,21 +41,22 @@ export function renderShareHtml({
   description,
   pageUrl,
   imageUrl = null,
-  imageWidth = null,
-  imageHeight = null,
+  imageWidth = 1200,
+  imageHeight = 630,
+  imageType = 'image/jpeg',
   imageAlt = null,
   language = 'fr',
   robots = 'index, follow',
 }) {
-  const safeTitle = escapeHtml(truncate(title || APP_NAME, 160));
-  const safeDescription = escapeHtml(truncate(description || SITE_DESCRIPTION, 300));
+  const safeTitle = escapeHtml(truncate(title || APP_NAME, 70));
+  const safeDescription = escapeHtml(truncate(description || SITE_DESCRIPTION, 160));
   const safeUrl = escapeHtml(pageUrl);
   const safeImage = imageUrl ? escapeHtml(imageUrl) : null;
   const lang = ['fr', 'en', 'wo'].includes(language) ? language : 'fr';
 
   const meta = [
     `<meta property="og:site_name" content="${escapeHtml(APP_NAME)}">`,
-    `<meta property="og:type" content="article">`,
+    `<meta property="og:type" content="website">`,
     `<meta property="og:title" content="${safeTitle}">`,
     `<meta property="og:description" content="${safeDescription}">`,
     `<meta property="og:url" content="${safeUrl}">`,
@@ -70,11 +71,12 @@ export function renderShareHtml({
     if (/^https:\/\//i.test(imageUrl)) {
       meta.push(`<meta property="og:image:secure_url" content="${safeImage}">`);
     }
+    meta.push(`<meta property="og:image:type" content="${escapeHtml(imageType || 'image/jpeg')}">`);
     if (imageWidth) meta.push(`<meta property="og:image:width" content="${imageWidth}">`);
     if (imageHeight) meta.push(`<meta property="og:image:height" content="${imageHeight}">`);
-    meta.push(`<meta property="og:image:alt" content="${escapeHtml(imageAlt || safeTitle)}">`);
+    meta.push(`<meta property="og:image:alt" content="${escapeHtml(imageAlt || title || APP_NAME)}">`);
     meta.push(`<meta name="twitter:image" content="${safeImage}">`);
-    meta.push(`<meta name="twitter:image:alt" content="${escapeHtml(imageAlt || safeTitle)}">`);
+    meta.push(`<meta name="twitter:image:alt" content="${escapeHtml(imageAlt || title || APP_NAME)}">`);
   }
 
   return `<!doctype html>

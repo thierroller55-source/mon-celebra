@@ -36,6 +36,8 @@ import {
   deleteEventPoster,
   uploadEventMusic,
   deleteEventMusic,
+  refreshEventShare,
+  checkEventShare,
 } from '../controllers/event.controller.js';
 import { getEventQr } from '../controllers/qrcode.controller.js';
 import { forbidPlanFieldsOnEvent } from '../middleware/planFieldsGuard.js';
@@ -53,6 +55,8 @@ router.delete('/:id', requireEventOwner, deleteEvent);
 
 router.post('/:id/publish', requireEventOwner, publishEvent);
 router.post('/:id/unpublish', requireEventOwner, unpublishEvent);
+router.post('/:id/share/refresh', requireEventOwner, posterWriteLimiter, refreshEventShare);
+router.post('/:id/share/check', requireEventOwner, posterWriteLimiter, checkEventShare);
 
 router.post('/:id/photos', requireEventOwner, uploadMultiple, addPhotos);
 router.delete('/:id/photos/:photoId', requireEventOwner, removePhoto);

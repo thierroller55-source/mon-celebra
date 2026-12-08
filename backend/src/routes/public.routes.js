@@ -13,6 +13,7 @@ import {
   createGuestbookMessage,
   createReport,
   getEventCalendar,
+  trackMusicEvent,
 } from '../controllers/public.controller.js';
 
 const router = Router();
@@ -20,6 +21,7 @@ const router = Router();
 router.get('/events/:slug', optionalAuth, getPublicEvent);
 router.get('/events/:slug/calendar.ics', getEventCalendar);
 router.get('/events/:slug/my-rsvp', optionalAuth, getMyRsvp);
+router.post('/events/:slug/music-event', publicWriteLimiter, trackMusicEvent);
 // Confirmation de presence : compte Mon Celebra obligatoire.
 router.post(
   '/events/:slug/rsvp',

@@ -47,6 +47,7 @@ test('musique : lien direct enregistre, expose publiquement puis supprime', asyn
   assert.equal(saved.status, 201, JSON.stringify(saved.body));
   assert.equal(saved.body.data.event.settings.music.url, link);
   assert.equal(saved.body.data.event.settings.music.provider, 'external');
+  assert.equal(saved.body.data.event.settings.music.available, false);
 
   const published = await api.post(`/events/${event._id}/publish`);
   assert.equal(published.status, 200, JSON.stringify(published.body));

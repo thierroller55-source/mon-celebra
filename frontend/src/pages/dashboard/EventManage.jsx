@@ -13,6 +13,9 @@ import {
   Eye,
   Pencil,
   Share2,
+  RefreshCw,
+  ShieldCheck,
+  AlertTriangle,
 } from 'lucide-react';
 import { eventService } from '../../services/event.service.js';
 import { getErrorMessage } from '../../services/api.js';
@@ -54,6 +57,9 @@ export default function EventManage() {
   const [error, setError] = useState('');
   const [tab, setTab] = useState('rsvp');
   const [busyId, setBusyId] = useState(null);
+  const [shareBusy, setShareBusy] = useState(null);
+  const [preview, setPreview] = useState(null);
+  const [previewError, setPreviewError] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -93,10 +99,12 @@ export default function EventManage() {
 
   const handleShareLink = async () => {
     if (!event) return;
-    const url = publicEventUrl(event.slug);
-    if (navigator.share && (!navigator.canShare || navigator.canShare({ url }))) {
+    const url = publicEventUrl(event.slug, event.share?.version);
+    const text = t('common.shareMessage', { title: event.title, url });
+    const shareData = { title: event.title, text };
+    if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
       try {
-        await navigator.share({ title: event.title, url });
+        await navigator.share(shareData);
         return;
       } catch (err) {
         if (err?.name === 'AbortError') return;
@@ -105,6 +113,33 @@ export default function EventManage() {
     const ok = await copyText(url);
     if (ok) toast.success(t('common.linkCopiedSuccess'));
     else toast.error(t('common.copyFailed'));
+  };
+
+  const handleCheckPreview = async () => {
+    setShareBusy('check');
+    setPreviewError('');
+    try {
+      setPreview(await eventService.checkShare(id));
+    } catch (err) {
+      setPreviewError(getErrorMessage(err));
+    } finally {
+      setShareBusy(null);
+    }
+  };
+
+  const handleRefreshPreview = async () => {
+    setShareBusy('refresh');
+    setPreviewError('');
+    try {
+      const updated = await eventService.refreshShare(id);
+      setEvent(updated);
+      toast.success(t('preview.updated'));
+      setPreview(await eventService.checkShare(id));
+    } catch (err) {
+      setPreviewError(getErrorMessage(err));
+    } finally {
+      setShareBusy(null);
+    }
   };
 
   const handleModerate = async (msgId, status) => {
@@ -198,6 +233,130 @@ export default function EventManage() {
             <Share2 size={15} /> {t('common.share')}
           </button>
         </div>
+      </div>
+
+
+      {event?.settings?.music?.available === false && (
+        <p className="mb-6 flex items-start gap-2 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <AlertTriangle size={17} className="mt-0.5 shrink-0" />
+          {t('dashboard.musicUnavailable')}
+        </p>
+      )}
+
+      <div className="card mb-6 p-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-celebra-dark/70">
+              <ShieldCheck size={16} /> {t('preview.title')}
+            </h2>
+            <p className="mt-1 text-xs text-celebra-dark/55">{t('preview.hint')}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="btn-outline"
+              onClick={handleCheckPreview}
+              disabled={Boolean(shareBusy)}
+            >
+              {shareBusy === 'check' ? (
+                <Loader2 size={15} className="animate-spin" />
+              ) : (
+                <Eye size={15} />
+              )}
+              {t('preview.check')}
+            </button>
+            <button
+              type="button"
+              className="btn-outline"
+              onClick={handleRefreshPreview}
+              disabled={Boolean(shareBusy)}
+            >
+              {shareBusy === 'refresh' ? (
+                <Loader2 size={15} className="animate-spin" />
+              ) : (
+                <RefreshCw size={15} />
+              )}
+              {t('preview.refresh')}
+            </button>
+          </div>
+        </div>
+
+        {event?.status !== 'published' && (
+          <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">
+            {t('preview.draftHint')}
+          </p>
+        )}
+
+        {previewError && (
+          <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+            {previewError}
+          </p>
+        )}
+
+        {preview && (
+          <div className="mt-4 space-y-3">
+            <p
+              className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${
+                preview.ok ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700'
+              }`}
+            >
+              {preview.ok ? <Check size={16} /> : <AlertTriangle size={16} />}
+              {preview.ok ? t('preview.ok') : t('preview.issues')}
+            </p>
+            <div className="grid gap-3 sm:grid-cols-[1fr_220px]">
+              <dl className="space-y-2 text-sm">
+                <div>
+                  <dt className="text-xs uppercase tracking-wide text-celebra-dark/45">
+                    {t('preview.fields.title')}
+                  </dt>
+                  <dd className="font-medium">{preview.tags['og:title'] || '—'}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs uppercase tracking-wide text-celebra-dark/45">
+                    {t('preview.fields.description')}
+                  </dt>
+                  <dd>{preview.tags['og:description'] || '—'}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs uppercase tracking-wide text-celebra-dark/45">
+                    {t('preview.fields.status')}
+                  </dt>
+                  <dd>
+                    HTTP {preview.status} · {preview.redirects.length} redirection(s) ·{' '}
+                    {preview.elapsedMs} ms
+                  </dd>
+                </div>
+                {!preview.ok && (
+                  <div>
+                    <dt className="text-xs uppercase tracking-wide text-celebra-dark/45">
+                      {t('preview.fields.issues')}
+                    </dt>
+                    <dd>
+                      <ul className="mt-1 list-disc space-y-0.5 pl-5 text-xs text-amber-700">
+                        {preview.checks
+                          .filter((check) => !check.ok)
+                          .map((check) => (
+                            <li key={check.key}>
+                              {t(`preview.checks.${check.key}`, {
+                                defaultValue: check.key,
+                              })}
+                            </li>
+                          ))}
+                      </ul>
+                    </dd>
+                  </div>
+                )}
+              </dl>
+              {preview.tags['og:image'] && (
+                <img
+                  src={preview.tags['og:image']}
+                  alt={t('preview.fields.image')}
+                  className="aspect-[1200/630] w-full rounded-lg border border-celebra-dark/10 object-cover"
+                />
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       {event?.mainImage?.url && (
