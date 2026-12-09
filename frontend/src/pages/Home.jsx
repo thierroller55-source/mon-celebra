@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, QrCode, Heart, Users } from 'lucide-react';
 import { categoryService } from '../services/category.service.js';
+import TemplateShowcase from '../components/home/TemplateShowcase.jsx';
 
 const features = [
   {
@@ -42,6 +43,8 @@ export default function Home() {
 
   return (
     <div>
+      <TemplateShowcase />
+
       <section className="mx-auto w-full max-w-6xl px-4 py-14 text-center sm:py-20">
         <p className="mb-3 inline-block rounded-full bg-celebra-gold/10 px-4 py-1 text-sm font-medium text-celebra-gold">
           Invitations numeriques interactives
