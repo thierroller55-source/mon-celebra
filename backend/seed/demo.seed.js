@@ -14,6 +14,9 @@ const DEMO_PASSWORD = 'Demo1234!';
 const DEMO_USERS = [
   { firstName: 'Admin', lastName: 'Celebra', email: 'admin@demo.moncelebra.local', role: ROLES.ADMIN },
   { firstName: 'Awa', lastName: 'Diop', email: 'demo@demo.moncelebra.local', role: ROLES.USER },
+  { firstName: 'Cheikh', lastName: 'Fall', email: 'cheikh@demo.moncelebra.local', role: ROLES.USER },
+  { firstName: 'Mariama', lastName: 'Ba', email: 'mariama@demo.moncelebra.local', role: ROLES.USER },
+  { firstName: 'Ousmane', lastName: 'Ndiaye', email: 'ousmane@demo.moncelebra.local', role: ROLES.USER },
 ];
 
 function daysFromNow(days) {
@@ -140,13 +143,13 @@ async function upsertEvent(ownerId, data) {
   );
 }
 
-async function seedDemoInteractions(event) {
+async function seedDemoInteractions(event, guests) {
   const existingRsvp = await Rsvp.countDocuments({ eventId: event._id });
   if (existingRsvp === 0) {
     await Rsvp.insertMany([
-      { eventId: event._id, name: 'Cheikh Fall', phone: '+221771234567', guestsCount: 2, response: RSVP_RESPONSE.YES, message: 'Avec grand plaisir !' },
-      { eventId: event._id, name: 'Mariama Ba', guestsCount: 1, response: RSVP_RESPONSE.MAYBE, message: 'Je confirme bientot.' },
-      { eventId: event._id, name: 'Ousmane Ndiaye', guestsCount: 4, response: RSVP_RESPONSE.YES },
+      { eventId: event._id, userId: guests.cheikh._id, name: 'Cheikh Fall', phone: '+221771234567', guestsCount: 2, response: RSVP_RESPONSE.YES, message: 'Avec grand plaisir !' },
+      { eventId: event._id, userId: guests.mariama._id, name: 'Mariama Ba', guestsCount: 1, response: RSVP_RESPONSE.MAYBE, message: 'Je confirme bientot.' },
+      { eventId: event._id, userId: guests.ousmane._id, name: 'Ousmane Ndiaye', guestsCount: 4, response: RSVP_RESPONSE.YES },
     ]);
   }
 
@@ -160,13 +163,15 @@ async function seedDemoInteractions(event) {
 }
 
 export async function seedDemo() {
-  const admin = await upsertUser(DEMO_USERS[0]);
-  const owner = await upsertUser(DEMO_USERS[1]);
+  const [admin, owner, cheikh, mariama, ousmane] = await Promise.all(
+    DEMO_USERS.map((user) => upsertUser(user)),
+  );
+  const guests = { cheikh, mariama, ousmane };
 
   const events = [];
   for (const data of DEMO_EVENTS) {
     const event = await upsertEvent(owner._id, data);
-    await seedDemoInteractions(event);
+    await seedDemoInteractions(event, guests);
     events.push(event);
   }
 
