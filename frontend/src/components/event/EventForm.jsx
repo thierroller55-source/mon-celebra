@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next';
 import UpgradeDialog from '../plans/UpgradeDialog.jsx';
 import CategoryForm from '../form/CategoryForm.jsx';
 import MapPicker from '../map/MapPicker.jsx';
-import { PLACE_TYPES } from '../../utils/constants.js';
+import { PLACE_TYPES, MAX_AUDIO_SIZE_MB } from '../../utils/constants.js';
 import { geoService } from '../../services/geo.service.js';
 import { templateService } from '../../services/template.service.js';
 import { getErrorMessage } from '../../services/api.js';
@@ -329,8 +329,8 @@ export default function EventForm({
       setMusicError(t('music.invalidType'));
       return;
     }
-    if (file.size > 1.5 * 1024 * 1024) {
-      setMusicError(t('music.tooLarge'));
+    if (file.size > MAX_AUDIO_SIZE_MB * 1024 * 1024) {
+      setMusicError(t('music.tooLarge', { max: MAX_AUDIO_SIZE_MB }));
       return;
     }
     if (musicPreview?.startsWith('blob:')) URL.revokeObjectURL(musicPreview);
@@ -881,7 +881,7 @@ export default function EventForm({
             className="input"
             onChange={(e) => handleMusicSelect(e.target.files?.[0])}
           />
-          <p className="mt-1 text-xs text-celebra-dark/70">{t('music.formats')}</p>
+          <p className="mt-1 text-xs text-celebra-dark/70">{t('music.formats', { max: MAX_AUDIO_SIZE_MB })}</p>
         </div>
 
         <div>

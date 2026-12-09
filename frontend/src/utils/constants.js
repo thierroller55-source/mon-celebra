@@ -28,3 +28,6 @@ export const PLACE_TYPES = [
  * Les categories proviennent desormais de l'API (/api/categories).
  * Utiliser `categoryService.list()` ; plus de liste codee en dur.
  */
+
+/** Taille maximale d'un fichier audio importe (limite technique de stockage). */
+export const MAX_AUDIO_SIZE_MB = 25;

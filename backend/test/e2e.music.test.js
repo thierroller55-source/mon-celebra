@@ -10,6 +10,29 @@ import { createUserClient } from './helpers/accounts.js';
 let server;
 let baseUrl;
 
+
+/** Genere un WAV silencieux de la duree demandee (8 kHz, mono, 8 bits). */
+function silentWav(seconds) {
+  const sampleRate = 8000;
+  const dataSize = sampleRate * seconds;
+  const buffer = Buffer.alloc(44 + dataSize, 0);
+  buffer.write('RIFF', 0);
+  buffer.writeUInt32LE(36 + dataSize, 4);
+  buffer.write('WAVE', 8);
+  buffer.write('fmt ', 12);
+  buffer.writeUInt32LE(16, 16);
+  buffer.writeUInt16LE(1, 20);
+  buffer.writeUInt16LE(1, 22);
+  buffer.writeUInt32LE(sampleRate, 24);
+  buffer.writeUInt32LE(sampleRate, 28);
+  buffer.writeUInt16LE(1, 32);
+  buffer.writeUInt16LE(8, 34);
+  buffer.write('data', 36);
+  buffer.writeUInt32LE(dataSize, 40);
+  buffer.fill(128, 44);
+  return buffer;
+}
+
 async function makeEvent(api) {
   const res = await api.post('/events', {
     category: 'graduation',
@@ -82,4 +105,28 @@ test('musique : seul le proprietaire peut la modifier', async () => {
     url: 'https://audio.invalid/song.mp3',
   });
   assert.equal(res.status, 403);
+});
+
+test('musique : un fichier de plus de 3 minutes est accepte sans coupure', async () => {
+  const { api } = await createUserClient(baseUrl);
+  const event = await makeEvent(api);
+  const wav = silentWav(4 * 60);
+  assert.ok(wav.length > 1.5 * 1024 * 1024, 'le fichier depasse l ancienne limite de 1,5 Mo');
+
+  const fd = new FormData();
+  fd.append('audio', new Blob([wav], { type: 'audio/wav' }), 'quatre-minutes.wav');
+  fd.append('duration', '240');
+
+  const res = await fetch(`${baseUrl}/events/${event._id}/music`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${api.getToken()}` },
+    body: fd,
+  });
+  const body = await res.json();
+  assert.equal(res.status, 201, JSON.stringify(body));
+  assert.equal(body.data.event.settings.music.duration, 240);
+  assert.ok(body.data.event.settings.music.url);
+
+  const removed = await api.delete(`/events/${event._id}/music`);
+  assert.equal(removed.status, 200, JSON.stringify(removed.body));
 });
