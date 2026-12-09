@@ -96,7 +96,7 @@ export default function DirectionsButton({ location, className = '' }) {
       {open && (
         <div
           role="menu"
-          className="absolute left-0 right-0 z-20 mt-2 overflow-hidden rounded-xl border border-celebra-dark/10 bg-white shadow-lg"
+          className="absolute left-0 right-0 z-20 mt-2 overflow-hidden rounded-xl border border-celebra-dark/15 bg-celebra-paper text-celebra-dark shadow-lg"
         >
           {apps.map((app) => (
             <a
