@@ -29,11 +29,31 @@ export const categoryCreateSchema = z.object({
 
 export const categoryUpdateSchema = categoryCreateSchema.partial();
 
+const optionalUrl = z.preprocess(
+  (value) => (value === '' ? null : value),
+  z.string().trim().max(500).url('URL invalide.').nullable().optional(),
+);
+
+const optionalImagePath = z.preprocess(
+  (value) => (value === '' ? null : value),
+  z
+    .string()
+    .trim()
+    .max(500)
+    .refine(
+      (value) => /^(https?:\/\/|\/)/i.test(value),
+      'Indiquez une URL complete ou un chemin commencant par /.',
+    )
+    .nullable()
+    .optional(),
+);
+
 export const templateCreateSchema = z.object({
   name: z.string().trim().min(1).max(80),
   categorySlug: slugField,
   componentKey: z.string().trim().min(1).max(80),
-  thumbnail: z.string().trim().url('URL de vignette invalide.').nullable().optional(),
+  thumbnail: optionalImagePath,
+  canvaUrl: optionalUrl,
   layout: z.record(z.any()).optional(),
   isPremium: z.coerce.boolean().optional(),
   isActive: z.coerce.boolean().optional(),

@@ -20,6 +20,8 @@ const SUFFIX_TO_VARIANT = {
   academique: 'elegant',
   sobre: 'elegant',
   romantic: 'elegant',
+  romantique: 'elegant',
+  prestige: 'elegant',
 
   modern: 'modern',
   moderne: 'modern',

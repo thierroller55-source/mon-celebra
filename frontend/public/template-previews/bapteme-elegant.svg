@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1120" viewBox="0 0 800 1120" role="img" aria-label="Baptême - Élégant">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF9F0"/>
+      <stop offset="1" stop-color="#E2C792" stop-opacity="0.38"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#B08D57"/>
+      <stop offset="1" stop-color="#E2C792"/>
+    </linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#B08D57" opacity=".14"/>
+    </pattern>
+    
+  </defs>
+
+  <rect width="800" height="1120" fill="url(#bg)"/>
+  <rect width="800" height="1120" fill="url(#dots)" opacity=".55"/>
+  <circle cx="80" cy="90" r="180" fill="#B08D57" opacity=".07"/>
+  <circle cx="730" cy="1020" r="230" fill="#E2C792" opacity=".14"/>
+
+  <rect x="28" y="28" width="744" height="1064" rx="4" fill="none" stroke="#B08D57" stroke-width="3"/>
+  <rect x="44" y="44" width="712" height="1032" rx="2" fill="none" stroke="#B08D57" stroke-width="1" opacity=".55"/>
+  <rect x="60" y="60" width="680" height="1000" fill="rgba(255,255,255,0.52)" stroke="rgba(31,41,55,0.16)" stroke-width="1"/>
+
+  <path d="M60 60h680" stroke="url(#ribbon)" stroke-width="5"/>
+
+  <text x="400" y="128" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="6" fill="#B08D57">BAPTÊME</text>
+  <g transform="translate(400 236)" stroke-width="4">
+      <rect x="-28" y="-28" width="56" height="104" rx="8" fill="none" stroke="#B08D57" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M0 -42c-16-18 8-28 0-48 18 18 20 34 0 48z" fill="#E2C792" stroke="none"/>
+      <path d="M-50 82h100" fill="none" stroke="#B08D57" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
+      <circle cx="-58" cy="-44" r="7" fill="#B08D57" opacity=".55"/>
+      <circle cx="58" cy="-44" r="7" fill="#B08D57" opacity=".55"/>
+    </g>
+
+  <text x="400" y="482" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-size="68" font-weight="600" fill="#1F2937">Petit Emeka</text>
+  <text x="400" y="538" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#1F2937" opacity=".82">Baptême chrétien</text>
+
+  <g transform="translate(400 596)">
+    <path d="M-160 0h130M30 0h130" stroke="#B08D57" stroke-width="1.5" opacity=".65"/>
+    <path d="M0-8l8 8-8 8-8-8z" fill="#B08D57"/>
+  </g>
+
+  <text x="400" y="690" text-anchor="middle" font-family="Georgia, serif" font-size="28" font-style="italic" fill="#B08D57">Élégant</text>
+
+  <g transform="translate(400 810)">
+    <rect x="-230" y="-52" width="460" height="104" rx="52" fill="rgba(255,255,255,0.72)" stroke="rgba(31,41,55,0.16)"/>
+    <text x="0" y="-10" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="2.5" fill="#B08D57">DATE</text>
+    <text x="0" y="22" text-anchor="middle" font-family="Georgia, serif" font-size="23" fill="#1F2937">Samedi 18 Juillet 2026</text>
+  </g>
+
+  <g transform="translate(400 930)">
+    <text x="0" y="-6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="2.5" fill="#B08D57">LIEU</text>
+    <text x="0" y="26" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1F2937" opacity=".86">Paroisse Saint-Joseph, Dakar</text>
+  </g>
+
+  <path d="M230 1002h340" stroke="#B08D57" stroke-width="1" opacity=".45"/>
+  <text x="400" y="1042" text-anchor="middle" font-family="Georgia, serif" font-size="17" font-weight="700" letter-spacing="3" fill="#B08D57">MON CELEBRA</text>
+  <text x="400" y="1066" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" letter-spacing="1.5" fill="#1F2937" opacity=".58">Chaque moment mérite d'être célébré</text>
+
+  
+</svg>

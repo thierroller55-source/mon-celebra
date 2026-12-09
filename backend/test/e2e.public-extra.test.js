@@ -64,6 +64,29 @@ test('GET /templates : filtre par categorie', async () => {
   }
 });
 
+test('GET /templates : catalogue de 50 modeles, 5 par categorie et 20 Premium', async () => {
+  const api = createApiClient(baseUrl);
+  const all = await api.get('/templates');
+  assert.equal(all.status, 200);
+
+  const templates = all.body.data.templates;
+  assert.equal(templates.length, 50);
+  assert.equal(templates.filter((tpl) => tpl.isPremium).length, 20);
+  assert.equal(templates.filter((tpl) => !tpl.isPremium).length, 30);
+
+  const byCategory = {};
+  for (const template of templates) {
+    byCategory[template.categorySlug] = (byCategory[template.categorySlug] || 0) + 1;
+    assert.ok(template.thumbnail, `${template.componentKey} doit avoir un apercu`);
+    assert.match(template.thumbnail, /^\/template-previews\/.+\.svg$/);
+  }
+
+  assert.equal(Object.keys(byCategory).length, 10);
+  for (const [category, count] of Object.entries(byCategory)) {
+    assert.equal(count, 5, `${category} doit avoir 5 modeles`);
+  }
+});
+
 test('GET /geo/search : requete trop longue -> 400, courte -> [] sans reseau', async () => {
   const api = createApiClient(baseUrl);
 

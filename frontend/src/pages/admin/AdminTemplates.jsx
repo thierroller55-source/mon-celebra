@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Loader2, Plus, Trash2 } from 'lucide-react';
+import {
+  ExternalLink,
+  Image as ImageIcon,
+  Loader2,
+  Pencil,
+  Plus,
+  Save,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { adminService } from '../../services/admin.service.js';
 import { getErrorMessage } from '../../services/api.js';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -8,9 +17,111 @@ const emptyForm = {
   name: '',
   categorySlug: 'mariage',
   componentKey: '',
+  thumbnail: '',
+  canvaUrl: '',
+  order: 0,
   isActive: true,
   isPremium: false,
 };
+
+function toPayload(form) {
+  return {
+    name: form.name.trim(),
+    categorySlug: form.categorySlug,
+    componentKey: form.componentKey.trim(),
+    thumbnail: form.thumbnail.trim() || null,
+    canvaUrl: form.canvaUrl.trim() || null,
+    order: Number(form.order) || 0,
+    isActive: Boolean(form.isActive),
+    isPremium: Boolean(form.isPremium),
+  };
+}
+
+function TemplateFields({ form, setForm, categories }) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <label className="block text-xs font-medium text-celebra-dark/70">
+        Nom
+        <input
+          className="input mt-1"
+          placeholder="Nom du modèle"
+          value={form.name}
+          onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+          required
+        />
+      </label>
+      <label className="block text-xs font-medium text-celebra-dark/70">
+        Catégorie
+        <select
+          className="input mt-1"
+          value={form.categorySlug}
+          onChange={(e) => setForm((f) => ({ ...f, categorySlug: e.target.value }))}
+        >
+          {categories.map((c) => (
+            <option key={c.slug} value={c.slug}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="block text-xs font-medium text-celebra-dark/70">
+        Clé de composant
+        <input
+          className="input mt-1"
+          placeholder="mariage-elegant"
+          value={form.componentKey}
+          onChange={(e) => setForm((f) => ({ ...f, componentKey: e.target.value }))}
+          required
+        />
+      </label>
+      <label className="block text-xs font-medium text-celebra-dark/70">
+        Ordre
+        <input
+          className="input mt-1"
+          type="number"
+          min="0"
+          step="1"
+          value={form.order}
+          onChange={(e) => setForm((f) => ({ ...f, order: e.target.value }))}
+        />
+      </label>
+      <label className="block text-xs font-medium text-celebra-dark/70 sm:col-span-2">
+        Image d’aperçu (URL ou chemin /...)
+        <input
+          className="input mt-1"
+          placeholder="/template-previews/mariage-elegant.svg"
+          value={form.thumbnail}
+          onChange={(e) => setForm((f) => ({ ...f, thumbnail: e.target.value }))}
+        />
+      </label>
+      <label className="block text-xs font-medium text-celebra-dark/70 sm:col-span-2">
+        Lien Canva (édition)
+        <input
+          className="input mt-1"
+          placeholder="https://www.canva.com/design/..."
+          value={form.canvaUrl}
+          onChange={(e) => setForm((f) => ({ ...f, canvaUrl: e.target.value }))}
+        />
+      </label>
+      <label className="flex items-center gap-2 text-xs font-medium text-celebra-dark/75">
+        <input
+          type="checkbox"
+          checked={form.isActive}
+          onChange={(e) => setForm((f) => ({ ...f, isActive: e.target.checked }))}
+        />
+        Visible
+      </label>
+      <label className="flex items-center gap-2 text-xs font-medium text-celebra-dark/75">
+        <input
+          type="checkbox"
+          checked={form.isPremium}
+          onChange={(e) => setForm((f) => ({ ...f, isPremium: e.target.checked }))}
+        />
+        Premium
+      </label>
+    </div>
+  );
+}
 
 export default function AdminTemplates() {
   const toast = useToast();
@@ -18,6 +129,8 @@ export default function AdminTemplates() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState(emptyForm);
+  const [editing, setEditing] = useState(null);
+  const [editForm, setEditForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -31,6 +144,9 @@ export default function AdminTemplates() {
         if (!active) return;
         setTemplates(tpls);
         setCategories(cats);
+        if (cats[0]?.slug) {
+          setForm((f) => ({ ...f, categorySlug: cats[0].slug }));
+        }
       } catch (err) {
         toast.error(getErrorMessage(err));
       } finally {
@@ -46,19 +162,15 @@ export default function AdminTemplates() {
   const handleCreate = async (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.componentKey.trim()) {
-      toast.error('Nom et cle de composant obligatoires.');
+      toast.error('Nom et clé de composant obligatoires.');
       return;
     }
     setSaving(true);
     try {
-      const created = await adminService.createTemplate({
-        ...form,
-        name: form.name.trim(),
-        componentKey: form.componentKey.trim(),
-      });
+      const created = await adminService.createTemplate(toPayload(form));
       setTemplates((list) => [...list, created]);
       setForm((f) => ({ ...emptyForm, categorySlug: f.categorySlug }));
-      toast.success('Template cree.');
+      toast.success('Template créé.');
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
@@ -66,12 +178,43 @@ export default function AdminTemplates() {
     }
   };
 
-  const handleUpdate = async (template, changes) => {
+  const startEdit = (template) => {
+    setEditing(template);
+    setEditForm({
+      name: template.name || '',
+      categorySlug: template.categorySlug || categories[0]?.slug || 'mariage',
+      componentKey: template.componentKey || '',
+      thumbnail: template.thumbnail || '',
+      canvaUrl: template.canvaUrl || '',
+      order: template.order ?? 0,
+      isActive: Boolean(template.isActive),
+      isPremium: Boolean(template.isPremium),
+    });
+  };
+
+  const handleUpdate = async (template, changes, options = {}) => {
     try {
       const updated = await adminService.updateTemplate(template._id, changes);
       setTemplates((list) => list.map((t) => (t._id === updated._id ? updated : t)));
+      if (options.successMessage) toast.success(options.successMessage);
+      return updated;
     } catch (err) {
       toast.error(getErrorMessage(err));
+      return null;
+    }
+  };
+
+  const handleEditSave = async (e) => {
+    e.preventDefault();
+    if (!editing) return;
+    setSaving(true);
+    const updated = await handleUpdate(editing._id, toPayload(editForm), {
+      successMessage: 'Template mis à jour.',
+    });
+    setSaving(false);
+    if (updated) {
+      setEditing(null);
+      setEditForm(emptyForm);
     }
   };
 
@@ -80,45 +223,67 @@ export default function AdminTemplates() {
     try {
       await adminService.deleteTemplate(template._id);
       setTemplates((list) => list.filter((t) => t._id !== template._id));
-      toast.success('Template supprime.');
+      if (editing?._id === template._id) setEditing(null);
+      toast.success('Template supprimé.');
     } catch (err) {
       toast.error(getErrorMessage(err));
     }
   };
 
   return (
-    <div className="mx-auto w-full max-w-4xl">
-      <h1 className="mb-6 text-2xl font-bold">Templates</h1>
+    <div className="mx-auto w-full max-w-6xl">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">Templates</h1>
+          <p className="mt-1 text-sm text-celebra-dark/70">
+            Gérez les affiches gratuites et Premium, leurs aperçus et leurs liens Canva.
+          </p>
+        </div>
+        <span className="rounded-full bg-celebra-dark/5 px-3 py-1 text-xs font-medium text-celebra-dark/70">
+          {templates.length} modèles
+        </span>
+      </div>
 
-      <form onSubmit={handleCreate} className="card mb-6 grid gap-3 p-4 sm:grid-cols-4">
-        <input
-          className="input"
-          placeholder="Nom"
-          value={form.name}
-          onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-        />
-        <select
-          className="input"
-          value={form.categorySlug}
-          onChange={(e) => setForm((f) => ({ ...f, categorySlug: e.target.value }))}
-        >
-          {categories.map((c) => (
-            <option key={c.slug} value={c.slug}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-        <input
-          className="input"
-          placeholder="componentKey"
-          value={form.componentKey}
-          onChange={(e) => setForm((f) => ({ ...f, componentKey: e.target.value }))}
-        />
-        <button type="submit" className="btn-primary" disabled={saving}>
-          {saving ? <Loader2 className="animate-spin" size={15} /> : <Plus size={15} />}
-          Ajouter
-        </button>
+      <form onSubmit={handleCreate} className="card mb-6 space-y-4 p-4">
+        <div className="flex items-center gap-2 font-semibold">
+          <Plus size={16} /> Ajouter un modèle
+        </div>
+        <TemplateFields form={form} setForm={setForm} categories={categories} />
+        <div className="flex justify-end">
+          <button type="submit" className="btn-primary" disabled={saving}>
+            {saving ? <Loader2 className="animate-spin" size={15} /> : <Plus size={15} />}
+            Ajouter
+          </button>
+        </div>
       </form>
+
+      {editing && (
+        <form onSubmit={handleEditSave} className="card mb-6 space-y-4 border-celebra-gold/40 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-semibold">
+              <Pencil size={16} /> Modifier « {editing.name} »
+            </div>
+            <button
+              type="button"
+              className="btn-outline px-2 py-1"
+              onClick={() => setEditing(null)}
+              title="Annuler"
+            >
+              <X size={15} />
+            </button>
+          </div>
+          <TemplateFields form={editForm} setForm={setEditForm} categories={categories} />
+          <div className="flex justify-end gap-2">
+            <button type="button" className="btn-outline" onClick={() => setEditing(null)}>
+              Annuler
+            </button>
+            <button type="submit" className="btn-primary" disabled={saving}>
+              {saving ? <Loader2 className="animate-spin" size={15} /> : <Save size={15} />}
+              Enregistrer
+            </button>
+          </div>
+        </form>
+      )}
 
       {loading ? (
         <div className="flex items-center justify-center gap-2 py-16 text-celebra-dark/75">
@@ -127,20 +292,60 @@ export default function AdminTemplates() {
       ) : (
         <ul className="space-y-2">
           {templates.map((template) => (
-            <li key={template._id} className="card flex items-center gap-3 p-3">
-              <div className="flex-1">
-                <p className="font-medium">{template.name}</p>
-                <p className="text-xs text-celebra-dark/70">
-                  {template.categorySlug} · {template.componentKey}
-                </p>
+            <li key={template._id} className="card flex flex-wrap items-center gap-3 p-3">
+              <div className="flex h-20 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-celebra-dark/5">
+                {template.thumbnail ? (
+                  <img
+                    src={template.thumbnail}
+                    alt=""
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                ) : (
+                  <ImageIcon size={20} className="text-celebra-dark/30" />
+                )}
               </div>
+
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="truncate font-medium">{template.name}</p>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                      template.isPremium
+                        ? 'bg-celebra-night text-celebra-gold'
+                        : 'bg-celebra-dark/5 text-celebra-dark/70'
+                    }`}
+                  >
+                    {template.isPremium ? 'Premium' : 'Gratuit'}
+                  </span>
+                  {!template.isActive && (
+                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-800">
+                      Masqué
+                    </span>
+                  )}
+                </div>
+                <p className="mt-0.5 text-xs text-celebra-dark/65">
+                  {template.categorySlug} · {template.componentKey} · ordre {template.order}
+                </p>
+                {template.canvaUrl && (
+                  <a
+                    href={template.canvaUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-celebra-gold hover:underline"
+                  >
+                    <ExternalLink size={12} /> Lien Canva
+                  </a>
+                )}
+              </div>
+
               <label className="flex items-center gap-1 text-xs text-celebra-dark/75">
                 <input
                   type="checkbox"
                   checked={template.isActive}
                   onChange={(e) => handleUpdate(template, { isActive: e.target.checked })}
                 />
-                Actif
+                Visible
               </label>
               <label className="flex items-center gap-1 text-xs text-celebra-dark/75">
                 <input
@@ -150,6 +355,14 @@ export default function AdminTemplates() {
                 />
                 Premium
               </label>
+              <button
+                type="button"
+                className="btn-outline px-2 py-1"
+                title="Modifier"
+                onClick={() => startEdit(template)}
+              >
+                <Pencil size={15} />
+              </button>
               <button
                 type="button"
                 className="btn-outline px-2 py-1 text-red-600"
