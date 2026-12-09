@@ -8,6 +8,7 @@ import MapView from '../components/map/MapView.jsx';
 import DirectionsButton from '../components/map/DirectionsButton.jsx';
 import DetailsRenderer from './DetailsRenderer.jsx';
 import { formatDate } from '../lib/date.js';
+import { formatCoords, hasGeo } from '../lib/geo.js';
 import { useLocale } from '../context/LocaleContext.jsx';
 
 const VARIANTS = {
@@ -81,7 +82,12 @@ export default function EventTemplate({ event, category = null, variant = 'class
   const secondary = design.secondaryColor || '#1F2937';
   const headline = design.customTexts?.headline || event.title;
   const locations = [event.location, ...(event.locations || [])].filter(
-    (loc) => loc && (loc.label || loc.name || loc.address),
+    (loc) =>
+      loc &&
+      (loc.label ||
+        loc.name ||
+        loc.address ||
+        hasGeo(loc.latitude, loc.longitude)),
   );
   const detailsFields = category?.fieldsSchema?.fields || [];
 
@@ -184,27 +190,40 @@ export default function EventTemplate({ event, category = null, variant = 'class
           <section className="mb-12">
             <h2 className={style.sectionTitle}>{t('publicPage.location')}</h2>
             <div className="grid gap-4 sm:grid-cols-2">
-              {locations.map((loc, index) => (
-                <div key={index} className="card flex flex-col gap-3 p-5">
-                  <div className="flex items-center gap-2">
-                    <MapPin size={18} style={{ color: primary }} />
-                    <p className="font-semibold">{loc.label || loc.name}</p>
+              {locations.map((loc, index) => {
+                const positioned = hasGeo(loc.latitude, loc.longitude);
+                const title =
+                  loc.label || loc.name || loc.address || t('publicPage.location');
+
+                return (
+                  <div key={index} className="card flex flex-col gap-3 p-5">
+                    <div className="flex items-center gap-2">
+                      <MapPin size={18} style={{ color: primary }} />
+                      <p className="font-semibold">{title}</p>
+                    </div>
+                    {loc.name && loc.label && (
+                      <p className="-mt-2 text-sm text-celebra-dark/60">{loc.name}</p>
+                    )}
+                    {loc.address && loc.address !== title && (
+                      <p className="text-sm text-celebra-dark/70">{loc.address}</p>
+                    )}
+                    {!loc.label && !loc.name && !loc.address && positioned && (
+                      <p className="text-sm text-celebra-dark/60">
+                        {formatCoords(loc.latitude, loc.longitude)}
+                      </p>
+                    )}
+                    {positioned && (
+                      <MapView
+                        latitude={loc.latitude}
+                        longitude={loc.longitude}
+                        label={loc.name || loc.label || title}
+                        className="h-48"
+                      />
+                    )}
+                    <DirectionsButton location={loc} className="mt-1" />
                   </div>
-                  {loc.name && loc.label && (
-                    <p className="-mt-2 text-sm text-celebra-dark/60">{loc.name}</p>
-                  )}
-                  {loc.address && <p className="text-sm text-celebra-dark/70">{loc.address}</p>}
-                  {loc.latitude != null && loc.longitude != null && (
-                    <MapView
-                      latitude={loc.latitude}
-                      longitude={loc.longitude}
-                      label={loc.name || loc.label}
-                      className="h-48"
-                    />
-                  )}
-                  <DirectionsButton location={loc} className="mt-1" />
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         )}
