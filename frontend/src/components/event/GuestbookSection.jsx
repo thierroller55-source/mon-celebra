@@ -68,7 +68,7 @@ export default function GuestbookSection({ slug, messages = [], accent = '#B08D5
                 )}
                 <div>
                   <p className="font-semibold">{msg.authorName}</p>
-                  <p className="text-xs text-celebra-dark/50">{formatDate(msg.createdAt)}</p>
+                  <p className="text-xs text-celebra-dark/75">{formatDate(msg.createdAt)}</p>
                   <p className="mt-1 whitespace-pre-line text-sm text-celebra-dark/80">
                     {msg.message}
                   </p>
@@ -78,7 +78,7 @@ export default function GuestbookSection({ slug, messages = [], accent = '#B08D5
           ))}
         </ul>
       ) : (
-        <p className="mb-6 text-center text-sm text-celebra-dark/50">
+        <p className="mb-6 text-center text-sm text-celebra-dark/70">
           Soyez le premier a laisser un message.
         </p>
       )}

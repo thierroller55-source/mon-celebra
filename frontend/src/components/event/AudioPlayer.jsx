@@ -90,7 +90,7 @@ export default function AudioPlayer({ src, title }) {
             <Music size={14} className="shrink-0 text-celebra-gold" />
             <span className="truncate">{title || t('music.play')}</span>
           </p>
-          <p className="mt-0.5 text-xs text-celebra-dark/50">
+          <p className="mt-0.5 text-xs text-celebra-dark/75">
             {formatTime(current)} / {formatTime(duration)}
           </p>
         </div>
@@ -100,7 +100,7 @@ export default function AudioPlayer({ src, title }) {
             type="button"
             onClick={() => setMuted((m) => !m)}
             aria-label={muted ? t('music.unmute') : t('music.mute')}
-            className="text-celebra-dark/60 hover:text-celebra-dark"
+            className="text-celebra-dark/75 hover:text-celebra-dark"
           >
             {muted || volume === 0 ? <VolumeX size={18} /> : <Volume2 size={18} />}
           </button>

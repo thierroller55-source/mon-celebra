@@ -89,7 +89,7 @@ export default function AdminPlans() {
 
       <div className="card overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-celebra-dark/10 text-xs uppercase text-celebra-dark/50">
+          <thead className="border-b border-celebra-dark/10 text-xs uppercase text-celebra-dark/70">
             <tr>
               <th className="px-4 py-3">Référence</th>
               <th className="px-4 py-3">Utilisateur</th>
@@ -102,13 +102,13 @@ export default function AdminPlans() {
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={7} className="px-4 py-8 text-center text-celebra-dark/60"><Loader2 className="animate-spin inline mr-2" size={16}/>Chargement...</td></tr>
+              <tr><td colSpan={7} className="px-4 py-8 text-center text-celebra-dark/75"><Loader2 className="animate-spin inline mr-2" size={16}/>Chargement...</td></tr>
             ) : requests.length === 0 ? (
-              <tr><td colSpan={7} className="px-4 py-8 text-center text-celebra-dark/60">Aucune demande</td></tr>
+              <tr><td colSpan={7} className="px-4 py-8 text-center text-celebra-dark/75">Aucune demande</td></tr>
             ) : requests.map((r) => (
               <tr key={r._id} className="border-b border-celebra-dark/5 last:border-0">
                 <td className="px-4 py-3 font-mono text-xs">{r.reference}</td>
-                <td className="px-4 py-3">{r.userId?.firstName} {r.userId?.lastName}<br/><span className="text-xs text-celebra-dark/60">{r.userId?.email}</span></td>
+                <td className="px-4 py-3">{r.userId?.firstName} {r.userId?.lastName}<br/><span className="text-xs text-celebra-dark/75">{r.userId?.email}</span></td>
                 <td className="px-4 py-3">{r.planRequested === 'pro' ? 'Pro' : 'Pass Événement'}</td>
                 <td className="px-4 py-3">{r.eventId?.title || '-'}</td>
                 <td className="px-4 py-3 text-xs">{r.payerPhone}<br/>{r.transactionRef}</td>
@@ -155,7 +155,7 @@ export default function AdminPlans() {
         <h2 className="font-semibold mb-3">Journal d&apos;audit</h2>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-celebra-dark/10 text-xs uppercase text-celebra-dark/50">
+            <thead className="border-b border-celebra-dark/10 text-xs uppercase text-celebra-dark/70">
               <tr>
                 <th className="px-3 py-2">Date</th>
                 <th className="px-3 py-2">Admin</th>

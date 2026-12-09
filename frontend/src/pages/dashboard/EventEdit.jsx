@@ -103,7 +103,7 @@ export default function EventEdit() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center gap-2 py-24 text-celebra-dark/60">
+      <div className="flex items-center justify-center gap-2 py-24 text-celebra-dark/75">
         <Loader2 className="animate-spin" size={20} />
         Chargement...
       </div>
@@ -127,13 +127,13 @@ export default function EventEdit() {
     <div className="mx-auto w-full max-w-3xl">
       <Link
         to={`/dashboard/evenements/${id}`}
-        className="mb-4 inline-flex items-center gap-1 text-sm text-celebra-dark/60 hover:text-celebra-dark"
+        className="mb-4 inline-flex items-center gap-1 text-sm text-celebra-dark/75 hover:text-celebra-dark"
       >
         <ArrowLeft size={15} /> Retour au suivi
       </Link>
 
       <h1 className="mb-2 text-2xl font-bold">Modifier l&apos;evenement</h1>
-      <p className="mb-6 text-sm text-celebra-dark/60">
+      <p className="mb-6 text-sm text-celebra-dark/75">
         Categorie :{' '}
         <span className="font-medium text-celebra-dark">
           {category?.emoji ? `${category.emoji} ` : ''}

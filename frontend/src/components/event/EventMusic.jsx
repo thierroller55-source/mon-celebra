@@ -377,7 +377,7 @@ export default function EventMusic({ src, slug, title }) {
             <h2 className="mt-4 font-heading text-2xl font-semibold text-celebra-night">
               {t('music.openingTitle')}
             </h2>
-            <p className="mt-2 text-sm text-celebra-dark/65">
+            <p className="mt-2 text-sm text-celebra-dark/75">
               {t('music.openingText', { title: title || '' })}
             </p>
             <button
@@ -392,7 +392,7 @@ export default function EventMusic({ src, slug, title }) {
             </button>
             <button
               type="button"
-              className="mt-3 text-sm text-celebra-dark/55 hover:text-celebra-dark"
+              className="mt-3 text-sm text-celebra-dark/75 hover:text-celebra-dark"
               data-music-skip
               onPointerDown={(event) => {
                 event.stopPropagation();

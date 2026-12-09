@@ -69,7 +69,7 @@ export default function NotificationBell() {
         aria-expanded={open}
       >
         <Bell size={16} />
-        <span className="hidden text-xs text-celebra-dark/60 sm:inline">
+        <span className="hidden text-xs font-medium text-celebra-dark/80 sm:inline">
           {t('common.notifications')}
         </span>
         {count > 0 && (
@@ -101,7 +101,7 @@ export default function NotificationBell() {
               )}
             </div>
             {items.length === 0 ? (
-              <p className="px-4 py-6 text-center text-sm text-celebra-dark/60">
+              <p className="px-4 py-6 text-center text-sm text-celebra-dark/75">
                 {t('common.noNotifications')}
               </p>
             ) : (
@@ -112,7 +112,7 @@ export default function NotificationBell() {
                       type="button"
                       onClick={() => handleOpenItem(item)}
                       className={`flex w-full items-start gap-2 px-4 py-3 text-left text-sm hover:bg-celebra-dark/5 ${
-                        item.read ? 'text-celebra-dark/60' : 'text-celebra-dark'
+                        item.read ? 'text-celebra-dark/75' : 'text-celebra-dark'
                       }`}
                     >
                       {!item.read && (
@@ -121,7 +121,7 @@ export default function NotificationBell() {
                       <span className="min-w-0 flex-1">
                         <span className="block font-medium">{item.title}</span>
                         {item.message && (
-                          <span className="mt-0.5 block break-words text-xs text-celebra-dark/60">
+                          <span className="mt-0.5 block break-words text-xs text-celebra-dark/75">
                             {item.message}
                           </span>
                         )}

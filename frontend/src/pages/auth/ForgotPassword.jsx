@@ -49,7 +49,7 @@ export default function ForgotPassword() {
   return (
     <div className="mx-auto w-full max-w-md px-4 py-12">
       <h1 className="mb-2 text-center text-2xl font-bold">Mot de passe oublie</h1>
-      <p className="mb-6 text-center text-sm text-celebra-dark/60">
+      <p className="mb-6 text-center text-sm text-celebra-dark/75">
         Saisissez votre email pour recevoir un lien de reinitialisation.
       </p>
 

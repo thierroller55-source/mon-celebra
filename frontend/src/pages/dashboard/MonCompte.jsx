@@ -154,14 +154,14 @@ export default function MonCompte() {
         <div className="flex flex-wrap items-center gap-2">
           <Crown
             size={20}
-            className={isPro ? 'text-celebra-gold' : 'text-celebra-dark/40'}
+            className={isPro ? 'text-celebra-gold' : 'text-celebra-dark/65'}
           />
           <h2 className="text-lg font-semibold">{t('account.planTitle')}</h2>
           <span
             className={`rounded-full px-2 py-0.5 text-xs ${
               isPro
                 ? 'bg-celebra-gold/15 text-celebra-gold'
-                : 'bg-celebra-dark/5 text-celebra-dark/60'
+                : 'bg-celebra-dark/5 text-celebra-dark/75'
             }`}
           >
             {isPro ? t('account.planPremium') : t('account.planFree')}
@@ -171,7 +171,7 @@ export default function MonCompte() {
           {isPro ? t('account.planPremiumHint') : t('account.planFreeHint')}
         </p>
         {isPro ? (
-          <p className="mt-1 text-xs text-celebra-dark/60">
+          <p className="mt-1 text-xs text-celebra-dark/75">
             {user.proUntil
               ? t('account.planUntil', {
                   date: new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(
@@ -181,7 +181,7 @@ export default function MonCompte() {
               : t('account.planLifetime')}
           </p>
         ) : (
-          <p className="mt-1 text-xs text-celebra-dark/60">{t('account.planUpgradeHint')}</p>
+          <p className="mt-1 text-xs text-celebra-dark/75">{t('account.planUpgradeHint')}</p>
         )}
       </div>
 
@@ -239,7 +239,7 @@ export default function MonCompte() {
             value={form.email}
             onChange={handleChange}
           />
-          <p className="mt-1 text-xs text-celebra-dark/60">
+          <p className="mt-1 text-xs text-celebra-dark/75">
             {user?.emailVerified ? t('account.emailVerified') : t('account.emailNotVerified')}
             {!user?.emailVerified && (
               <button
@@ -293,7 +293,7 @@ export default function MonCompte() {
               </option>
             ))}
           </select>
-          <p className="mt-1 text-xs text-celebra-dark/60">{t('account.languageHint')}</p>
+          <p className="mt-1 text-xs text-celebra-dark/75">{t('account.languageHint')}</p>
         </div>
 
         <button type="submit" className="btn-primary" disabled={saving}>
@@ -316,7 +316,7 @@ export default function MonCompte() {
         )}
 
         {user?.isGuest ? (
-          <p className="text-sm text-celebra-dark/60">{t('account.setPasswordHint')}</p>
+          <p className="text-sm text-celebra-dark/75">{t('account.setPasswordHint')}</p>
         ) : (
           <PasswordField
             id="currentPassword"

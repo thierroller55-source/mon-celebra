@@ -68,16 +68,16 @@ export default function RsvpSection({ slug, stats = {}, accent = '#B08D57' }) {
   return (
     <section className="card p-6" id="rsvp">
       <h2 className="mb-1 text-center text-xl font-bold">{t('rsvp.title')}</h2>
-      <p className="mb-4 text-center text-sm text-celebra-dark/60">{t('rsvp.subtitle')}</p>
+      <p className="mb-4 text-center text-sm text-celebra-dark/75">{t('rsvp.subtitle')}</p>
 
       <div className="mb-6 flex flex-wrap items-center justify-center gap-4 text-sm">
         <span className="inline-flex items-center gap-1 text-green-700">
           <CheckCircle2 size={16} /> {stats.rsvpYes ?? 0} {t('rsvp.yes')}
         </span>
-        <span className="text-celebra-dark/60">
+        <span className="text-celebra-dark/75">
           {stats.rsvpMaybe ?? 0} {t('rsvp.maybe')}
         </span>
-        <span className="text-celebra-dark/60">
+        <span className="text-celebra-dark/75">
           {stats.rsvpNo ?? 0} {t('rsvp.no')}
         </span>
       </div>
@@ -96,7 +96,7 @@ export default function RsvpSection({ slug, stats = {}, accent = '#B08D57' }) {
           </div>
         </div>
       ) : !loaded ? (
-        <div className="flex justify-center py-6 text-celebra-dark/50">
+        <div className="flex justify-center py-6 text-celebra-dark/70">
           <Loader2 className="animate-spin" size={20} />
         </div>
       ) : myRsvp ? (
@@ -117,7 +117,7 @@ export default function RsvpSection({ slug, stats = {}, accent = '#B08D57' }) {
           <HostResponse rsvp={myRsvp} />
 
           <details className="text-sm">
-            <summary className="cursor-pointer text-celebra-dark/60">
+            <summary className="cursor-pointer text-celebra-dark/75">
               {t('rsvp.updateResponse')}
             </summary>
             <form onSubmit={handleSubmit} className="mt-4 space-y-4" noValidate>
@@ -129,7 +129,7 @@ export default function RsvpSection({ slug, stats = {}, accent = '#B08D57' }) {
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div className="rounded-lg bg-celebra-dark/5 px-4 py-3 text-sm">
             <p className="font-medium text-celebra-dark">{user.fullName}</p>
-            <p className="text-celebra-dark/60">
+            <p className="text-celebra-dark/75">
               {user.email}
               {user.phone ? ` · ${user.phone}` : ''}
             </p>

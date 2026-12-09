@@ -56,7 +56,7 @@ export default function Countdown({ date, startTime, accent = '#B08D57' }) {
           <span className="text-2xl font-bold tabular-nums" style={{ color: accent }}>
             {item.value}
           </span>
-          <span className="text-xs uppercase tracking-wide text-celebra-dark/50">
+          <span className="text-xs uppercase tracking-wide text-celebra-dark/75">
             {item.label}
           </span>
         </div>

@@ -103,7 +103,7 @@ export default function AdminCategories() {
       </form>
 
       {loading ? (
-        <div className="flex items-center justify-center gap-2 py-16 text-celebra-dark/60">
+        <div className="flex items-center justify-center gap-2 py-16 text-celebra-dark/75">
           <Loader2 className="animate-spin" size={20} /> Chargement...
         </div>
       ) : (
@@ -115,9 +115,9 @@ export default function AdminCategories() {
               </span>
               <div className="flex-1">
                 <p className="font-medium">{category.name}</p>
-                <p className="text-xs text-celebra-dark/50">{category.slug}</p>
+                <p className="text-xs text-celebra-dark/70">{category.slug}</p>
               </div>
-              <label className="flex items-center gap-1 text-xs text-celebra-dark/60">
+              <label className="flex items-center gap-1 text-xs text-celebra-dark/75">
                 <input
                   type="checkbox"
                   checked={category.isActive}
@@ -125,7 +125,7 @@ export default function AdminCategories() {
                 />
                 Active
               </label>
-              <label className="flex items-center gap-1 text-xs text-celebra-dark/60">
+              <label className="flex items-center gap-1 text-xs text-celebra-dark/75">
                 <input
                   type="checkbox"
                   checked={category.isMvp}

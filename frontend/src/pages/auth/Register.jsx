@@ -77,7 +77,7 @@ export default function Register() {
   return (
     <div className="mx-auto w-full max-w-md px-4 py-12">
       <h1 className="mb-2 text-center text-2xl font-bold">Creer un compte administrateur</h1>
-      <p className="mb-6 text-center text-sm text-celebra-dark/60">
+      <p className="mb-6 text-center text-sm text-celebra-dark/75">
         Ce formulaire cree un acces a l&apos;administration. Les clients n&apos;ont pas
         besoin de compte.
       </p>
@@ -157,7 +157,7 @@ export default function Register() {
                     style={{ width: `${(score / 5) * 100}%` }}
                   />
                 </div>
-                <span className="w-20 text-right text-xs text-celebra-dark/60">
+                <span className="w-20 text-right text-xs text-celebra-dark/75">
                   {STRENGTH_LABELS[score - 1] || ''}
                 </span>
               </div>
@@ -166,7 +166,7 @@ export default function Register() {
                   <li
                     key={rule.key}
                     className={`flex items-center gap-1.5 text-xs ${
-                      rule.ok ? 'text-green-600' : 'text-celebra-dark/50'
+                      rule.ok ? 'text-green-600' : 'text-celebra-dark/70'
                     }`}
                   >
                     {rule.ok ? <Check size={13} /> : <X size={13} />}

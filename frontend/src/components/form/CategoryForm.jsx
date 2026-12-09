@@ -21,7 +21,7 @@ export default function CategoryForm({ category, value = {}, onChange, errors = 
     <section className="card space-y-4 p-6">
       <div>
         <h2 className="font-semibold">Informations specifiques</h2>
-        <p className="text-sm text-celebra-dark/50">
+        <p className="text-sm text-celebra-dark/70">
           {category.emoji ? `${category.emoji} ` : ''}
           {category.name}
         </p>

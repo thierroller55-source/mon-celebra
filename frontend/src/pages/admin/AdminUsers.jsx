@@ -106,13 +106,13 @@ export default function AdminUsers() {
       </form>
 
       {loading ? (
-        <div className="flex items-center justify-center gap-2 py-16 text-celebra-dark/60">
+        <div className="flex items-center justify-center gap-2 py-16 text-celebra-dark/75">
           <Loader2 className="animate-spin" size={20} /> Chargement...
         </div>
       ) : (
         <div className="card overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-celebra-dark/10 text-xs uppercase text-celebra-dark/50">
+            <thead className="border-b border-celebra-dark/10 text-xs uppercase text-celebra-dark/70">
               <tr>
                 <th className="px-4 py-3">Nom</th>
                 <th className="px-4 py-3">Email</th>
@@ -134,7 +134,7 @@ export default function AdminUsers() {
                       className={`rounded-full px-2 py-0.5 text-xs ${
                         u.role === 'admin'
                           ? 'bg-celebra-gold/15 text-celebra-gold'
-                          : 'bg-celebra-dark/5 text-celebra-dark/60'
+                          : 'bg-celebra-dark/5 text-celebra-dark/75'
                       }`}
                     >
                       {u.role}
@@ -145,7 +145,7 @@ export default function AdminUsers() {
                       className={`rounded-full px-2 py-0.5 text-xs ${
                         isProActive(u)
                           ? 'bg-celebra-gold/15 text-celebra-gold'
-                          : 'bg-celebra-dark/5 text-celebra-dark/60'
+                          : 'bg-celebra-dark/5 text-celebra-dark/75'
                       }`}
                     >
                       {isProActive(u) ? 'Pro' : 'Gratuit'}
@@ -165,7 +165,7 @@ export default function AdminUsers() {
                       <button
                         type="button"
                         className={`btn-outline px-2 py-1 ${
-                          isProActive(u) ? 'text-celebra-dark/60' : 'text-celebra-gold'
+                          isProActive(u) ? 'text-celebra-dark/75' : 'text-celebra-gold'
                         }`}
                         title={isProActive(u) ? 'Repasser en gratuit' : 'Passer en Pro'}
                         disabled={busyId === u._id}
@@ -210,7 +210,7 @@ export default function AdminUsers() {
           >
             Precedent
           </button>
-          <span className="text-celebra-dark/60">
+          <span className="text-celebra-dark/75">
             Page {pagination.page} / {pagination.pages}
           </span>
           <button

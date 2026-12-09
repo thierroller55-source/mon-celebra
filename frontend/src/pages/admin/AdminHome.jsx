@@ -46,7 +46,7 @@ export default function AdminHome() {
 
   if (!stats) {
     return (
-      <div className="flex items-center justify-center gap-2 py-24 text-celebra-dark/60">
+      <div className="flex items-center justify-center gap-2 py-24 text-celebra-dark/75">
         <Loader2 className="animate-spin" size={20} />
         Chargement...
       </div>
@@ -58,7 +58,7 @@ export default function AdminHome() {
   return (
     <div className="mx-auto w-full max-w-5xl">
       <h1 className="mb-1 text-2xl font-bold">Vue d&apos;ensemble</h1>
-      <p className="mb-6 text-sm text-celebra-dark/60">
+      <p className="mb-6 text-sm text-celebra-dark/75">
         Statistiques globales de la plateforme.
       </p>
 
@@ -71,7 +71,7 @@ export default function AdminHome() {
               </span>
               <div>
                 <p className="text-2xl font-bold">{stats[key] ?? 0}</p>
-                <p className="text-xs text-celebra-dark/50">{label}</p>
+                <p className="text-xs text-celebra-dark/70">{label}</p>
               </div>
             </div>
           );
@@ -88,7 +88,7 @@ export default function AdminHome() {
       <section className="card p-6">
         <h2 className="mb-4 font-semibold">Evenements par categorie</h2>
         {stats.eventsByCategory.length === 0 ? (
-          <p className="text-sm text-celebra-dark/60">Aucun evenement.</p>
+          <p className="text-sm text-celebra-dark/75">Aucun evenement.</p>
         ) : (
           <ul className="space-y-3">
             {stats.eventsByCategory.map((row) => (

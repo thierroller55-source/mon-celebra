@@ -49,7 +49,7 @@ export default function Home() {
         <h1 className="mx-auto max-w-3xl text-3xl font-bold leading-tight sm:text-5xl">
           Chaque moment merite d&apos;etre celebre.
         </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-base text-celebra-dark/70 sm:text-lg">
+        <p className="mx-auto mt-4 max-w-2xl text-base text-celebra-dark/75 sm:text-lg">
           Creez une page web unique pour votre mariage, anniversaire ou bapteme.
           Partagez-la par lien ou QR code et offrez a vos invites une experience
           memorable.
@@ -99,7 +99,7 @@ export default function Home() {
                   <Icon size={22} />
                 </span>
                 <h3 className="text-base font-semibold">{title}</h3>
-                <p className="text-sm text-celebra-dark/70">{text}</p>
+                <p className="text-sm text-celebra-dark/75">{text}</p>
               </div>
             ))}
           </div>

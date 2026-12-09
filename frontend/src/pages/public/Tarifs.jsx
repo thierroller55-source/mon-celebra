@@ -47,7 +47,7 @@ export default function Tarifs() {
     <div className="mx-auto w-full max-w-6xl px-4 py-10">
       <header className="text-center mb-8">
         <h1 className="text-3xl sm:text-4xl font-bold">Des tarifs simples pour chaque événement</h1>
-        <p className="mt-2 text-celebra-dark/70">Commencez gratuitement. Passez au Premium quand vous êtes prêt.</p>
+        <p className="mt-2 text-celebra-dark/75">Commencez gratuitement. Passez au Premium quand vous êtes prêt.</p>
       </header>
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -125,7 +125,7 @@ export default function Tarifs() {
               <dl className="space-y-1 text-sm">
                 {comparisonRows.map((row, i) => (
                   <div key={i} className="flex justify-between gap-2">
-                    <dt className="text-celebra-dark/70">{row[0]}</dt>
+                    <dt className="text-celebra-dark/75">{row[0]}</dt>
                     <dd>{row[col+1]}</dd>
                   </div>
                 ))}
@@ -137,7 +137,7 @@ export default function Tarifs() {
 
       <section className="mt-8 card p-4 text-sm">
         <p className="font-medium">Paiement</p>
-        <p className="text-celebra-dark/70">Wave et Orange Money. Activation après vérification de votre paiement.</p>
+        <p className="text-celebra-dark/75">Wave et Orange Money. Activation après vérification de votre paiement.</p>
       </section>
 
       <section className="mt-8">
@@ -146,7 +146,7 @@ export default function Tarifs() {
           {FAQ.map((item, i) => (
             <details key={i} className="card p-4">
               <summary className="cursor-pointer font-medium">{item.q}</summary>
-              <p className="mt-2 text-sm text-celebra-dark/70">{item.a}</p>
+              <p className="mt-2 text-sm text-celebra-dark/75">{item.a}</p>
             </details>
           ))}
         </div>
@@ -154,7 +154,7 @@ export default function Tarifs() {
 
       <section className="mt-10 text-center">
         <h2 className="text-xl font-semibold">Prêt à commencer ?</h2>
-        <p className="text-celebra-dark/70 mt-1">Commencez gratuitement. Passez au Premium quand vous êtes prêt.</p>
+        <p className="text-celebra-dark/75 mt-1">Commencez gratuitement. Passez au Premium quand vous êtes prêt.</p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           <Link to="/dashboard/creer" className="btn-primary">Créer un événement</Link>
           <Link to="/contact" className="btn-outline">Contact</Link>

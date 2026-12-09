@@ -91,13 +91,13 @@ export default function AdminEvents() {
       </form>
 
       {loading ? (
-        <div className="flex items-center justify-center gap-2 py-16 text-celebra-dark/60">
+        <div className="flex items-center justify-center gap-2 py-16 text-celebra-dark/75">
           <Loader2 className="animate-spin" size={20} /> Chargement...
         </div>
       ) : (
         <div className="card overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-celebra-dark/10 text-xs uppercase text-celebra-dark/50">
+            <thead className="border-b border-celebra-dark/10 text-xs uppercase text-celebra-dark/70">
               <tr>
                 <th className="px-4 py-3">Titre</th>
                 <th className="px-4 py-3">Organisateur</th>
@@ -116,19 +116,19 @@ export default function AdminEvents() {
                       ? `${event.ownerId.firstName} ${event.ownerId.lastName}`
                       : '-'}
                   </td>
-                  <td className="px-4 py-3 capitalize text-celebra-dark/60">{event.category}</td>
+                  <td className="px-4 py-3 capitalize text-celebra-dark/75">{event.category}</td>
                   <td className="px-4 py-3">
                     <span
                       className={`rounded-full px-2 py-0.5 text-xs ${
                         event.status === 'published'
                           ? 'bg-green-50 text-green-700'
-                          : 'bg-celebra-dark/5 text-celebra-dark/60'
+                          : 'bg-celebra-dark/5 text-celebra-dark/75'
                       }`}
                     >
                       {EVENT_STATUS_LABELS[event.status] || event.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-celebra-dark/60">
+                  <td className="px-4 py-3 text-celebra-dark/75">
                     {event.stats?.rsvpYes ?? 0} oui / {event.stats?.rsvpMaybe ?? 0} ?
                   </td>
                   <td className="px-4 py-3">
@@ -166,7 +166,7 @@ export default function AdminEvents() {
           <button type="button" className="btn-outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
             Precedent
           </button>
-          <span className="text-celebra-dark/60">
+          <span className="text-celebra-dark/75">
             Page {pagination.page} / {pagination.pages}
           </span>
           <button type="button" className="btn-outline" disabled={page >= pagination.pages} onClick={() => setPage((p) => p + 1)}>

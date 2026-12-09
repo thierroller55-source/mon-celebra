@@ -96,7 +96,7 @@ function FieldValue({ field, value }) {
               <div>
                 {item.title && <p className="font-medium">{item.title}</p>}
                 {item.description && (
-                  <p className="text-sm text-celebra-dark/60">{item.description}</p>
+                  <p className="text-sm text-celebra-dark/75">{item.description}</p>
                 )}
               </div>
             </li>
@@ -161,7 +161,7 @@ function FieldValue({ field, value }) {
               <div>
                 {speaker.name && <p className="font-semibold">{speaker.name}</p>}
                 {speaker.bio && (
-                  <p className="text-sm text-celebra-dark/60">{speaker.bio}</p>
+                  <p className="text-sm text-celebra-dark/75">{speaker.bio}</p>
                 )}
               </div>
             </div>
@@ -207,7 +207,7 @@ export default function DetailsRenderer({ fields = [], details = {} }) {
         <dl className="mb-6 grid gap-4 sm:grid-cols-2">
           {scalar.map((field) => (
             <div key={field.key} className="card p-4">
-              <dt className="text-xs uppercase tracking-wide text-celebra-dark/50">
+              <dt className="text-xs uppercase tracking-wide text-celebra-dark/70">
                 {field.label}
               </dt>
               <dd className="mt-1 text-celebra-dark/90">

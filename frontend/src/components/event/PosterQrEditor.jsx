@@ -221,7 +221,7 @@ export default function PosterQrEditor({
             className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
               current.position === preset.value
                 ? 'border-celebra-gold bg-celebra-gold/10 text-celebra-night'
-                : 'border-celebra-dark/15 text-celebra-dark/70 hover:border-celebra-gold/60'
+                : 'border-celebra-dark/15 text-celebra-dark/75 hover:border-celebra-gold/60'
             }`}
             onClick={() => applyPreset(preset.value)}
           >
@@ -230,7 +230,7 @@ export default function PosterQrEditor({
         ))}
         <button
           type="button"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-celebra-dark/15 px-3 py-1.5 text-xs font-medium text-celebra-dark/70 hover:border-celebra-gold/60"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-celebra-dark/15 px-3 py-1.5 text-xs font-medium text-celebra-dark/75 hover:border-celebra-gold/60"
           onClick={() => applyPreset('bottom-right', QR_DEFAULT_SIZE, captionVisible)}
         >
           <RotateCcw size={13} /> {t('poster.restoreRecommended')}
@@ -294,7 +294,7 @@ export default function PosterQrEditor({
           />
           {t('poster.captionToggle')}
         </label>
-        <span className="text-xs text-celebra-dark/45">{t('poster.dragHint')}</span>
+        <span className="text-xs text-celebra-dark/70">{t('poster.dragHint')}</span>
       </div>
 
       {customWarning && (

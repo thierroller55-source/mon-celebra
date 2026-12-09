@@ -93,7 +93,7 @@ export default function EventPublic() {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center gap-3 py-24 text-celebra-dark/60">
+      <div className="flex flex-col items-center gap-3 py-24 text-celebra-dark/75">
         <Loader2 className="animate-spin" size={28} />
         <p className="text-sm">{t('publicPage.loading')}</p>
       </div>
@@ -157,7 +157,7 @@ export default function EventPublic() {
           </button>
         </div>
         {isNetwork && (
-          <p className="text-xs text-celebra-dark/50">{t('publicPage.connectionHelp')}</p>
+          <p className="text-xs text-celebra-dark/70">{t('publicPage.connectionHelp')}</p>
         )}
       </div>
     );

@@ -64,10 +64,10 @@ export default function PosterDownload({
   return (
     <div className={className}>
       <div className="flex min-h-[12rem] items-center justify-center rounded-lg bg-celebra-dark/5 p-2">
-        {loading && <Loader2 className="animate-spin text-celebra-dark/40" size={22} />}
+        {loading && <Loader2 className="animate-spin text-celebra-dark/75" size={22} />}
 
         {!loading && error && (
-          <div className="px-4 text-center text-sm text-celebra-dark/60">
+          <div className="px-4 text-center text-sm text-celebra-dark/75">
             <p>{error}</p>
             <button type="button" className="btn-outline mt-3" onClick={reload}>
               <RefreshCw size={15} /> {t('common.retry')}

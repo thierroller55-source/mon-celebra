@@ -31,7 +31,7 @@ export default function RepeaterField({ value = [], onChange, template, createIt
           className="rounded-xl border border-celebra-dark/10 bg-celebra-cream/40 p-3"
         >
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-xs font-medium text-celebra-dark/50">Element {index + 1}</span>
+            <span className="text-xs font-medium text-celebra-dark/70">Element {index + 1}</span>
             <button
               type="button"
               onClick={() => removeItem(index)}

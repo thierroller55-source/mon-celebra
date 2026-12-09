@@ -46,7 +46,7 @@ export default function EventPreview() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center gap-2 py-24 text-celebra-dark/60">
+      <div className="flex items-center justify-center gap-2 py-24 text-celebra-dark/75">
         <Loader2 className="animate-spin" size={20} />
         Chargement de l&apos;apercu...
       </div>

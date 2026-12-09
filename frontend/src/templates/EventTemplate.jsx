@@ -16,7 +16,7 @@ const VARIANTS = {
     hero: 'bg-gradient px-4 py-16 text-center sm:py-24',
     heroText: 'text-white',
     title: 'mx-auto max-w-3xl font-heading text-3xl font-bold sm:text-5xl',
-    subtitle: 'mx-auto mt-3 max-w-xl text-white/85',
+    subtitle: 'mx-auto mt-3 max-w-xl text-white/90',
     container: 'mx-auto w-full max-w-3xl px-4 py-12',
     sectionTitle: 'mb-6 text-center text-xl font-bold',
     background: true,
@@ -25,7 +25,7 @@ const VARIANTS = {
     hero: 'bg-gradient px-4 py-16 text-left sm:py-24',
     heroText: 'text-white',
     title: 'max-w-3xl font-heading text-4xl font-bold leading-tight sm:text-6xl',
-    subtitle: 'mt-3 max-w-xl text-white/85',
+    subtitle: 'mt-3 max-w-xl text-white/90',
     container: 'mx-auto w-full max-w-4xl px-4 py-12',
     sectionTitle: 'mb-6 text-left text-xl font-bold',
     background: true,
@@ -43,7 +43,7 @@ const VARIANTS = {
     hero: 'bg-gradient px-4 py-16 text-center sm:py-24',
     heroText: 'text-white',
     title: 'mx-auto max-w-3xl font-heading text-3xl font-bold italic sm:text-5xl',
-    subtitle: 'mx-auto mt-3 max-w-xl italic text-white/85',
+    subtitle: 'mx-auto mt-3 max-w-xl italic text-white/90',
     container: 'mx-auto w-full max-w-3xl px-4 py-12',
     sectionTitle: 'mb-6 text-center font-heading text-xl font-bold',
     background: true,
@@ -107,12 +107,12 @@ export default function EventTemplate({ event, category = null, variant = 'class
         </div>
       )}
       <header className={style.hero} style={heroStyle}>
-        <p className={`mb-2 text-sm uppercase tracking-widest ${style.heroText} opacity-80`}>
+        <p className={`mb-2 text-sm font-semibold uppercase tracking-widest ${style.heroText === 'text-white' ? 'text-white/90' : 'text-celebra-dark/70'}`}>
           {category?.name || event.category}
         </p>
         <h1 className={`${style.title} ${style.heroText}`}>{headline}</h1>
         {event.tagline && (
-          <p className={`${style.subtitle}`} style={!style.background ? undefined : { color: 'rgba(255,255,255,0.85)' }}>
+          <p className={style.subtitle} style={!style.background ? undefined : { color: 'rgba(255,255,255,0.94)' }}>
             {event.tagline}
           </p>
         )}
@@ -177,7 +177,7 @@ export default function EventTemplate({ event, category = null, variant = 'class
                   <div>
                     <p className="font-semibold">{item.title}</p>
                     {item.description && (
-                      <p className="text-sm text-celebra-dark/60">{item.description}</p>
+                      <p className="text-sm text-celebra-dark/75">{item.description}</p>
                     )}
                   </div>
                 </li>
@@ -202,13 +202,13 @@ export default function EventTemplate({ event, category = null, variant = 'class
                       <p className="font-semibold">{title}</p>
                     </div>
                     {loc.name && loc.label && (
-                      <p className="-mt-2 text-sm text-celebra-dark/60">{loc.name}</p>
+                      <p className="-mt-2 text-sm text-celebra-dark/75">{loc.name}</p>
                     )}
                     {loc.address && loc.address !== title && (
                       <p className="text-sm text-celebra-dark/70">{loc.address}</p>
                     )}
                     {!loc.label && !loc.name && !loc.address && positioned && (
-                      <p className="text-sm text-celebra-dark/60">
+                      <p className="text-sm text-celebra-dark/75">
                         {formatCoords(loc.latitude, loc.longitude)}
                       </p>
                     )}

@@ -24,7 +24,7 @@ export default function ChooseCategory() {
   return (
     <div className="mx-auto w-full max-w-5xl">
       <h1 className="mb-2 text-2xl font-bold">Choisir une categorie</h1>
-      <p className="mb-6 text-sm text-celebra-dark/60">
+      <p className="mb-6 text-sm text-celebra-dark/75">
         Chaque categorie adapte le formulaire et le rendu de votre page.
       </p>
 
@@ -35,7 +35,7 @@ export default function ChooseCategory() {
       )}
 
       {loading ? (
-        <div className="flex justify-center py-16 text-celebra-dark/40">
+        <div className="flex justify-center py-16 text-celebra-dark/65">
           <Loader2 className="animate-spin" />
         </div>
       ) : (
@@ -50,7 +50,7 @@ export default function ChooseCategory() {
                 {category.emoji || '\u{1F38A}'}
               </span>
               <h2 className="text-lg font-semibold">{category.name}</h2>
-              <p className="line-clamp-2 text-sm text-celebra-dark/60">
+              <p className="line-clamp-2 text-sm text-celebra-dark/75">
                 {category.description || 'Creez votre evenement en quelques minutes.'}
               </p>
               <span className="mt-2 text-sm font-medium text-celebra-gold">Commencer</span>

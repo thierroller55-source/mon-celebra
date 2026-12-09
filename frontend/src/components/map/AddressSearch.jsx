@@ -65,7 +65,7 @@ export default function AddressSearch({ onSelect, country = 'sn', className = ''
   return (
     <div className={`relative ${className}`}>
       <div className="relative">
-        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-celebra-dark/40" />
+        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-celebra-dark/65" />
         <input
           className="input pl-9"
           value={q}
@@ -74,7 +74,7 @@ export default function AddressSearch({ onSelect, country = 'sn', className = ''
           placeholder="Rechercher une adresse (ville, quartier, rue)"
         />
         {loading && (
-          <Loader2 size={16} className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-celebra-dark/40" />
+          <Loader2 size={16} className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-celebra-dark/65" />
         )}
       </div>
 
@@ -93,7 +93,7 @@ export default function AddressSearch({ onSelect, country = 'sn', className = ''
         </div>
       )}
 
-      <label className="mt-1 flex items-center gap-1.5 text-xs text-celebra-dark/50">
+      <label className="mt-1 flex items-center gap-1.5 text-xs text-celebra-dark/70">
         <input
           type="checkbox"
           checked={worldwide}

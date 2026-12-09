@@ -104,7 +104,7 @@ function Field({ htmlFor, label, hint, children }) {
         {label}
       </label>
       {children}
-      {hint && <p className="mt-1 text-xs text-celebra-dark/50">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-celebra-dark/70">{hint}</p>}
     </div>
   );
 }
@@ -518,7 +518,7 @@ export default function EventForm({
 
       <section className="card space-y-4 p-6">
         <h2 className="font-semibold">{t('editor.posterTitle')}</h2>
-        <p className="text-sm text-celebra-dark/60">{t('editor.posterHint')}</p>
+        <p className="text-sm text-celebra-dark/75">{t('editor.posterHint')}</p>
 
         <input
           id="poster"
@@ -530,7 +530,7 @@ export default function EventForm({
 
         {posterPreview ? (
           <div className="space-y-4">
-            <div className="relative overflow-hidden rounded-xl border border-celebra-dark/15">
+            <div className="relative overflow-hidden rounded-xl border border-celebra-dark/20">
               <img
                 src={posterPreview}
                 alt={t('editor.posterAlt')}
@@ -557,7 +557,7 @@ export default function EventForm({
 
             <div>
               <h3 className="text-sm font-semibold">{t('poster.editorTitle')}</h3>
-              <p className="mb-3 text-xs text-celebra-dark/55">{t('poster.editorHint')}</p>
+              <p className="mb-3 text-xs text-celebra-dark/70">{t('poster.editorHint')}</p>
               <PosterQrEditor
                 src={posterPreview}
                 qr={posterQr}
@@ -570,7 +570,7 @@ export default function EventForm({
         ) : (
           <label
             htmlFor="poster"
-            className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-celebra-dark/20 px-4 py-10 text-center text-sm text-celebra-dark/60 hover:border-celebra-gold"
+            className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-celebra-dark/20 px-4 py-10 text-center text-sm text-celebra-dark/75 hover:border-celebra-gold"
           >
             <ImagePlus size={24} />
             <span className="font-medium text-celebra-dark">{t('editor.posterImport')}</span>
@@ -592,7 +592,7 @@ export default function EventForm({
               />
               <span>{t('editor.posterRights')}</span>
             </label>
-            <p className="pl-6 text-xs text-celebra-dark/50">{t('editor.posterRightsHint')}</p>
+            <p className="pl-6 text-xs text-celebra-dark/70">{t('editor.posterRightsHint')}</p>
           </div>
         )}
 
@@ -703,10 +703,10 @@ export default function EventForm({
             </span>
           )}
         </div>
-        <p className="text-sm text-celebra-dark/60">{t('editor.templateHint')}</p>
+        <p className="text-sm text-celebra-dark/75">{t('editor.templateHint')}</p>
 
         {templatesLoading ? (
-          <div className="flex items-center gap-2 text-sm text-celebra-dark/50">
+          <div className="flex items-center gap-2 text-sm text-celebra-dark/70">
             <Loader2 className="animate-spin" size={15} /> {t('editor.templateLoading')}
           </div>
         ) : (
@@ -717,7 +717,7 @@ export default function EventForm({
               className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left text-sm transition ${
                 !form.templateId
                   ? 'border-celebra-gold bg-celebra-gold/5'
-                  : 'border-celebra-dark/15 hover:border-celebra-gold/60'
+                  : 'border-celebra-dark/20 hover:border-celebra-gold/60'
               }`}
             >
               <span>{t('editor.templateDefault')}</span>
@@ -738,7 +738,7 @@ export default function EventForm({
                   className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-sm transition ${
                     selected
                       ? 'border-celebra-gold bg-celebra-gold/5'
-                      : 'border-celebra-dark/15 hover:border-celebra-gold/60'
+                      : 'border-celebra-dark/20 hover:border-celebra-gold/60'
                   } ${locked ? 'cursor-not-allowed opacity-50' : ''}`}
                 >
                   <span className="flex items-center gap-2">
@@ -800,7 +800,7 @@ export default function EventForm({
             longitude={form.longitude}
             onChange={handlePickLocation}
           />
-          <p className="mt-1 text-xs text-celebra-dark/50">{t('editor.mapHint')}</p>
+          <p className="mt-1 text-xs text-celebra-dark/70">{t('editor.mapHint')}</p>
         </div>
 
         <div>
@@ -856,19 +856,19 @@ export default function EventForm({
               onChange={(e) => setFiles(Array.from(e.target.files || []))}
             />
             {files.length > 0 && (
-              <p className="mt-1 text-xs text-celebra-dark/50">
+              <p className="mt-1 text-xs text-celebra-dark/70">
                 {t('editor.photosCount', { count: files.length })}
               </p>
             )}
           </div>
         ) : (
-          <p className="text-sm text-celebra-dark/50">{t('editor.galleryHint')}</p>
+          <p className="text-sm text-celebra-dark/70">{t('editor.galleryHint')}</p>
         )}
       </section>
 
       <section className="card space-y-4 p-6">
         <h2 className="font-semibold">🎵 {t('music.sectionTitle')}</h2>
-        <p className="text-sm text-celebra-dark/60">{t('music.sectionHint')}</p>
+        <p className="text-sm text-celebra-dark/75">{t('music.sectionHint')}</p>
 
         <div>
           <label htmlFor="musicFile" className="label">
@@ -881,7 +881,7 @@ export default function EventForm({
             className="input"
             onChange={(e) => handleMusicSelect(e.target.files?.[0])}
           />
-          <p className="mt-1 text-xs text-celebra-dark/50">{t('music.formats')}</p>
+          <p className="mt-1 text-xs text-celebra-dark/70">{t('music.formats')}</p>
         </div>
 
         <div>
@@ -915,14 +915,14 @@ export default function EventForm({
         )}
 
         {musicPreview && !musicRemove ? (
-          <div className="space-y-3 rounded-xl border border-celebra-dark/15 p-3">
+          <div className="space-y-3 rounded-xl border border-celebra-dark/20 p-3">
             <div className="flex items-center justify-between gap-2">
               <p className="flex items-center gap-2 truncate text-sm font-medium">
                 <Music size={15} className="shrink-0 text-celebra-gold" />
                 <span className="truncate">{musicMeta?.filename || t('music.selected')}</span>
               </p>
               {musicMeta?.duration ? (
-                <span className="shrink-0 text-xs text-celebra-dark/50">
+                <span className="shrink-0 text-xs text-celebra-dark/70">
                   {formatDuration(musicMeta.duration)}
                 </span>
               ) : null}
@@ -944,7 +944,7 @@ export default function EventForm({
             </div>
           </div>
         ) : (
-          <p className="text-sm text-celebra-dark/50">{t('music.none')}</p>
+          <p className="text-sm text-celebra-dark/70">{t('music.none')}</p>
         )}
       </section>
 

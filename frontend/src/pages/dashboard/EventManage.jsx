@@ -182,7 +182,7 @@ export default function EventManage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center gap-2 py-24 text-celebra-dark/60">
+      <div className="flex items-center justify-center gap-2 py-24 text-celebra-dark/75">
         <Loader2 className="animate-spin" size={20} />
         Chargement...
       </div>
@@ -206,14 +206,14 @@ export default function EventManage() {
 
   return (
     <div className="mx-auto w-full max-w-4xl">
-      <Link to="/dashboard" className="mb-4 inline-flex items-center gap-1 text-sm text-celebra-dark/60 hover:text-celebra-dark">
+      <Link to="/dashboard" className="mb-4 inline-flex items-center gap-1 text-sm text-celebra-dark/75 hover:text-celebra-dark">
         <ArrowLeft size={15} /> Mes evenements
       </Link>
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">{event?.title}</h1>
-          <p className="text-sm text-celebra-dark/60">
+          <p className="text-sm text-celebra-dark/75">
             Suivi des confirmations et du livre d&apos;or.
           </p>
         </div>
@@ -249,7 +249,7 @@ export default function EventManage() {
             <h2 className="flex items-center gap-2 text-sm font-semibold text-celebra-dark/70">
               <ShieldCheck size={16} /> {t('preview.title')}
             </h2>
-            <p className="mt-1 text-xs text-celebra-dark/55">{t('preview.hint')}</p>
+            <p className="mt-1 text-xs text-celebra-dark/70">{t('preview.hint')}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button
@@ -306,19 +306,19 @@ export default function EventManage() {
             <div className="grid gap-3 sm:grid-cols-[1fr_220px]">
               <dl className="space-y-2 text-sm">
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-celebra-dark/45">
+                  <dt className="text-xs uppercase tracking-wide text-celebra-dark/70">
                     {t('preview.fields.title')}
                   </dt>
                   <dd className="font-medium">{preview.tags['og:title'] || '—'}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-celebra-dark/45">
+                  <dt className="text-xs uppercase tracking-wide text-celebra-dark/70">
                     {t('preview.fields.description')}
                   </dt>
                   <dd>{preview.tags['og:description'] || '—'}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-celebra-dark/45">
+                  <dt className="text-xs uppercase tracking-wide text-celebra-dark/70">
                     {t('preview.fields.status')}
                   </dt>
                   <dd>
@@ -328,7 +328,7 @@ export default function EventManage() {
                 </div>
                 {!preview.ok && (
                   <div>
-                    <dt className="text-xs uppercase tracking-wide text-celebra-dark/45">
+                    <dt className="text-xs uppercase tracking-wide text-celebra-dark/70">
                       {t('preview.fields.issues')}
                     </dt>
                     <dd>
@@ -377,7 +377,7 @@ export default function EventManage() {
           className={`-mb-px border-b-2 px-4 py-2 text-sm font-medium ${
             tab === 'rsvp'
               ? 'border-celebra-gold text-celebra-gold'
-              : 'border-transparent text-celebra-dark/60'
+              : 'border-transparent text-celebra-dark/75'
           }`}
         >
           <Users size={15} className="mr-1 inline" />
@@ -389,7 +389,7 @@ export default function EventManage() {
           className={`-mb-px border-b-2 px-4 py-2 text-sm font-medium ${
             tab === 'guestbook'
               ? 'border-celebra-gold text-celebra-gold'
-              : 'border-transparent text-celebra-dark/60'
+              : 'border-transparent text-celebra-dark/75'
           }`}
         >
           <MessageSquare size={15} className="mr-1 inline" />
@@ -412,7 +412,7 @@ export default function EventManage() {
             ].map((s) => (
               <div key={s.key} className="card p-4 text-center">
                 <p className={`text-2xl font-bold ${s.color}`}>{stats[s.key] ?? 0}</p>
-                <p className="text-xs text-celebra-dark/50">{s.label}</p>
+                <p className="text-xs text-celebra-dark/70">{s.label}</p>
               </div>
             ))}
           </div>
@@ -424,13 +424,13 @@ export default function EventManage() {
           </div>
 
           {rsvps.length === 0 ? (
-            <p className="card p-8 text-center text-sm text-celebra-dark/60">
+            <p className="card p-8 text-center text-sm text-celebra-dark/75">
               Aucune confirmation pour le moment.
             </p>
           ) : (
             <div className="card overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-celebra-dark/10 text-xs uppercase text-celebra-dark/50">
+                <thead className="border-b border-celebra-dark/10 text-xs uppercase text-celebra-dark/70">
                   <tr>
                     <th className="px-4 py-3">Nom</th>
                     <th className="px-4 py-3">Reponse</th>
@@ -447,14 +447,14 @@ export default function EventManage() {
                       <td className="px-4 py-3 font-medium">{r.name}</td>
                       <td className="px-4 py-3">{RESPONSE_LABELS[r.response] || r.response}</td>
                       <td className="px-4 py-3">{r.guestsCount}</td>
-                      <td className="px-4 py-3 text-celebra-dark/60">
+                      <td className="px-4 py-3 text-celebra-dark/75">
                         <p>{r.email || '-'}</p>
                         {r.phone && <p className="text-xs">{r.phone}</p>}
                       </td>
-                      <td className="max-w-[200px] truncate px-4 py-3 text-celebra-dark/60">
+                      <td className="max-w-[200px] truncate px-4 py-3 text-celebra-dark/75">
                         {r.message || '-'}
                       </td>
-                      <td className="px-4 py-3 text-celebra-dark/50">{formatDate(r.createdAt)}</td>
+                      <td className="px-4 py-3 text-celebra-dark/70">{formatDate(r.createdAt)}</td>
                       <td className="px-4 py-3">
                         {r.hostResponse ? (
                           <span
@@ -501,7 +501,7 @@ export default function EventManage() {
       {tab === 'guestbook' && (
         <section className="space-y-3">
           {messages.length === 0 ? (
-            <p className="card p-8 text-center text-sm text-celebra-dark/60">
+            <p className="card p-8 text-center text-sm text-celebra-dark/75">
               Aucun message pour le moment.
             </p>
           ) : (
@@ -520,7 +520,7 @@ export default function EventManage() {
                   <p className="mt-1 whitespace-pre-line text-sm text-celebra-dark/80">
                     {msg.message}
                   </p>
-                  <p className="mt-1 text-xs text-celebra-dark/40">{formatDate(msg.createdAt)}</p>
+                  <p className="mt-1 text-xs text-celebra-dark/65">{formatDate(msg.createdAt)}</p>
                 </div>
                 <div className="flex shrink-0 gap-1">
                   {msg.status !== 'approved' && (

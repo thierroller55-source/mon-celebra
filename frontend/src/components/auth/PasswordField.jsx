@@ -34,7 +34,7 @@ export default function PasswordField({
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
-          className="absolute inset-y-0 right-0 flex items-center px-3 text-celebra-dark/50 hover:text-celebra-dark"
+          className="absolute inset-y-0 right-0 flex items-center px-3 text-celebra-dark/70 hover:text-celebra-dark"
           aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
           aria-pressed={visible}
         >

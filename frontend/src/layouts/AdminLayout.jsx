@@ -55,7 +55,7 @@ export default function AdminLayout() {
                 `flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm lg:w-full ${
                   isActive
                     ? 'bg-celebra-gold/20 font-medium text-celebra-gold'
-                    : 'text-white/70 hover:bg-white/10'
+                    : 'text-white/85 hover:bg-white/10 hover:text-white'
                 }`
               }
             >

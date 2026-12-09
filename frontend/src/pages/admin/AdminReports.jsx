@@ -63,11 +63,11 @@ export default function AdminReports() {
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center gap-2 py-16 text-celebra-dark/60">
+        <div className="flex items-center justify-center gap-2 py-16 text-celebra-dark/75">
           <Loader2 className="animate-spin" size={20} /> Chargement...
         </div>
       ) : reports.length === 0 ? (
-        <p className="card p-8 text-center text-sm text-celebra-dark/60">
+        <p className="card p-8 text-center text-sm text-celebra-dark/75">
           Aucun signalement.
         </p>
       ) : (
@@ -79,7 +79,7 @@ export default function AdminReports() {
                   <p className="font-semibold">
                     {report.eventId?.title || 'Evenement supprime'}
                   </p>
-                  <p className="text-xs text-celebra-dark/50">
+                  <p className="text-xs text-celebra-dark/70">
                     {report.reporterEmail || 'Anonyme'} · {formatDate(report.createdAt)}
                   </p>
                   <p className="mt-2 whitespace-pre-line text-sm text-celebra-dark/80">

@@ -121,7 +121,7 @@ export default function AdminTemplates() {
       </form>
 
       {loading ? (
-        <div className="flex items-center justify-center gap-2 py-16 text-celebra-dark/60">
+        <div className="flex items-center justify-center gap-2 py-16 text-celebra-dark/75">
           <Loader2 className="animate-spin" size={20} /> Chargement...
         </div>
       ) : (
@@ -130,11 +130,11 @@ export default function AdminTemplates() {
             <li key={template._id} className="card flex items-center gap-3 p-3">
               <div className="flex-1">
                 <p className="font-medium">{template.name}</p>
-                <p className="text-xs text-celebra-dark/50">
+                <p className="text-xs text-celebra-dark/70">
                   {template.categorySlug} · {template.componentKey}
                 </p>
               </div>
-              <label className="flex items-center gap-1 text-xs text-celebra-dark/60">
+              <label className="flex items-center gap-1 text-xs text-celebra-dark/75">
                 <input
                   type="checkbox"
                   checked={template.isActive}
@@ -142,7 +142,7 @@ export default function AdminTemplates() {
                 />
                 Actif
               </label>
-              <label className="flex items-center gap-1 text-xs text-celebra-dark/60">
+              <label className="flex items-center gap-1 text-xs text-celebra-dark/75">
                 <input
                   type="checkbox"
                   checked={template.isPremium}

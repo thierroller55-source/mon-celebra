@@ -79,7 +79,7 @@ export default function ResetPassword() {
                     style={{ width: `${(score / 5) * 100}%` }}
                   />
                 </div>
-                <span className="w-20 text-right text-xs text-celebra-dark/60">
+                <span className="w-20 text-right text-xs text-celebra-dark/75">
                   {STRENGTH_LABELS[score - 1] || ''}
                 </span>
               </div>
@@ -88,7 +88,7 @@ export default function ResetPassword() {
                   <li
                     key={rule.key}
                     className={`flex items-center gap-1.5 text-xs ${
-                      rule.ok ? 'text-green-600' : 'text-celebra-dark/50'
+                      rule.ok ? 'text-green-600' : 'text-celebra-dark/70'
                     }`}
                   >
                     {rule.ok ? <Check size={13} /> : <X size={13} />}

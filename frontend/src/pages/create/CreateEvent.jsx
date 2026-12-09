@@ -116,7 +116,7 @@ export default function CreateEvent({ categorySlug: categorySlugProp }) {
 
   if (loadingCategory) {
     return (
-      <div className="flex justify-center py-16 text-celebra-dark/40">
+      <div className="flex justify-center py-16 text-celebra-dark/65">
         <Loader2 className="animate-spin" />
       </div>
     );
@@ -138,7 +138,7 @@ export default function CreateEvent({ categorySlug: categorySlugProp }) {
   return (
     <div className="mx-auto w-full max-w-3xl">
       <h1 className="mb-2 text-2xl font-bold">Creer un evenement</h1>
-      <p className="mb-6 text-sm text-celebra-dark/60">
+      <p className="mb-6 text-sm text-celebra-dark/75">
         Categorie :{' '}
         <span className="font-medium text-celebra-dark">
           {category.emoji ? `${category.emoji} ` : ''}

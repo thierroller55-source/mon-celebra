@@ -41,7 +41,7 @@ export default function ReportButton({ eventId }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex items-center gap-1 text-xs text-celebra-dark/40 hover:text-celebra-dark/70"
+          className="inline-flex items-center gap-1 text-xs text-celebra-dark/65 hover:text-celebra-dark/70"
         >
           <Flag size={13} />
           Signaler cet evenement

@@ -25,7 +25,7 @@ import { publicEventUrl, downloadBlob, posterFileName } from '../../lib/poster.j
 const STATUS_CLASS = {
   published: 'bg-green-50 text-green-700',
   archived: 'bg-amber-50 text-amber-700',
-  draft: 'bg-celebra-dark/5 text-celebra-dark/60',
+  draft: 'bg-celebra-dark/10 text-celebra-dark/75',
 };
 
 export default function Dashboard() {
@@ -165,7 +165,7 @@ export default function Dashboard() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">{t('dashboard.title')}</h1>
-          <p className="text-sm text-celebra-dark/60">
+          <p className="text-sm text-celebra-dark/75">
             {user?.firstName
               ? t('dashboard.subtitle', { name: user.firstName })
               : t('dashboard.subtitleNoName')}
@@ -184,7 +184,7 @@ export default function Dashboard() {
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center gap-2 py-16 text-celebra-dark/60">
+        <div className="flex items-center justify-center gap-2 py-16 text-celebra-dark/75">
           <Loader2 className="animate-spin" size={20} />
           {t('common.loading')}
         </div>
@@ -200,7 +200,7 @@ export default function Dashboard() {
           {events.map((event) => (
             <article key={event._id} className="card flex flex-col overflow-hidden">
               <div className="p-4">
-                <div className="flex h-40 items-center justify-center overflow-hidden rounded-lg text-sm text-white/90">
+                <div className="flex h-40 items-center justify-center overflow-hidden rounded-lg text-sm text-white">
                   {event.mainImage?.url ? (
                     <img
                       src={event.mainImage.url}
@@ -226,7 +226,7 @@ export default function Dashboard() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <h2 className="font-semibold leading-tight">{event.title}</h2>
-                    <p className="text-xs uppercase tracking-wide text-celebra-dark/50">
+                    <p className="text-xs uppercase tracking-wide text-celebra-dark/70">
                       {event.category}
                     </p>
                   </div>
@@ -239,7 +239,7 @@ export default function Dashboard() {
                   </span>
                 </div>
 
-                <p className="text-sm text-celebra-dark/60">{formatDate(event.date, { locale })}</p>
+                <p className="text-sm text-celebra-dark/75">{formatDate(event.date, { locale })}</p>
 
                 <div className="mt-auto flex flex-wrap gap-2">
                   <Link to={lp(`/dashboard/evenements/${event._id}`)} className="btn-outline">
