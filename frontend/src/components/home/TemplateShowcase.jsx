@@ -88,7 +88,9 @@ export default function TemplateShowcase() {
             : orderedTemplates.map((template) => (
                 <Link
                   key={template._id}
-                  to={lp(`/dashboard/creer/${template.categorySlug}`)}
+                  to={lp(
+                    `/dashboard/creer/${template.categorySlug}?template=${encodeURIComponent(template._id)}`,
+                  )}
                   className="group w-36 shrink-0 snap-start focus-visible:rounded-xl"
                   title={`Utiliser le modèle ${template.name}`}
                 >

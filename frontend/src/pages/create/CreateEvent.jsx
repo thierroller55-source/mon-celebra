@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { categoryService } from '../../services/category.service.js';
@@ -14,7 +14,9 @@ export default function CreateEvent({ categorySlug: categorySlugProp }) {
   const { t } = useTranslation();
   const toast = useToast();
   const params = useParams();
+  const [searchParams] = useSearchParams();
   const categorySlug = categorySlugProp || params.categorySlug;
+  const initialTemplateId = searchParams.get('template') || '';
   const navigate = useNavigate();
   const [category, setCategory] = useState(null);
   const [loadingCategory, setLoadingCategory] = useState(true);
@@ -152,6 +154,7 @@ export default function CreateEvent({ categorySlug: categorySlugProp }) {
       <EventForm
         category={category}
         mode="create"
+        initialTemplateId={initialTemplateId}
         submitting={submitting}
         error={error}
         fieldErrors={fieldErrors}

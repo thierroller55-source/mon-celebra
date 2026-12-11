@@ -6,12 +6,9 @@ import {
   LocateFixed,
   Link2,
   Loader,
-  Crown,
-  Check,
   Music,
   Upload,
   Trash2,
-  Lock,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -73,9 +70,12 @@ function readEventMusic(event) {
   return null;
 }
 
-function buildInitial(categorySlug, event = null) {
+function buildInitial(categorySlug, event = null, initialTemplateId = '') {
   const location = event?.location || {};
   const design = event?.design || {};
+  const templateId = event
+    ? event?.templateId?._id || event?.templateId || ''
+    : initialTemplateId;
   return {
     category: categorySlug,
     title: event?.title || '',
@@ -91,7 +91,7 @@ function buildInitial(categorySlug, event = null) {
     locationAddress: location.address || '',
     latitude: location.latitude != null ? String(location.latitude) : '',
     longitude: location.longitude != null ? String(location.longitude) : '',
-    templateId: event?.templateId?._id || event?.templateId || '',
+    templateId,
     primaryColor: design.primaryColor || '#B08D57',
     secondaryColor: design.secondaryColor || '#1F2937',
     visibility: event?.visibility || 'public',
@@ -119,6 +119,7 @@ export default function EventForm({
   category,
   event = null,
   mode = 'create',
+  initialTemplateId = '',
   submitting = false,
   error = '',
   fieldErrors = {},
@@ -140,7 +141,9 @@ export default function EventForm({
     eventPremiumActive ||
     event?.plan === 'legacy' ||
     Boolean(event?.legacy);
-  const [form, setForm] = useState(() => buildInitial(categorySlug, event));
+  const [form, setForm] = useState(() =>
+    buildInitial(categorySlug, event, initialTemplateId),
+  );
   const [details, setDetails] = useState(() => event?.details || {});
   const [files, setFiles] = useState([]);
   const [posterFile, setPosterFile] = useState(null);
@@ -158,9 +161,6 @@ export default function EventForm({
   const [linkValue, setLinkValue] = useState('');
   const [linkBusy, setLinkBusy] = useState(false);
   const [locationNote, setLocationNote] = useState('');
-  const [templates, setTemplates] = useState([]);
-  const [templatesLoading, setTemplatesLoading] = useState(false);
-  const [templateFilter, setTemplateFilter] = useState('all');
   const [premiumTemplate, setPremiumTemplate] = useState(null);
 
   const [musicFile, setMusicFile] = useState(null);
@@ -181,7 +181,7 @@ export default function EventForm({
   const [musicError, setMusicError] = useState('');
 
   useEffect(() => {
-    setForm(buildInitial(categorySlug, event));
+    setForm(buildInitial(categorySlug, event, initialTemplateId));
     setDetails(event?.details || {});
     setFiles([]);
     setPosterFile(null);
@@ -209,7 +209,7 @@ export default function EventForm({
     );
     setMusicRemove(false);
     setMusicError('');
-  }, [categorySlug, event]);
+  }, [categorySlug, event, initialTemplateId]);
 
   useEffect(
     () => () => {
@@ -238,46 +238,37 @@ export default function EventForm({
   }, [form.language]);
 
   useEffect(() => {
-    if (!categorySlug) {
-      setTemplates([]);
-      return undefined;
-    }
+    if (!categorySlug || !initialTemplateId || event) return undefined;
     let active = true;
-    setTemplatesLoading(true);
     templateService
       .list(categorySlug)
       .then((list) => {
-        if (active) setTemplates(list);
+        if (!active) return;
+        const selected = list.find((tpl) => tpl._id === initialTemplateId);
+        if (!selected) return;
+        if (selected.isPremium && !isPro) {
+          setPremiumTemplate(selected);
+          setForm((f) => ({ ...f, templateId: '' }));
+          return;
+        }
+        setForm((f) => ({
+          ...f,
+          templateId: selected._id,
+          ...(selected.layout?.primaryColor
+            ? { primaryColor: selected.layout.primaryColor }
+            : {}),
+          ...(selected.layout?.secondaryColor
+            ? { secondaryColor: selected.layout.secondaryColor }
+            : {}),
+        }));
       })
-      .catch(() => {
-        if (active) setTemplates([]);
-      })
-      .finally(() => {
-        if (active) setTemplatesLoading(false);
-      });
+      .catch(() => {});
     return () => {
       active = false;
     };
-  }, [categorySlug]);
+  }, [categorySlug, initialTemplateId, event, isPro]);
 
   const handleChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
-
-  const selectTemplate = (tpl) => {
-    setForm((f) => ({
-      ...f,
-      templateId: tpl?._id || '',
-      ...(tpl?.layout?.primaryColor ? { primaryColor: tpl.layout.primaryColor } : {}),
-      ...(tpl?.layout?.secondaryColor ? { secondaryColor: tpl.layout.secondaryColor } : {}),
-    }));
-  };
-
-  const freeTemplateCount = templates.filter((tpl) => !tpl.isPremium).length;
-  const premiumTemplateCount = templates.filter((tpl) => tpl.isPremium).length;
-  const filteredTemplates = useMemo(() => {
-    if (templateFilter === 'free') return templates.filter((tpl) => !tpl.isPremium);
-    if (templateFilter === 'premium') return templates.filter((tpl) => tpl.isPremium);
-    return templates;
-  }, [templateFilter, templates]);
 
   const handlePickLocation = (latitude, longitude) => {
     setLocationNote('');
@@ -712,153 +703,6 @@ export default function EventForm({
             ))}
           </select>
         </Field>
-      </section>
-
-      <section className="card space-y-4 p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="font-semibold">{t('editor.templateSection')}</h2>
-            <p className="mt-1 text-sm text-celebra-dark/75">{t('editor.templateHint')}</p>
-          </div>
-          <span className="rounded-full bg-celebra-dark/5 px-3 py-1 text-xs font-medium text-celebra-dark/70">
-            {t('editor.templateCount', { count: templates.length })}
-          </span>
-        </div>
-
-        {!isPro && (
-          <div className="flex items-start gap-2 rounded-xl border border-celebra-gold/25 bg-celebra-gold/10 px-3 py-2 text-xs text-celebra-dark/75">
-            <Crown size={15} className="mt-0.5 shrink-0 text-celebra-gold" />
-            <span>{t('editor.templatePremiumHint')}</span>
-          </div>
-        )}
-
-        <div className="flex flex-wrap gap-2">
-          {[
-            { id: 'all', label: t('editor.templateFilterAll') },
-            { id: 'free', label: `${t('editor.templateFilterFree')} (${freeTemplateCount})` },
-            {
-              id: 'premium',
-              label: `${t('editor.templateFilterPremium')} (${premiumTemplateCount})`,
-            },
-          ].map((filter) => (
-            <button
-              key={filter.id}
-              type="button"
-              onClick={() => setTemplateFilter(filter.id)}
-              className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
-                templateFilter === filter.id
-                  ? 'border-celebra-gold bg-celebra-gold text-white'
-                  : 'border-celebra-dark/20 text-celebra-dark/70 hover:border-celebra-gold/60 hover:text-celebra-dark'
-              }`}
-            >
-              {filter.label}
-            </button>
-          ))}
-        </div>
-
-        {templatesLoading ? (
-          <div className="flex items-center gap-2 text-sm text-celebra-dark/70">
-            <Loader2 className="animate-spin" size={15} /> {t('editor.templateLoading')}
-          </div>
-        ) : (
-          <div className="space-y-4">
-            <button
-              type="button"
-              onClick={() => selectTemplate(null)}
-              className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left text-sm transition ${
-                !form.templateId
-                  ? 'border-celebra-gold bg-celebra-gold/5'
-                  : 'border-celebra-dark/20 hover:border-celebra-gold/60'
-              }`}
-            >
-              <span className="flex items-center gap-2">
-                <span className="h-8 w-8 rounded-lg bg-gradient-to-br from-celebra-gold to-celebra-night" />
-                <span>{t('editor.templateDefault')}</span>
-              </span>
-              {!form.templateId && <Check size={16} className="text-celebra-gold" />}
-            </button>
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredTemplates.map((tpl) => {
-                const locked = tpl.isPremium && !isPro;
-                const selected = form.templateId === tpl._id;
-                return (
-                  <button
-                    key={tpl._id}
-                    type="button"
-                    onClick={() =>
-                      locked ? setPremiumTemplate(tpl) : selectTemplate(tpl)
-                    }
-                    title={locked ? t('editor.templateLocked') : undefined}
-                    aria-pressed={selected}
-                    aria-disabled={locked}
-                    className={`group overflow-hidden rounded-xl border bg-white text-left transition ${
-                      selected
-                        ? 'border-celebra-gold ring-2 ring-celebra-gold/30'
-                        : 'border-celebra-dark/15 hover:-translate-y-0.5 hover:border-celebra-gold/60 hover:shadow-lg'
-                    }`}
-                  >
-                    <span className="relative block aspect-[3/4] overflow-hidden bg-celebra-dark/5">
-                      {tpl.thumbnail ? (
-                        <img
-                          src={tpl.thumbnail}
-                          alt={tpl.name}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
-                        />
-                      ) : (
-                        <span
-                          className="block h-full w-full"
-                          style={{
-                            background: `linear-gradient(135deg, ${
-                              tpl.layout?.primaryColor || '#B08D57'
-                            }, ${tpl.layout?.secondaryColor || '#1F2937'})`,
-                          }}
-                        />
-                      )}
-                      <span
-                        className={`absolute left-2 top-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                          tpl.isPremium
-                            ? 'bg-celebra-night/90 text-celebra-gold'
-                            : 'bg-white/95 text-celebra-dark'
-                        }`}
-                      >
-                        {tpl.isPremium ? <Crown size={10} /> : null}
-                        {tpl.isPremium
-                          ? t('editor.templatePremium')
-                          : t('editor.templateFree')}
-                      </span>
-                      {locked && (
-                        <span className="absolute right-2 top-2 rounded-full bg-celebra-night/85 p-1.5 text-white">
-                          <Lock size={13} />
-                        </span>
-                      )}
-                      {selected && (
-                        <span className="absolute bottom-2 right-2 rounded-full bg-celebra-gold p-1.5 text-white shadow">
-                          <Check size={14} />
-                        </span>
-                      )}
-                    </span>
-                    <span className="block space-y-0.5 p-3">
-                      <span className="block text-sm font-semibold text-celebra-dark">
-                        {tpl.name}
-                      </span>
-                      <span className="block text-[11px] uppercase tracking-wide text-celebra-dark/55">
-                        {tpl.categorySlug}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {!filteredTemplates.length && (
-              <p className="rounded-xl border border-dashed border-celebra-dark/20 px-4 py-6 text-center text-sm text-celebra-dark/65">
-                {t('editor.templateEmpty')}
-              </p>
-            )}
-          </div>
-        )}
       </section>
 
       <CategoryForm
