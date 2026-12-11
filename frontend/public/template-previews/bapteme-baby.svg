@@ -1,63 +1,74 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="1120" viewBox="0 0 800 1120" role="img" aria-label="Baptême - Baby">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#EFF6FF"/>
-      <stop offset="1" stop-color="#BFDBFE" stop-opacity="0.38"/>
-    </linearGradient>
-    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#3B82F6"/>
-      <stop offset="1" stop-color="#BFDBFE"/>
-    </linearGradient>
-    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.4" fill="#3B82F6" opacity=".14"/>
-    </pattern>
-    
-  </defs>
+  <title>Baptême - Baby</title>
 
-  <rect width="800" height="1120" fill="url(#bg)"/>
-  <rect width="800" height="1120" fill="url(#dots)" opacity=".55"/>
-  <circle cx="80" cy="90" r="180" fill="#3B82F6" opacity=".07"/>
-  <circle cx="730" cy="1020" r="230" fill="#BFDBFE" opacity=".14"/>
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#EFF6FF"/>
+        <stop offset="1" stop-color="rgba(59, 130, 246, 0.16)"/>
+      </linearGradient>
+      <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#1E3A8A"/>
+        <stop offset="1" stop-color="rgba(59, 130, 246, 0.72)"/>
+      </linearGradient>
+      <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="rgba(191, 219, 254, 0.45)"/>
+        <stop offset="1" stop-color="rgba(191, 219, 254, 0)"/>
+      </radialGradient>
+      <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="1.3" fill="#3B82F6" opacity="0.13"/>
+      </pattern>
+      <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
+        <path d="M44 0H0V44" fill="none" stroke="#3B82F6" stroke-width="1" opacity="0.08"/>
+      </pattern>
+      <pattern id="confetti" width="58" height="58" patternUnits="userSpaceOnUse">
+        <path d="M10 11l8 5M42 16v10M20 45l7-7" stroke="#3B82F6" stroke-width="2.5" stroke-linecap="round" opacity="0.16"/>
+        <circle cx="48" cy="46" r="2.4" fill="#BFDBFE" opacity=".35"/>
+      </pattern>
+      <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+        <feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#1E3A8A" flood-opacity="0.14"/>
+      </filter>
 
-  <rect x="28" y="28" width="744" height="1064" rx="4" fill="none" stroke="#3B82F6" stroke-width="3"/>
-  <rect x="44" y="44" width="712" height="1032" rx="2" fill="none" stroke="#3B82F6" stroke-width="1" opacity=".55"/>
-  <rect x="60" y="60" width="680" height="1000" fill="rgba(255,255,255,0.52)" stroke="rgba(31,41,55,0.16)" stroke-width="1"/>
+    </defs>
 
-  <path d="M60 60h680" stroke="url(#ribbon)" stroke-width="5"/>
 
-  <text x="400" y="128" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="6" fill="#3B82F6">BAPTÊME</text>
-  <g transform="translate(400 236)" stroke-width="4">
-      <rect x="-28" y="-28" width="56" height="104" rx="8" fill="none" stroke="#3B82F6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M0 -42c-16-18 8-28 0-48 18 18 20 34 0 48z" fill="#BFDBFE" stroke="none"/>
-      <path d="M-50 82h100" fill="none" stroke="#3B82F6" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
-      <circle cx="-58" cy="-44" r="7" fill="#3B82F6" opacity=".55"/>
-      <circle cx="58" cy="-44" r="7" fill="#3B82F6" opacity=".55"/>
+    <rect width="800" height="1120" fill="#EFF6FF"/>
+    <rect width="800" height="620" fill="url(#band)"/>
+    <rect width="800" height="1120" fill="url(#grid)" opacity=".7"/>
+    <circle cx="650" cy="170" r="238" fill="rgba(191, 219, 254, 0.18)"/>
+    <circle cx="650" cy="170" r="177" fill="rgba(255, 255, 255, 0.08)" stroke="rgba(255, 255, 255, 0.26)"/>
+    <g transform="translate(640 214) scale(.72)">
+    <g>
+      <circle cx="0" cy="-10" r="111" fill="none" stroke="#3B82F6" stroke-width="2" opacity=".2"/>
+      <path d="M0-112v68M-28-82h56" fill="none" stroke="#3B82F6" stroke-width="5" stroke-linecap="round"/>
+      <rect x="-60" y="35" width="120" height="82" rx="10" fill="rgba(59, 130, 246, 0.12)" stroke="#3B82F6" stroke-width="4"/>
+      <path d="M-60 52c16 11 34 16 60 16s44-5 60-16" fill="none" stroke="#3B82F6" stroke-width="3" opacity=".6"/>
+      <path d="M0-33c-12-14 5-25 0-40 15 15 18 26 0 40z" fill="#BFDBFE"/>
+      <path d="M0 18c-25 0-45 16-45 36h90c0-20-20-36-45-36z" fill="rgba(191, 219, 254, 0.55)"/>
+      <path d="M-150 82c30-22 60-22 90 0M60 82c30-22 60-22 90 0" fill="none" stroke="#3B82F6" stroke-width="3" opacity=".35"/>
+      <path d="M-116 38c-9 11-9 21 0 31M116 38c9 11 9 21 0 31" fill="none" stroke="#BFDBFE" stroke-width="3" opacity=".8"/>
     </g>
 
-  <text x="400" y="482" text-anchor="middle" font-family="Nunito, Georgia, serif" font-size="68" font-weight="600" fill="#1E3A8A">Petit Emeka</text>
-  <text x="400" y="538" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#1E3A8A" opacity=".82">Baptême chrétien</text>
-
-  <g transform="translate(400 596)">
-    <path d="M-160 0h130M30 0h130" stroke="#3B82F6" stroke-width="1.5" opacity=".65"/>
-    <path d="M0-8l8 8-8 8-8-8z" fill="#3B82F6"/>
   </g>
+    <text x="64" y="104" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="4" fill="rgba(255, 255, 255, 0.82)">BAPTÊME</text>
+    <path d="M64 124h120" stroke="#BFDBFE" stroke-width="5"/>
+    <text x="64" y="244" font-family="'Trebuchet MS', Verdana, sans-serif" font-weight="700" fill="#FFFFFF">Petit Emeka</text>
+    <text x="64" y="317" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="rgba(255, 255, 255, 0.78)">Baptême chrétien</text>
+    <text x="64" y="371" font-family="'Trebuchet MS', Verdana, sans-serif" font-style="italic" font-size="25" fill="#BFDBFE">Baby</text>
+    <rect x="0" y="600" width="800" height="520" fill="rgba(255, 255, 255, 0.86)"/>
+    <text x="64" y="680" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" letter-spacing="3" fill="#3B82F6">QUAND &amp; OÙ</text>
+    <rect x="64" y="712" width="322" height="132" rx="16" fill="rgba(255, 255, 255, 0.76)" stroke="rgba(59, 130, 246, 0.28)"/>
+    <text x="88" y="748" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="2.5" fill="#3B82F6">DATE</text>
+    <text x="88" y="782" font-family="'Trebuchet MS', Verdana, sans-serif" font-size="22" fill="#1E3A8A">Samedi 18 Juillet 2026</text>
+    <text x="88" y="817" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="rgba(30, 58, 138, 0.72)">Ajoutez à votre agenda</text>
+    <rect x="410" y="712" width="326" height="132" rx="16" fill="rgba(255, 255, 255, 0.76)" stroke="rgba(59, 130, 246, 0.28)"/>
+    <text x="434" y="748" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="2.5" fill="#3B82F6">LIEU</text>
+    <text x="434" y="782" font-family="'Trebuchet MS', Verdana, sans-serif" font-size="20" fill="#1E3A8A">Paroisse Saint-Joseph</text>
+    <text x="434" y="817" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="rgba(30, 58, 138, 0.72)">Dakar</text>
+    <path d="M64 892h672" stroke="rgba(59, 130, 246, 0.28)"/>
+    <text x="64" y="952" font-family="'Courier New', Courier, monospace" font-size="11" letter-spacing="4" fill="#3B82F6">MON CELEBRA</text>
+    <text x="64" y="978" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="rgba(30, 58, 138, 0.72)">Chaque moment mérite d'être célébré</text>
+    <g transform="translate(694 948)"><path d="M0 -12L12 0L0 12L-12 0z" fill="#3B82F6" opacity="0.4"/><path d="M0 -5L5 0L0 5L-5 0z" fill="#BFDBFE" opacity="1"/></g>
+    <text x="744" y="1030" text-anchor="end" font-family="'Courier New', Courier, monospace" font-size="10" letter-spacing="2" fill="rgba(30, 58, 138, 0.72)">01 / 05</text>
 
-  <text x="400" y="690" text-anchor="middle" font-family="Georgia, serif" font-size="28" font-style="italic" fill="#3B82F6">Baby</text>
 
-  <g transform="translate(400 810)">
-    <rect x="-230" y="-52" width="460" height="104" rx="52" fill="rgba(255,255,255,0.72)" stroke="rgba(31,41,55,0.16)"/>
-    <text x="0" y="-10" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="2.5" fill="#3B82F6">DATE</text>
-    <text x="0" y="22" text-anchor="middle" font-family="Georgia, serif" font-size="23" fill="#1E3A8A">Samedi 18 Juillet 2026</text>
-  </g>
-
-  <g transform="translate(400 930)">
-    <text x="0" y="-6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="2.5" fill="#3B82F6">LIEU</text>
-    <text x="0" y="26" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1E3A8A" opacity=".86">Paroisse Saint-Joseph, Dakar</text>
-  </g>
-
-  <path d="M230 1002h340" stroke="#3B82F6" stroke-width="1" opacity=".45"/>
-  <text x="400" y="1042" text-anchor="middle" font-family="Georgia, serif" font-size="17" font-weight="700" letter-spacing="3" fill="#3B82F6">MON CELEBRA</text>
-  <text x="400" y="1066" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" letter-spacing="1.5" fill="#1E3A8A" opacity=".58">Chaque moment mérite d'être célébré</text>
-
-  
 </svg>

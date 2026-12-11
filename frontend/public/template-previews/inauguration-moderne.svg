@@ -1,63 +1,87 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="1120" viewBox="0 0 800 1120" role="img" aria-label="Inauguration - Moderne">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#F8FAFC"/>
-      <stop offset="1" stop-color="#93C5FD" stop-opacity="0.38"/>
-    </linearGradient>
-    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#2563EB"/>
-      <stop offset="1" stop-color="#93C5FD"/>
-    </linearGradient>
-    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.4" fill="#2563EB" opacity=".14"/>
-    </pattern>
-    
-  </defs>
+  <title>Inauguration - Moderne</title>
 
-  <rect width="800" height="1120" fill="url(#bg)"/>
-  <rect width="800" height="1120" fill="url(#dots)" opacity=".55"/>
-  <circle cx="80" cy="90" r="180" fill="#2563EB" opacity=".07"/>
-  <circle cx="730" cy="1020" r="230" fill="#93C5FD" opacity=".14"/>
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#F8FAFC"/>
+        <stop offset="1" stop-color="rgba(37, 99, 235, 0.16)"/>
+      </linearGradient>
+      <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#0F172A"/>
+        <stop offset="1" stop-color="rgba(37, 99, 235, 0.72)"/>
+      </linearGradient>
+      <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="rgba(147, 197, 253, 0.45)"/>
+        <stop offset="1" stop-color="rgba(147, 197, 253, 0)"/>
+      </radialGradient>
+      <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="1.3" fill="#2563EB" opacity="0.13"/>
+      </pattern>
+      <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
+        <path d="M44 0H0V44" fill="none" stroke="#2563EB" stroke-width="1" opacity="0.08"/>
+      </pattern>
+      <pattern id="confetti" width="58" height="58" patternUnits="userSpaceOnUse">
+        <path d="M10 11l8 5M42 16v10M20 45l7-7" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round" opacity="0.16"/>
+        <circle cx="48" cy="46" r="2.4" fill="#93C5FD" opacity=".35"/>
+      </pattern>
+      <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+        <feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#0F172A" flood-opacity="0.14"/>
+      </filter>
 
-  <rect x="28" y="28" width="744" height="1064" rx="4" fill="none" stroke="#2563EB" stroke-width="3"/>
-  <rect x="44" y="44" width="712" height="1032" rx="2" fill="none" stroke="#2563EB" stroke-width="1" opacity=".55"/>
-  <rect x="60" y="60" width="680" height="1000" fill="rgba(255,255,255,0.52)" stroke="rgba(31,41,55,0.16)" stroke-width="1"/>
+    </defs>
 
-  <path d="M60 60h680" stroke="url(#ribbon)" stroke-width="5"/>
 
-  <text x="400" y="128" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="6" fill="#2563EB">INAUGURATION</text>
-  <g transform="translate(400 236)" stroke-width="4">
-      <rect x="-86" y="-24" width="172" height="102" fill="none" stroke="#2563EB" stroke-linecap="round" stroke-linejoin="round"/>
-      <rect x="-38" y="-68" width="76" height="44" fill="none" stroke="#2563EB" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M-150 78h300" fill="none" stroke="#2563EB" stroke-linecap="round" stroke-linejoin="round" opacity=".65"/>
-      <path d="M-58-4h20v20h-20zM-10-4h20v20h-20zM38-4h20v20h-20z" fill="#93C5FD" stroke="none"/>
-      <path d="M-58 34h20v20h-20zM-10 34h20v20h-20zM38 34h20v20h-20z" fill="#93C5FD" stroke="none"/>
+    <rect width="800" height="1120" fill="#0F172A"/>
+    <rect width="800" height="1120" fill="url(#bg)"/>
+    <circle cx="400" cy="340" r="410" fill="url(#glow)" opacity=".85"/>
+    <rect width="800" height="1120" fill="url(#dots)" opacity=".75"/>
+    <g opacity=".13" transform="translate(400 280) scale(1.42)">
+    <g>
+      <rect x="-106" y="-24" width="212" height="108" fill="rgba(37, 99, 235, 0.1)" stroke="#2563EB" stroke-width="4"/>
+      <rect x="-62" y="-66" width="124" height="42" fill="rgba(37, 99, 235, 0.14)" stroke="#2563EB" stroke-width="4"/>
+      <path d="M-106 84h212M-160 98h320" fill="none" stroke="#2563EB" stroke-width="3" opacity=".45"/>
+      <path d="M-62-24v108M-21-24v108M21-24v108M62-24v108M-106 16h212M-106 56h212" fill="none" stroke="#2563EB" stroke-width="1.5" opacity=".32"/>
+      <path d="M-134 106c34-18 66-18 98 0M36 106c32-18 64-18 98 0" fill="none" stroke="#93C5FD" stroke-width="4"/>
+      <path d="M-18-106h36v26h-36z" fill="#93C5FD"/>
+      <path d="M-98-108c18 10 32 10 50 0M48-108c18 10 32 10 50 0" fill="none" stroke="#93C5FD" stroke-width="3" opacity=".8"/>
     </g>
 
-  <text x="400" y="482" text-anchor="middle" font-family="Poppins, Georgia, serif" font-size="67" font-weight="600" fill="#0F172A">Grande Ouverture</text>
-  <text x="400" y="538" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#0F172A" opacity=".82">Inauguration officielle</text>
-
-  <g transform="translate(400 596)">
-    <path d="M-160 0h130M30 0h130" stroke="#2563EB" stroke-width="1.5" opacity=".65"/>
-    <path d="M0-8l8 8-8 8-8-8z" fill="#2563EB"/>
   </g>
+    <rect x="25" y="25" width="750" height="1070" fill="none" stroke="#2563EB" stroke-width="3"/>
+    <rect x="44" y="44" width="712" height="1032" fill="none" stroke="#93C5FD" stroke-width="1" opacity=".65"/>
+    <path d="M44 44h110M44 44v110M756 44H646M756 44v110M44 1076h110M44 1076v-110M756 1076H646M756 1076v-110" fill="none" stroke="#93C5FD" stroke-width="5"/>
+    <text x="400" y="102" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="5" fill="#93C5FD">INAUGURATION</text>
+    <g transform="translate(400 126)">
+      <path d="M-172 0h132M40 0h132" stroke="#93C5FD" stroke-width="1.2" opacity=".6"/>
+      <path d="M0 -7L7 0L0 7L-7 0z" fill="#93C5FD" opacity="1"/>
+      <path d="M-194 -3L-191 0L-194 3L-197 0z" fill="#93C5FD" opacity="0.6"/>
+      <path d="M194 -3L197 0L194 3L191 0z" fill="#93C5FD" opacity="0.6"/>
+    </g>
+    <g transform="translate(400 276) scale(.88)">
+    <g>
+      <rect x="-106" y="-24" width="212" height="108" fill="rgba(37, 99, 235, 0.1)" stroke="#2563EB" stroke-width="4"/>
+      <rect x="-62" y="-66" width="124" height="42" fill="rgba(37, 99, 235, 0.14)" stroke="#2563EB" stroke-width="4"/>
+      <path d="M-106 84h212M-160 98h320" fill="none" stroke="#2563EB" stroke-width="3" opacity=".45"/>
+      <path d="M-62-24v108M-21-24v108M21-24v108M62-24v108M-106 16h212M-106 56h212" fill="none" stroke="#2563EB" stroke-width="1.5" opacity=".32"/>
+      <path d="M-134 106c34-18 66-18 98 0M36 106c32-18 64-18 98 0" fill="none" stroke="#93C5FD" stroke-width="4"/>
+      <path d="M-18-106h36v26h-36z" fill="#93C5FD"/>
+      <path d="M-98-108c18 10 32 10 50 0M48-108c18 10 32 10 50 0" fill="none" stroke="#93C5FD" stroke-width="3" opacity=".8"/>
+    </g>
 
-  <text x="400" y="690" text-anchor="middle" font-family="Georgia, serif" font-size="28" font-style="italic" fill="#2563EB">Moderne</text>
-
-  <g transform="translate(400 810)">
-    <rect x="-230" y="-52" width="460" height="104" rx="52" fill="rgba(255,255,255,0.72)" stroke="rgba(31,41,55,0.16)"/>
-    <text x="0" y="-10" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="2.5" fill="#2563EB">DATE</text>
-    <text x="0" y="22" text-anchor="middle" font-family="Georgia, serif" font-size="23" fill="#0F172A">Jeudi 10 Septembre 2026</text>
   </g>
+    <text x="400" y="508" text-anchor="middle" font-family="'Trebuchet MS', Verdana, sans-serif" font-weight="700" fill="#0F172A" letter-spacing=".5">Grande Ouverture</text>
+    <text x="400" y="577" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="rgba(15, 23, 42, 0.72)">Inauguration officielle</text>
+    <text x="400" y="635" text-anchor="middle" font-family="'Trebuchet MS', Verdana, sans-serif" font-style="italic" font-size="28" fill="#93C5FD">Moderne</text>
+    <g transform="translate(400 764)">
+      <rect x="-250" y="-58" width="500" height="116" rx="3" fill="rgba(0, 0, 0, 0.16)" stroke="rgba(147, 197, 253, 0.5)"/>
+      <text y="-14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="3" fill="#93C5FD">DATE</text>
+      <text y="20" text-anchor="middle" font-family="'Trebuchet MS', Verdana, sans-serif" font-size="23" fill="#0F172A">Jeudi 10 Septembre 2026</text>
+    </g>
+    <text x="400" y="870" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="3" fill="#93C5FD">LIEU</text>
+    <text x="400" y="902" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="rgba(15, 23, 42, 0.72)">Espace Celebra, Dakar</text>
+    <path d="M212 962h376" stroke="rgba(147, 197, 253, 0.42)"/>
+    <text x="400" y="1014" text-anchor="middle" font-family="'Courier New', Courier, monospace" font-size="12" letter-spacing="5" fill="#93C5FD">MON CELEBRA</text>
+    <text x="400" y="1042" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10" letter-spacing="1.8" fill="rgba(15, 23, 42, 0.72)">Chaque moment mérite d'être célébré</text>
 
-  <g transform="translate(400 930)">
-    <text x="0" y="-6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="2.5" fill="#2563EB">LIEU</text>
-    <text x="0" y="26" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#0F172A" opacity=".86">Espace Celebra, Dakar</text>
-  </g>
 
-  <path d="M230 1002h340" stroke="#2563EB" stroke-width="1" opacity=".45"/>
-  <text x="400" y="1042" text-anchor="middle" font-family="Georgia, serif" font-size="17" font-weight="700" letter-spacing="3" fill="#2563EB">MON CELEBRA</text>
-  <text x="400" y="1066" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" letter-spacing="1.5" fill="#0F172A" opacity=".58">Chaque moment mérite d'être célébré</text>
-
-  
 </svg>

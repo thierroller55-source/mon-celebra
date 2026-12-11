@@ -1,62 +1,75 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="1120" viewBox="0 0 800 1120" role="img" aria-label="Graduation - Élégant">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FFF9F0"/>
-      <stop offset="1" stop-color="#E2C792" stop-opacity="0.38"/>
-    </linearGradient>
-    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#B08D57"/>
-      <stop offset="1" stop-color="#E2C792"/>
-    </linearGradient>
-    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.4" fill="#B08D57" opacity=".14"/>
-    </pattern>
-    
-  </defs>
+  <title>Graduation - Élégant</title>
 
-  <rect width="800" height="1120" fill="url(#bg)"/>
-  <rect width="800" height="1120" fill="url(#dots)" opacity=".55"/>
-  <circle cx="80" cy="90" r="180" fill="#B08D57" opacity=".07"/>
-  <circle cx="730" cy="1020" r="230" fill="#E2C792" opacity=".14"/>
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#FFF9F0"/>
+        <stop offset="1" stop-color="rgba(176, 141, 87, 0.16)"/>
+      </linearGradient>
+      <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#1F2937"/>
+        <stop offset="1" stop-color="rgba(176, 141, 87, 0.72)"/>
+      </linearGradient>
+      <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="rgba(226, 199, 146, 0.45)"/>
+        <stop offset="1" stop-color="rgba(226, 199, 146, 0)"/>
+      </radialGradient>
+      <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="1.3" fill="#B08D57" opacity="0.13"/>
+      </pattern>
+      <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
+        <path d="M44 0H0V44" fill="none" stroke="#B08D57" stroke-width="1" opacity="0.08"/>
+      </pattern>
+      <pattern id="confetti" width="58" height="58" patternUnits="userSpaceOnUse">
+        <path d="M10 11l8 5M42 16v10M20 45l7-7" stroke="#B08D57" stroke-width="2.5" stroke-linecap="round" opacity="0.16"/>
+        <circle cx="48" cy="46" r="2.4" fill="#E2C792" opacity=".35"/>
+      </pattern>
+      <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+        <feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#1F2937" flood-opacity="0.14"/>
+      </filter>
+      <clipPath id="card"><rect x="48" y="64" width="704" height="992" rx="42"/></clipPath>
+    </defs>
 
-  <rect x="28" y="28" width="744" height="1064" rx="4" fill="none" stroke="#B08D57" stroke-width="3"/>
-  <rect x="44" y="44" width="712" height="1032" rx="2" fill="none" stroke="#B08D57" stroke-width="1" opacity=".55"/>
-  <rect x="60" y="60" width="680" height="1000" fill="rgba(255,255,255,0.52)" stroke="rgba(31,41,55,0.16)" stroke-width="1"/>
 
-  <path d="M60 60h680" stroke="url(#ribbon)" stroke-width="5"/>
-
-  <text x="400" y="128" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="6" fill="#B08D57">GRADUATION</text>
-  <g transform="translate(400 236)" stroke-width="4">
-      <path d="M-92 -20 0 -62l92 42-92 42z" fill="none" stroke="#B08D57" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M-48 4v34c0 18 96 18 96 0V4" fill="none" stroke="#B08D57" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M78 -2v62" fill="none" stroke="#B08D57" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="78" cy="68" r="7" fill="#E2C792" stroke="none"/>
+    <rect width="800" height="1120" fill="#FFF9F0"/>
+    <rect width="800" height="1120" fill="url(#confetti)" opacity=".85"/>
+    <path d="M-60 0h430L220 156H-60z" fill="#B08D57" opacity=".16"/>
+    <path d="M800 760v360H390l410-410z" fill="#E2C792" opacity=".3"/>
+    <circle cx="92" cy="998" r="112" fill="#B08D57" opacity=".1"/>
+    <circle cx="720" cy="172" r="98" fill="#E2C792" opacity=".25"/>
+    <g clip-path="url(#card)" filter="url(#shadow)">
+      <rect x="48" y="64" width="704" height="992" rx="42" fill="rgba(255, 255, 255, 0.84)"/>
+      <path d="M48 330c132-95 274-95 354-38 84 60 206 68 350 4v-232H48z" fill="url(#band)"/>
+      <circle cx="608" cy="198" r="116" fill="rgba(255, 255, 255, 0.12)" stroke="rgba(255, 255, 255, 0.3)"/>
+      <g transform="translate(400 244) scale(.72)">
+    <g>
+      <path d="M-114-22 0-72l114 50L0 28z" fill="rgba(176, 141, 87, 0.16)" stroke="#B08D57" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M-54 12v42c0 22 108 22 108 0V12" fill="none" stroke="#B08D57" stroke-width="4"/>
+      <path d="M95 2v78" fill="none" stroke="#B08D57" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="95" cy="86" r="9" fill="#E2C792"/>
+      <path d="M0-72 0-28" fill="none" stroke="#B08D57" stroke-width="3" opacity=".35"/>
+      <rect x="-78" y="76" width="156" height="42" rx="8" fill="rgba(226, 199, 146, 0.5)" stroke="#B08D57" stroke-width="3"/>
+      <path d="M-52 88h104M-30 100h60" stroke="#B08D57" stroke-width="3" opacity=".55"/>
+      <path d="M-150 88c24-16 48-16 72 0M78 88c24-16 48-16 72 0" fill="none" stroke="#B08D57" stroke-width="3" opacity=".3"/>
     </g>
 
-  <text x="400" y="482" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-size="68" font-weight="600" fill="#1F2937">Promotion 2026</text>
-  <text x="400" y="538" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#1F2937" opacity=".82">Cérémonie de remise des diplômes</text>
-
-  <g transform="translate(400 596)">
-    <path d="M-160 0h130M30 0h130" stroke="#B08D57" stroke-width="1.5" opacity=".65"/>
-    <path d="M0-8l8 8-8 8-8-8z" fill="#B08D57"/>
   </g>
+      <text x="400" y="430" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="4" fill="#B08D57">GRADUATION</text>
+      <text x="400" y="590" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-weight="700" fill="#1F2937">Promotion 2026</text>
+      <text x="400" y="657" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="rgba(31, 41, 55, 0.66)">Cérémonie de remise des diplômes</text>
+      <text x="400" y="709" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-style="italic" font-size="25" fill="#B08D57">Élégant</text>
+      <path d="M148 792h504" stroke="#B08D57" stroke-width="2" stroke-dasharray="3 9" opacity=".45"/>
+      <rect x="48" y="814" width="704" height="242" fill="#1F2937"/>
+      <text x="400" y="874" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="3" fill="#E2C792">DATE</text>
+      <text x="400" y="908" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-size="23" fill="#FFFFFF">Vendredi 26 Juin 2026</text>
+      <text x="400" y="956" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="3" fill="#E2C792">LIEU</text>
+      <text x="400" y="988" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="rgba(255, 255, 255, 0.84)">Campus UCAD, Dakar</text>
+      <text x="400" y="1036" text-anchor="middle" font-family="'Courier New', Courier, monospace" font-size="10" letter-spacing="4" fill="rgba(255, 255, 255, 0.54)">MON CELEBRA</text>
+    </g>
+    <g transform="translate(78 86)"><path d="M0 -13L13 0L0 13L-13 0z" fill="#B08D57" opacity="1"/><path d="M0 -5L5 0L0 5L-5 0z" fill="#E2C792" opacity="1"/></g>
+    <g transform="translate(722 1046)"><path d="M0 -13L13 0L0 13L-13 0z" fill="#B08D57" opacity="1"/><path d="M0 -5L5 0L0 5L-5 0z" fill="#E2C792" opacity="1"/></g>
+    <path d="M726 276l3.52 12.48 12.48 3.52-12.48 3.52-3.52 12.48-3.52-12.48-12.48-3.52 12.48-3.52z" fill="#B08D57" opacity="0.55"/>
+    <path d="M76 708l2.64 9.36 9.36 2.64-9.36 2.64-2.64 9.36-2.64-9.36-9.36-2.64 9.36-2.64z" fill="#B08D57" opacity="0.5"/>
 
-  <text x="400" y="690" text-anchor="middle" font-family="Georgia, serif" font-size="28" font-style="italic" fill="#B08D57">Élégant</text>
 
-  <g transform="translate(400 810)">
-    <rect x="-230" y="-52" width="460" height="104" rx="52" fill="rgba(255,255,255,0.72)" stroke="rgba(31,41,55,0.16)"/>
-    <text x="0" y="-10" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="2.5" fill="#B08D57">DATE</text>
-    <text x="0" y="22" text-anchor="middle" font-family="Georgia, serif" font-size="23" fill="#1F2937">Vendredi 26 Juin 2026</text>
-  </g>
-
-  <g transform="translate(400 930)">
-    <text x="0" y="-6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="2.5" fill="#B08D57">LIEU</text>
-    <text x="0" y="26" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1F2937" opacity=".86">Campus UCAD, Dakar</text>
-  </g>
-
-  <path d="M230 1002h340" stroke="#B08D57" stroke-width="1" opacity=".45"/>
-  <text x="400" y="1042" text-anchor="middle" font-family="Georgia, serif" font-size="17" font-weight="700" letter-spacing="3" fill="#B08D57">MON CELEBRA</text>
-  <text x="400" y="1066" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" letter-spacing="1.5" fill="#1F2937" opacity=".58">Chaque moment mérite d'être célébré</text>
-
-  
 </svg>

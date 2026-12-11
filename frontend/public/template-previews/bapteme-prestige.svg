@@ -1,77 +1,89 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="1120" viewBox="0 0 800 1120" role="img" aria-label="Baptême - Prestige">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0F172A"/>
-      <stop offset="1" stop-color="#F3D27A" stop-opacity="0.22"/>
-    </linearGradient>
-    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#C9A227"/>
-      <stop offset="1" stop-color="#F3D27A"/>
-    </linearGradient>
-    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.4" fill="#C9A227" opacity=".14"/>
-    </pattern>
-    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#0F172A" flood-opacity=".18"/></filter>
-  </defs>
+  <title>Baptême - Prestige</title>
 
-  <rect width="800" height="1120" fill="url(#bg)"/>
-  <rect width="800" height="1120" fill="url(#dots)" opacity=".55"/>
-  <circle cx="80" cy="90" r="180" fill="#C9A227" opacity=".07"/>
-  <circle cx="730" cy="1020" r="230" fill="#F3D27A" opacity=".14"/>
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#0F172A"/>
+        <stop offset="1" stop-color="rgba(243, 210, 122, 0.28)"/>
+      </linearGradient>
+      <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#0F172A"/>
+        <stop offset="1" stop-color="rgba(201, 162, 39, 0.72)"/>
+      </linearGradient>
+      <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="rgba(243, 210, 122, 0.3)"/>
+        <stop offset="1" stop-color="rgba(243, 210, 122, 0)"/>
+      </radialGradient>
+      <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="1.3" fill="#C9A227" opacity="0.2"/>
+      </pattern>
+      <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
+        <path d="M44 0H0V44" fill="none" stroke="#C9A227" stroke-width="1" opacity="0.13"/>
+      </pattern>
+      <pattern id="confetti" width="58" height="58" patternUnits="userSpaceOnUse">
+        <path d="M10 11l8 5M42 16v10M20 45l7-7" stroke="#C9A227" stroke-width="2.5" stroke-linecap="round" opacity="0.24"/>
+        <circle cx="48" cy="46" r="2.4" fill="#F3D27A" opacity=".35"/>
+      </pattern>
+      <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+        <feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#0F172A" flood-opacity="0.34"/>
+      </filter>
 
-  <rect x="28" y="28" width="744" height="1064" rx="4" fill="none" stroke="#C9A227" stroke-width="4"/>
-  <rect x="44" y="44" width="712" height="1032" rx="2" fill="none" stroke="#C9A227" stroke-width="1" opacity=".55"/>
-  <rect x="60" y="60" width="680" height="1000" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.24)" stroke-width="1"/>
+    </defs>
 
-  <path d="M60 60h680" stroke="url(#ribbon)" stroke-width="8"/>
 
-  <text x="400" y="128" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="6" fill="#C9A227">BAPTÊME</text>
-  <g transform="translate(400 236)" stroke-width="4">
-      <rect x="-28" y="-28" width="56" height="104" rx="8" fill="none" stroke="#C9A227" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M0 -42c-16-18 8-28 0-48 18 18 20 34 0 48z" fill="#F3D27A" stroke="none"/>
-      <path d="M-50 82h100" fill="none" stroke="#C9A227" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
-      <circle cx="-58" cy="-44" r="7" fill="#C9A227" opacity=".55"/>
-      <circle cx="58" cy="-44" r="7" fill="#C9A227" opacity=".55"/>
-    
-      <g fill="#F3D27A" stroke="none">
-        <path d="M-150-70l6 18 18 6-18 6-6 18-6-18-18-6 18-6z"/>
-        <path d="M150-70l6 18 18 6-18 6-6 18-6-18-18-6 18-6z"/>
-        <path d="M-132 82l4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/>
-        <path d="M132 82l4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/>
-      </g>
+    <rect width="800" height="1120" fill="#0F172A"/>
+    <rect width="800" height="1120" fill="url(#grid)" opacity=".6"/>
+    <rect x="0" y="0" width="274" height="1120" fill="url(#band)"/>
+    <rect x="274" y="0" width="526" height="1120" fill="rgba(15, 23, 42, 0.9)"/>
+    <path d="M292 0v1120" stroke="#C9A227" stroke-width="1.5" opacity=".55"/>
+    <circle cx="137" cy="404" r="112" fill="rgba(255,255,255,0.08)" stroke="rgba(255, 255, 255, 0.28)"/>
+    <g transform="translate(137 404) scale(.58)">
+    <g>
+      <circle cx="0" cy="-10" r="111" fill="none" stroke="#C9A227" stroke-width="2" opacity=".2"/>
+      <path d="M0-112v68M-28-82h56" fill="none" stroke="#C9A227" stroke-width="5" stroke-linecap="round"/>
+      <rect x="-60" y="35" width="120" height="82" rx="10" fill="rgba(201, 162, 39, 0.12)" stroke="#C9A227" stroke-width="4"/>
+      <path d="M-60 52c16 11 34 16 60 16s44-5 60-16" fill="none" stroke="#C9A227" stroke-width="3" opacity=".6"/>
+      <path d="M0-33c-12-14 5-25 0-40 15 15 18 26 0 40z" fill="#F3D27A"/>
+      <path d="M0 18c-25 0-45 16-45 36h90c0-20-20-36-45-36z" fill="rgba(243, 210, 122, 0.55)"/>
+      <path d="M-150 82c30-22 60-22 90 0M60 82c30-22 60-22 90 0" fill="none" stroke="#C9A227" stroke-width="3" opacity=".35"/>
+      <path d="M-116 38c-9 11-9 21 0 31M116 38c9 11 9 21 0 31" fill="none" stroke="#F3D27A" stroke-width="3" opacity=".8"/>
+    </g>
+    <path d="M-142 -89l2.42 8.58 8.58 2.42-8.58 2.42-2.42 8.58-2.42-8.58-8.58-2.42 8.58-2.42z" fill="#F3D27A" opacity="0.9"/><path d="M142 -89l2.42 8.58 8.58 2.42-8.58 2.42-2.42 8.58-2.42-8.58-8.58-2.42 8.58-2.42z" fill="#F3D27A" opacity="0.9"/><g transform="translate(-146 78)"><ellipse cx="0" cy="-10.4" rx="6" ry="10.4" transform="rotate(0)" fill="#F3D27A" opacity="0.7"/><ellipse cx="0" cy="-10.4" rx="6" ry="10.4" transform="rotate(72)" fill="#F3D27A" opacity="0.7"/><ellipse cx="0" cy="-10.4" rx="6" ry="10.4" transform="rotate(144)" fill="#F3D27A" opacity="0.7"/><ellipse cx="0" cy="-10.4" rx="6" ry="10.4" transform="rotate(216)" fill="#F3D27A" opacity="0.7"/><ellipse cx="0" cy="-10.4" rx="6" ry="10.4" transform="rotate(288)" fill="#F3D27A" opacity="0.7"/><circle r="4" fill="#C9A227"/></g><g transform="translate(146 78)"><ellipse cx="0" cy="-10.4" rx="6" ry="10.4" transform="rotate(0)" fill="#F3D27A" opacity="0.7"/><ellipse cx="0" cy="-10.4" rx="6" ry="10.4" transform="rotate(72)" fill="#F3D27A" opacity="0.7"/><ellipse cx="0" cy="-10.4" rx="6" ry="10.4" transform="rotate(144)" fill="#F3D27A" opacity="0.7"/><ellipse cx="0" cy="-10.4" rx="6" ry="10.4" transform="rotate(216)" fill="#F3D27A" opacity="0.7"/><ellipse cx="0" cy="-10.4" rx="6" ry="10.4" transform="rotate(288)" fill="#F3D27A" opacity="0.7"/><circle r="4" fill="#C9A227"/></g>
+  </g>
+    <g transform="rotate(-90 74 900)">
+      <text x="74" y="900" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" letter-spacing="5" fill="rgba(255, 255, 255, 0.82)">BAPTÊME</text>
+    </g>
+    <g transform="translate(40 94)"><path d="M0 -8L8 0L0 8L-8 0z" fill="#F3D27A" opacity="1"/></g>
+    <g transform="translate(207 94)"><path d="M0 -8L8 0L0 8L-8 0z" fill="#F3D27A" opacity="1"/></g>
+    <path d="M56 94h137" stroke="rgba(255, 255, 255, 0.45)"/>
+    <text x="326" y="112" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="4" fill="#C9A227">BAPTÊME</text>
+    <text x="326" y="252" font-family="'Times New Roman', Georgia, serif" font-weight="700" fill="#FFFFFF">Petit Emeka</text>
+    <text x="326" y="317" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="rgba(255,255,255,0.72)">Baptême chrétien</text>
+    <path d="M326 352h355" stroke="#C9A227" stroke-width="3"/>
+    <path d="M326 352h122" stroke="#F3D27A" stroke-width="6"/>
+    <text x="326" y="409" font-family="'Times New Roman', Georgia, serif" font-style="italic" font-size="29" fill="#C9A227">Prestige</text>
+    <g transform="translate(326 704)">
+      <rect width="372" height="124" rx="4" fill="rgba(15, 23, 42, 0.72)" stroke="rgba(255,255,255,0.22)"/>
+      <text x="26" y="37" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="2.5" fill="#C9A227">DATE</text>
+      <text x="26" y="70" font-family="'Times New Roman', Georgia, serif" font-size="22" fill="#FFFFFF">Samedi 18 Juillet 2026</text>
+      <path d="M26 88h320" stroke="rgba(255,255,255,0.22)"/>
+      <text x="26" y="111" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="rgba(255,255,255,0.72)">Paroisse Saint-Joseph, Dakar</text>
+    </g>
+    <g transform="translate(326 862)">
+      <text font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" letter-spacing="2" fill="#C9A227">LIEU</text>
+      <text y="28" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="rgba(255,255,255,0.72)">Paroisse Saint-Joseph, Dakar</text>
+    </g>
+    <path d="M326 946h360" stroke="rgba(255,255,255,0.22)"/>
+    <text x="326" y="998" font-family="'Courier New', Courier, monospace" font-size="11" letter-spacing="4" fill="#C9A227">MON CELEBRA</text>
+    <text x="326" y="1022" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="rgba(255,255,255,0.72)">Chaque moment mérite d'être célébré</text>
+    <circle cx="137" cy="1006" r="24" fill="none" stroke="rgba(255, 255, 255, 0.3)"/>
+    <text x="137" y="1010" text-anchor="middle" font-family="'Courier New', Courier, monospace" font-size="10" letter-spacing="2" fill="rgba(255, 255, 255, 0.8)">05</text>
+
+    <g transform="translate(688 90)">
+      <circle r="35" fill="rgba(0,0,0,0.24)" stroke="#F3D27A" stroke-width="1.5"/>
+      <path d="M0-15 4-5l10 0-8 6 3 10-9-6-9 6 3-10-8-6 10 0z" fill="#F3D27A"/>
+      <text y="19" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="7" font-weight="700" letter-spacing="1" fill="#F3D27A">PREMIUM</text>
     </g>
 
-  <text x="400" y="482" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="68" font-weight="700" fill="#F8FAFC">Petit Emeka</text>
-  <text x="400" y="538" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#F8FAFC" opacity=".82">Baptême chrétien</text>
 
-  <g transform="translate(400 596)">
-    <path d="M-160 0h130M30 0h130" stroke="#C9A227" stroke-width="1.5" opacity=".65"/>
-    <path d="M0-8l8 8-8 8-8-8z" fill="#C9A227"/>
-  </g>
-
-  <text x="400" y="690" text-anchor="middle" font-family="Georgia, serif" font-size="28" font-style="italic" fill="#C9A227">Prestige</text>
-
-  <g transform="translate(400 810)">
-    <rect x="-230" y="-52" width="460" height="104" rx="52" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.24)"/>
-    <text x="0" y="-10" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="2.5" fill="#C9A227">DATE</text>
-    <text x="0" y="22" text-anchor="middle" font-family="Georgia, serif" font-size="23" fill="#F8FAFC">Samedi 18 Juillet 2026</text>
-  </g>
-
-  <g transform="translate(400 930)">
-    <text x="0" y="-6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="2.5" fill="#C9A227">LIEU</text>
-    <text x="0" y="26" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#F8FAFC" opacity=".86">Paroisse Saint-Joseph, Dakar</text>
-  </g>
-
-  <path d="M230 1002h340" stroke="#C9A227" stroke-width="1" opacity=".45"/>
-  <text x="400" y="1042" text-anchor="middle" font-family="Georgia, serif" font-size="17" font-weight="700" letter-spacing="3" fill="#C9A227">MON CELEBRA</text>
-  <text x="400" y="1066" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" letter-spacing="1.5" fill="#F8FAFC" opacity=".58">Chaque moment mérite d'être célébré</text>
-
-  
-    <g transform="translate(642 1008)">
-      <circle r="42" fill="none" stroke="#F3D27A" stroke-width="2" opacity=".9"/>
-      <circle r="34" fill="none" stroke="#F3D27A" stroke-width="1" opacity=".55"/>
-      <text text-anchor="middle" y="-4" font-family="Georgia, serif" font-size="12" letter-spacing="1.5" fill="#F3D27A">ÉDITION</text>
-      <text text-anchor="middle" y="14" font-family="Georgia, serif" font-size="14" font-weight="700" letter-spacing="1" fill="#F3D27A">PREMIUM</text>
-    </g>
-  
 </svg>

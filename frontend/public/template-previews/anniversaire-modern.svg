@@ -1,62 +1,82 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="1120" viewBox="0 0 800 1120" role="img" aria-label="Anniversaire - Moderne">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#F8FAFC"/>
-      <stop offset="1" stop-color="#93C5FD" stop-opacity="0.38"/>
-    </linearGradient>
-    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#2563EB"/>
-      <stop offset="1" stop-color="#93C5FD"/>
-    </linearGradient>
-    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.4" fill="#2563EB" opacity=".14"/>
-    </pattern>
-    
-  </defs>
+  <title>Anniversaire - Moderne</title>
 
-  <rect width="800" height="1120" fill="url(#bg)"/>
-  <rect width="800" height="1120" fill="url(#dots)" opacity=".55"/>
-  <circle cx="80" cy="90" r="180" fill="#2563EB" opacity=".07"/>
-  <circle cx="730" cy="1020" r="230" fill="#93C5FD" opacity=".14"/>
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#F8FAFC"/>
+        <stop offset="1" stop-color="rgba(37, 99, 235, 0.16)"/>
+      </linearGradient>
+      <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#0F172A"/>
+        <stop offset="1" stop-color="rgba(37, 99, 235, 0.72)"/>
+      </linearGradient>
+      <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="rgba(147, 197, 253, 0.45)"/>
+        <stop offset="1" stop-color="rgba(147, 197, 253, 0)"/>
+      </radialGradient>
+      <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="1.3" fill="#2563EB" opacity="0.13"/>
+      </pattern>
+      <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
+        <path d="M44 0H0V44" fill="none" stroke="#2563EB" stroke-width="1" opacity="0.08"/>
+      </pattern>
+      <pattern id="confetti" width="58" height="58" patternUnits="userSpaceOnUse">
+        <path d="M10 11l8 5M42 16v10M20 45l7-7" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round" opacity="0.16"/>
+        <circle cx="48" cy="46" r="2.4" fill="#93C5FD" opacity=".35"/>
+      </pattern>
+      <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+        <feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#0F172A" flood-opacity="0.14"/>
+      </filter>
+      <clipPath id="card"><rect x="48" y="64" width="704" height="992" rx="42"/></clipPath>
+    </defs>
 
-  <rect x="28" y="28" width="744" height="1064" rx="4" fill="none" stroke="#2563EB" stroke-width="3"/>
-  <rect x="44" y="44" width="712" height="1032" rx="2" fill="none" stroke="#2563EB" stroke-width="1" opacity=".55"/>
-  <rect x="60" y="60" width="680" height="1000" fill="rgba(255,255,255,0.52)" stroke="rgba(31,41,55,0.16)" stroke-width="1"/>
 
-  <path d="M60 60h680" stroke="url(#ribbon)" stroke-width="5"/>
-
-  <text x="400" y="128" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="6" fill="#2563EB">ANNIVERSAIRE</text>
-  <g transform="translate(400 236)" stroke-width="4">
-      <ellipse cx="-56" cy="-22" rx="34" ry="44" fill="#93C5FD" stroke="none" opacity=".9"/>
-      <ellipse cx="0" cy="-52" rx="38" ry="50" fill="#93C5FD" stroke="none" opacity=".75"/>
-      <ellipse cx="58" cy="-14" rx="32" ry="42" fill="#93C5FD" stroke="none" opacity=".9"/>
-      <path d="M-56 22c-6 30-18 44-30 62M0 2c0 34 0 48 8 70M58 28c8 26 20 38 32 54" fill="none" stroke="#2563EB" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+    <rect width="800" height="1120" fill="#F8FAFC"/>
+    <rect width="800" height="1120" fill="url(#confetti)" opacity=".85"/>
+    <path d="M-60 0h430L220 156H-60z" fill="#2563EB" opacity=".16"/>
+    <path d="M800 760v360H390l410-410z" fill="#93C5FD" opacity=".3"/>
+    <circle cx="92" cy="998" r="112" fill="#2563EB" opacity=".1"/>
+    <circle cx="720" cy="172" r="98" fill="#93C5FD" opacity=".25"/>
+    <g clip-path="url(#card)" filter="url(#shadow)">
+      <rect x="48" y="64" width="704" height="992" rx="42" fill="rgba(255, 255, 255, 0.84)"/>
+      <path d="M48 330c132-95 274-95 354-38 84 60 206 68 350 4v-232H48z" fill="url(#band)"/>
+      <circle cx="608" cy="198" r="116" fill="rgba(255, 255, 255, 0.12)" stroke="rgba(255, 255, 255, 0.3)"/>
+      <g transform="translate(400 244) scale(.72)">
+    <g>
+      <ellipse cx="0" cy="98" rx="144" ry="18" fill="rgba(37, 99, 235, 0.18)"/>
+      <ellipse cx="-96" cy="-72" rx="35" ry="45" fill="#93C5FD" opacity=".88"/>
+      <ellipse cx="-26" cy="-98" rx="39" ry="49" fill="#2563EB" opacity=".72"/>
+      <ellipse cx="46" cy="-74" rx="33" ry="43" fill="#93C5FD" opacity=".95"/>
+      <path d="M-96-27c-7 39-18 60-33 83M-26-49c-2 28-2 40 4 62M46-31c9 33 22 50 39 70" fill="none" stroke="#2563EB" stroke-width="3" opacity=".55"/>
+      <rect x="-91" y="8" width="182" height="78" rx="14" fill="rgba(37, 99, 235, 0.17)" stroke="#2563EB" stroke-width="4"/>
+      <path d="M-91 31c22 15 45 20 91 20s69-5 91-20v-9c-30 13-58 17-91 17s-61-4-91-17z" fill="#93C5FD"/>
+      <path d="M-91 51c22 15 45 20 91 20s69-5 91-20" fill="none" stroke="#2563EB" stroke-width="3" opacity=".6"/>
+      <rect x="-58" y="-34" width="11" height="46" rx="5" fill="#2563EB"/>
+      <rect x="-30" y="-44" width="11" height="56" rx="5" fill="#93C5FD"/>
+      <rect x="-2" y="-34" width="11" height="46" rx="5" fill="#2563EB"/>
+      <rect x="26" y="-48" width="11" height="60" rx="5" fill="#93C5FD"/>
+      <rect x="54" y="-34" width="11" height="46" rx="5" fill="#2563EB"/>
+      <path d="M-53-48c-9-11 4-19 0-31 12 12 14 21 0 31zM-25-58c-9-11 4-19 0-31 12 12 14 21 0 31zM31-62c-9-11 4-19 0-31 12 12 14 21 0 31z" fill="#93C5FD"/>
+      <path d="M-127-55c-16 12-16 28-2 40M127-55c16 12 16 28 2 40" fill="none" stroke="#2563EB" stroke-width="3" opacity=".42"/>
     </g>
 
-  <text x="400" y="482" text-anchor="middle" font-family="Poppins, Georgia, serif" font-size="68" font-weight="600" fill="#0F172A">Joy</text>
-  <text x="400" y="538" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#0F172A" opacity=".82">Venez célébrer ses 10 ans</text>
-
-  <g transform="translate(400 596)">
-    <path d="M-160 0h130M30 0h130" stroke="#2563EB" stroke-width="1.5" opacity=".65"/>
-    <path d="M0-8l8 8-8 8-8-8z" fill="#2563EB"/>
   </g>
+      <text x="400" y="430" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="4" fill="#2563EB">ANNIVERSAIRE</text>
+      <text x="400" y="590" text-anchor="middle" font-family="'Trebuchet MS', Verdana, sans-serif" font-weight="700" fill="#0F172A">Joy</text>
+      <text x="400" y="657" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="rgba(15, 23, 42, 0.66)">Venez célébrer ses 10 ans</text>
+      <text x="400" y="709" text-anchor="middle" font-family="'Trebuchet MS', Verdana, sans-serif" font-style="italic" font-size="25" fill="#2563EB">Moderne</text>
+      <path d="M148 792h504" stroke="#2563EB" stroke-width="2" stroke-dasharray="3 9" opacity=".45"/>
+      <rect x="48" y="814" width="704" height="242" fill="#0F172A"/>
+      <text x="400" y="874" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="3" fill="#93C5FD">DATE</text>
+      <text x="400" y="908" text-anchor="middle" font-family="'Trebuchet MS', Verdana, sans-serif" font-size="23" fill="#FFFFFF">Dimanche 20 Septembre 2026</text>
+      <text x="400" y="956" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="3" fill="#93C5FD">LIEU</text>
+      <text x="400" y="988" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="rgba(255, 255, 255, 0.84)">Domicile familiale, Almadies</text>
+      <text x="400" y="1036" text-anchor="middle" font-family="'Courier New', Courier, monospace" font-size="10" letter-spacing="4" fill="rgba(255, 255, 255, 0.54)">MON CELEBRA</text>
+    </g>
+    <g transform="translate(78 86)"><path d="M0 -13L13 0L0 13L-13 0z" fill="#2563EB" opacity="1"/><path d="M0 -5L5 0L0 5L-5 0z" fill="#93C5FD" opacity="1"/></g>
+    <g transform="translate(722 1046)"><path d="M0 -13L13 0L0 13L-13 0z" fill="#2563EB" opacity="1"/><path d="M0 -5L5 0L0 5L-5 0z" fill="#93C5FD" opacity="1"/></g>
+    <path d="M726 276l3.52 12.48 12.48 3.52-12.48 3.52-3.52 12.48-3.52-12.48-12.48-3.52 12.48-3.52z" fill="#2563EB" opacity="0.55"/>
+    <path d="M76 708l2.64 9.36 9.36 2.64-9.36 2.64-2.64 9.36-2.64-9.36-9.36-2.64 9.36-2.64z" fill="#2563EB" opacity="0.5"/>
 
-  <text x="400" y="690" text-anchor="middle" font-family="Georgia, serif" font-size="28" font-style="italic" fill="#2563EB">Moderne</text>
 
-  <g transform="translate(400 810)">
-    <rect x="-230" y="-52" width="460" height="104" rx="52" fill="rgba(255,255,255,0.72)" stroke="rgba(31,41,55,0.16)"/>
-    <text x="0" y="-10" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="2.5" fill="#2563EB">DATE</text>
-    <text x="0" y="22" text-anchor="middle" font-family="Georgia, serif" font-size="23" fill="#0F172A">Dimanche 20 Septembre 2026</text>
-  </g>
-
-  <g transform="translate(400 930)">
-    <text x="0" y="-6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="2.5" fill="#2563EB">LIEU</text>
-    <text x="0" y="26" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#0F172A" opacity=".86">Domicile familiale, Almadies</text>
-  </g>
-
-  <path d="M230 1002h340" stroke="#2563EB" stroke-width="1" opacity=".45"/>
-  <text x="400" y="1042" text-anchor="middle" font-family="Georgia, serif" font-size="17" font-weight="700" letter-spacing="3" fill="#2563EB">MON CELEBRA</text>
-  <text x="400" y="1066" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" letter-spacing="1.5" fill="#0F172A" opacity=".58">Chaque moment mérite d'être célébré</text>
-
-  
 </svg>

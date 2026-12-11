@@ -1,76 +1,88 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="1120" viewBox="0 0 800 1120" role="img" aria-label="Événement professionnel - Tech">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ECFEFF"/>
-      <stop offset="1" stop-color="#67E8F9" stop-opacity="0.38"/>
-    </linearGradient>
-    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#06B6D4"/>
-      <stop offset="1" stop-color="#67E8F9"/>
-    </linearGradient>
-    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.4" fill="#06B6D4" opacity=".14"/>
-    </pattern>
-    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#164E63" flood-opacity=".18"/></filter>
-  </defs>
+  <title>Événement professionnel - Tech</title>
 
-  <rect width="800" height="1120" fill="url(#bg)"/>
-  <rect width="800" height="1120" fill="url(#dots)" opacity=".55"/>
-  <circle cx="80" cy="90" r="180" fill="#06B6D4" opacity=".07"/>
-  <circle cx="730" cy="1020" r="230" fill="#67E8F9" opacity=".14"/>
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ECFEFF"/>
+        <stop offset="1" stop-color="rgba(6, 182, 212, 0.16)"/>
+      </linearGradient>
+      <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#164E63"/>
+        <stop offset="1" stop-color="rgba(6, 182, 212, 0.72)"/>
+      </linearGradient>
+      <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="rgba(103, 232, 249, 0.45)"/>
+        <stop offset="1" stop-color="rgba(103, 232, 249, 0)"/>
+      </radialGradient>
+      <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="1.3" fill="#06B6D4" opacity="0.13"/>
+      </pattern>
+      <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
+        <path d="M44 0H0V44" fill="none" stroke="#06B6D4" stroke-width="1" opacity="0.08"/>
+      </pattern>
+      <pattern id="confetti" width="58" height="58" patternUnits="userSpaceOnUse">
+        <path d="M10 11l8 5M42 16v10M20 45l7-7" stroke="#06B6D4" stroke-width="2.5" stroke-linecap="round" opacity="0.16"/>
+        <circle cx="48" cy="46" r="2.4" fill="#67E8F9" opacity=".35"/>
+      </pattern>
+      <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+        <feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#164E63" flood-opacity="0.14"/>
+      </filter>
 
-  <rect x="28" y="28" width="744" height="1064" rx="4" fill="none" stroke="#06B6D4" stroke-width="4"/>
-  <rect x="44" y="44" width="712" height="1032" rx="2" fill="none" stroke="#06B6D4" stroke-width="1" opacity=".55"/>
-  <rect x="60" y="60" width="680" height="1000" fill="rgba(255,255,255,0.52)" stroke="rgba(31,41,55,0.16)" stroke-width="1"/>
+    </defs>
 
-  <path d="M60 60h680" stroke="url(#ribbon)" stroke-width="8"/>
 
-  <text x="400" y="128" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="6" fill="#06B6D4">ÉVÉNEMENT PROFESSIONNEL</text>
-  <g transform="translate(400 236)" stroke-width="4">
-      <rect x="-88" y="-20" width="176" height="96" rx="10" fill="none" stroke="#06B6D4" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M-32-20v-24h64v24M-88 20h176" fill="none" stroke="#06B6D4" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="0" cy="20" r="9" fill="#67E8F9" stroke="none"/>
-      <path d="M-120 76h240" fill="none" stroke="#06B6D4" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/>
-    
-      <g fill="#67E8F9" stroke="none">
-        <path d="M-150-70l6 18 18 6-18 6-6 18-6-18-18-6 18-6z"/>
-        <path d="M150-70l6 18 18 6-18 6-6 18-6-18-18-6 18-6z"/>
-        <path d="M-132 82l4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/>
-        <path d="M132 82l4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/>
+    <rect width="800" height="1120" fill="url(#bg)"/>
+    <rect width="800" height="1120" fill="url(#dots)" opacity=".75"/>
+    <circle cx="86" cy="108" r="185" fill="#06B6D4" opacity="0.06"/>
+    <circle cx="724" cy="1026" r="235" fill="#67E8F9" opacity="0.15"/>
+    <rect x="27" y="27" width="746" height="1066" fill="none" stroke="#06B6D4" stroke-width="5"/>
+    <rect x="45" y="45" width="710" height="1030" fill="none" stroke="#06B6D4" stroke-width="1" opacity=".55"/>
+    <path d="M45 45h710M45 1075h710" stroke="#67E8F9" stroke-width="5" opacity=".8"/>
+    <rect x="64" y="64" width="672" height="992" fill="rgba(255, 255, 255, 0.76)" stroke="rgba(6, 182, 212, 0.28)"/>
+    <g transform="translate(76 76)"><g transform="translate(0 0)"><ellipse cx="0" cy="-9.88" rx="5.7" ry="9.88" transform="rotate(0)" fill="#67E8F9" opacity="0.65"/><ellipse cx="0" cy="-9.88" rx="5.7" ry="9.88" transform="rotate(72)" fill="#67E8F9" opacity="0.65"/><ellipse cx="0" cy="-9.88" rx="5.7" ry="9.88" transform="rotate(144)" fill="#67E8F9" opacity="0.65"/><ellipse cx="0" cy="-9.88" rx="5.7" ry="9.88" transform="rotate(216)" fill="#67E8F9" opacity="0.65"/><ellipse cx="0" cy="-9.88" rx="5.7" ry="9.88" transform="rotate(288)" fill="#67E8F9" opacity="0.65"/><circle r="3.8000000000000003" fill="#06B6D4"/></g></g>
+    <g transform="translate(724 76) rotate(90)"><g transform="translate(0 0)"><ellipse cx="0" cy="-9.88" rx="5.7" ry="9.88" transform="rotate(0)" fill="#67E8F9" opacity="0.65"/><ellipse cx="0" cy="-9.88" rx="5.7" ry="9.88" transform="rotate(72)" fill="#67E8F9" opacity="0.65"/><ellipse cx="0" cy="-9.88" rx="5.7" ry="9.88" transform="rotate(144)" fill="#67E8F9" opacity="0.65"/><ellipse cx="0" cy="-9.88" rx="5.7" ry="9.88" transform="rotate(216)" fill="#67E8F9" opacity="0.65"/><ellipse cx="0" cy="-9.88" rx="5.7" ry="9.88" transform="rotate(288)" fill="#67E8F9" opacity="0.65"/><circle r="3.8000000000000003" fill="#06B6D4"/></g></g>
+    <text x="400" y="112" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="5" fill="#06B6D4">ÉVÉNEMENT PROFESSIONNEL</text>
+    <path d="M246 130h308" stroke="rgba(6, 182, 212, 0.28)"/>
+    <g transform="translate(400 254) scale(0.9)">
+    <g>
+      <rect x="-103" y="-22" width="206" height="112" rx="12" fill="rgba(6, 182, 212, 0.12)" stroke="#06B6D4" stroke-width="4"/>
+      <path d="M-39-22v-26h78v26M-103 26h206" fill="none" stroke="#06B6D4" stroke-width="4"/>
+      <circle cx="0" cy="26" r="10" fill="#67E8F9"/>
+      <path d="M-72 80h144" stroke="#06B6D4" stroke-width="3" opacity=".5"/>
+      <g fill="none" stroke="#06B6D4" stroke-width="3">
+        <circle cx="-84" cy="-78" r="17"/>
+        <circle cx="0" cy="-96" r="17"/>
+        <circle cx="84" cy="-78" r="17"/>
+        <path d="M-70-64 14-82M70-64-14-82M-84-61v27M0-79v24M84-61v27" opacity=".55"/>
       </g>
+      <path d="M-140 78c20-18 40-18 60 0M80 78c20-18 40-18 60 0" fill="none" stroke="#67E8F9" stroke-width="3" opacity=".55"/>
+    </g>
+    <path d="M-154 -104l2.64 9.36 9.36 2.64-9.36 2.64-2.64 9.36-2.64-9.36-9.36-2.64 9.36-2.64z" fill="#67E8F9" opacity="0.9"/><path d="M154 -86l2.2 7.800000000000001 7.800000000000001 2.2-7.800000000000001 2.2-2.2 7.800000000000001-2.2-7.800000000000001-7.800000000000001-2.2 7.800000000000001-2.2z" fill="#67E8F9" opacity="0.9"/><path d="M-130 68l1.76 6.24 6.24 1.76-6.24 1.76-1.76 6.24-1.76-6.24-6.24-1.76 6.24-1.76z" fill="#67E8F9" opacity="0.7"/>
+  </g>
+    <text x="400" y="462" text-anchor="middle" font-family="'Trebuchet MS', Verdana, sans-serif" font-weight="700" fill="#164E63">Forum Business</text><text x="400" y="518" text-anchor="middle" font-family="'Trebuchet MS', Verdana, sans-serif" font-weight="700" fill="#164E63">2026</text>
+    <text x="400" y="586" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="rgba(22, 78, 99, 0.72)">Conférence &amp; networking</text>
+    <g transform="translate(400 628)">
+      <path d="M-154 0h122M32 0h122" stroke="#06B6D4" stroke-width="1.3" opacity=".65"/>
+      <path d="M0 -6L6 0L0 6L-6 0z" fill="#06B6D4" opacity="1"/>
+    </g>
+    <text x="400" y="672" text-anchor="middle" font-family="'Trebuchet MS', Verdana, sans-serif" font-style="italic" font-size="26" fill="#06B6D4">Tech</text>
+    <g transform="translate(400 772)" filter="url(#shadow)">
+      <rect x="-234" y="-54" width="468" height="108" rx="54" fill="rgba(255,255,255,0.72)" stroke="rgba(6, 182, 212, 0.28)"/>
+      <text y="-11" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="2.5" fill="#06B6D4">DATE</text>
+      <text y="21" text-anchor="middle" font-family="'Trebuchet MS', Verdana, sans-serif" font-size="22" fill="#164E63">Mardi 17 Mars 2026</text>
+    </g>
+    <text x="400" y="884" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="2.5" fill="#06B6D4">LIEU</text>
+    <text x="400" y="916" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="rgba(22, 78, 99, 0.72)">Centre de conférences, Diamniadio</text>
+
+    <text x="400" y="1006" text-anchor="middle" font-family="'Courier New', Courier, monospace" font-size="11" letter-spacing="4" fill="#06B6D4" opacity=".9">MON CELEBRA</text>
+    <text x="400" y="1030" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10" letter-spacing="1.4" fill="rgba(22, 78, 99, 0.5)">Chaque moment mérite d'être célébré</text>
+
+
+    <g transform="translate(688 90)">
+      <circle r="35" fill="rgba(255,255,255,0.68)" stroke="#67E8F9" stroke-width="1.5"/>
+      <path d="M0-15 4-5l10 0-8 6 3 10-9-6-9 6 3-10-8-6 10 0z" fill="#67E8F9"/>
+      <text y="19" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="7" font-weight="700" letter-spacing="1" fill="#67E8F9">PREMIUM</text>
     </g>
 
-  <text x="400" y="482" text-anchor="middle" font-family="Poppins, Georgia, serif" font-size="56" font-weight="700" fill="#164E63">Forum Business 2026</text>
-  <text x="400" y="538" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#164E63" opacity=".82">Conférence &amp; networking</text>
 
-  <g transform="translate(400 596)">
-    <path d="M-160 0h130M30 0h130" stroke="#06B6D4" stroke-width="1.5" opacity=".65"/>
-    <path d="M0-8l8 8-8 8-8-8z" fill="#06B6D4"/>
-  </g>
-
-  <text x="400" y="690" text-anchor="middle" font-family="Georgia, serif" font-size="28" font-style="italic" fill="#06B6D4">Tech</text>
-
-  <g transform="translate(400 810)">
-    <rect x="-230" y="-52" width="460" height="104" rx="52" fill="rgba(255,255,255,0.72)" stroke="rgba(31,41,55,0.16)"/>
-    <text x="0" y="-10" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="2.5" fill="#06B6D4">DATE</text>
-    <text x="0" y="22" text-anchor="middle" font-family="Georgia, serif" font-size="23" fill="#164E63">Mardi 17 Mars 2026</text>
-  </g>
-
-  <g transform="translate(400 930)">
-    <text x="0" y="-6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="2.5" fill="#06B6D4">LIEU</text>
-    <text x="0" y="26" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#164E63" opacity=".86">Centre de conférences, Diamniadio</text>
-  </g>
-
-  <path d="M230 1002h340" stroke="#06B6D4" stroke-width="1" opacity=".45"/>
-  <text x="400" y="1042" text-anchor="middle" font-family="Georgia, serif" font-size="17" font-weight="700" letter-spacing="3" fill="#06B6D4">MON CELEBRA</text>
-  <text x="400" y="1066" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" letter-spacing="1.5" fill="#164E63" opacity=".58">Chaque moment mérite d'être célébré</text>
-
-  
-    <g transform="translate(642 1008)">
-      <circle r="42" fill="none" stroke="#67E8F9" stroke-width="2" opacity=".9"/>
-      <circle r="34" fill="none" stroke="#67E8F9" stroke-width="1" opacity=".55"/>
-      <text text-anchor="middle" y="-4" font-family="Georgia, serif" font-size="12" letter-spacing="1.5" fill="#67E8F9">ÉDITION</text>
-      <text text-anchor="middle" y="14" font-family="Georgia, serif" font-size="14" font-weight="700" letter-spacing="1" fill="#67E8F9">PREMIUM</text>
-    </g>
-  
 </svg>
