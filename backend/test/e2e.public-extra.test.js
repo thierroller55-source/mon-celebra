@@ -6,7 +6,7 @@ import app from '../src/app.js';
 import { connectTestDB, disconnectTestDB, stopMongo } from './helpers/mongo.js';
 import { seedCatalog } from './helpers/seed.js';
 import { createApiClient } from './helpers/api.js';
-import { createUserClient } from './helpers/accounts.js';
+import { createLegacyGuestClient, createUserClient } from './helpers/accounts.js';
 
 let server;
 let baseUrl;
@@ -161,13 +161,11 @@ test('GET /public/events/:slug/calendar.ics : evenement non publie -> 404', asyn
   assert.equal(res.status, 404);
 });
 
-test('POST /public/events/:slug/rsvp : session invite -> 403 ACCOUNT_REQUIRED', async () => {
+test('POST /public/events/:slug/rsvp : ancien compte anonyme -> 403 ACCOUNT_REQUIRED', async () => {
   const { api: host } = await createUserClient(baseUrl);
   const event = await makePublishedEvent(host);
 
-  const guest = createApiClient(baseUrl);
-  const session = await guest.post('/auth/guest');
-  guest.setToken(session.body.data.accessToken);
+  const { api: guest } = await createLegacyGuestClient(baseUrl);
 
   const res = await guest.post(`/public/events/${event.slug}/rsvp`, { response: 'yes' });
   assert.equal(res.status, 403);

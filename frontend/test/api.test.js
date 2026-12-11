@@ -6,7 +6,6 @@ import {
   clearAccessToken,
   resolveApiBaseUrl,
   setAccessToken,
-  setGuestReauthHandler,
 } from '../src/services/api.js';
 
 const prodLocation = {
@@ -50,7 +49,7 @@ test('une valeur invalide retombe sur le proxy same-origin', () => {
   assert.equal(resolveApiBaseUrl('http://[', prodLocation), '/api');
 });
 
-test('401 + refresh indisponible : reauth invite puis rejeu de la requete', async () => {
+test('401 + refresh valide : rejoue la requete avec le nouveau token', async () => {
   const originalAdapter = api.defaults.adapter;
   const calls = [];
   const unauthorized = (config) => {
@@ -62,7 +61,15 @@ test('401 + refresh indisponible : reauth invite puis rejeu de la requete', asyn
 
   api.defaults.adapter = async (config) => {
     calls.push(`${config.method.toUpperCase()} ${config.url}`);
-    if (config.url === '/auth/refresh') throw unauthorized(config);
+    if (config.url === '/auth/refresh') {
+      return {
+        data: { data: { accessToken: 'nouveau' } },
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config,
+      };
+    }
     if (config.headers.Authorization !== 'Bearer nouveau') throw unauthorized(config);
     return {
       data: { data: { ok: true } },
@@ -75,17 +82,39 @@ test('401 + refresh indisponible : reauth invite puis rejeu de la requete', asyn
 
   clearAccessToken();
   setAccessToken('ancien');
-  setGuestReauthHandler(async () => {
-    setAccessToken('nouveau');
-    return 'nouveau';
-  });
 
   try {
     const { data } = await api.get('/events');
     assert.deepEqual(data.data, { ok: true });
     assert.deepEqual(calls, ['GET /events', 'POST /auth/refresh', 'GET /events']);
   } finally {
-    setGuestReauthHandler(null);
+    clearAccessToken();
+    api.defaults.adapter = originalAdapter;
+  }
+});
+
+test('401 + refresh indisponible : aucune session invite automatique', async () => {
+  const originalAdapter = api.defaults.adapter;
+  const calls = [];
+  const unauthorized = (config) => {
+    const error = new Error('Unauthorized');
+    error.config = config;
+    error.response = { status: 401, data: {}, headers: {}, config };
+    return error;
+  };
+
+  api.defaults.adapter = async (config) => {
+    calls.push(`${config.method.toUpperCase()} ${config.url}`);
+    throw unauthorized(config);
+  };
+
+  clearAccessToken();
+  setAccessToken('ancien');
+
+  try {
+    await assert.rejects(() => api.get('/events'));
+    assert.deepEqual(calls, ['GET /events', 'POST /auth/refresh']);
+  } finally {
     clearAccessToken();
     api.defaults.adapter = originalAdapter;
   }

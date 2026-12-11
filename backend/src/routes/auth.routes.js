@@ -16,7 +16,6 @@ import {
   login,
   logout,
   refresh,
-  guestSession,
   forgotPassword,
   resetPassword,
   verifyEmail,
@@ -33,8 +32,6 @@ router.post('/login', authLimiter, validate(loginSchema), login);
 router.post('/logout', logout);
 router.post('/refresh', authLimiter, refresh);
 
-// Session invite pour les clients sans compte.
-router.post('/guest', guestSession);
 router.post('/forgot-password', authLimiter, validate(forgotPasswordSchema), forgotPassword);
 router.post('/reset-password/:token', authLimiter, validate(resetPasswordSchema), resetPassword);
 

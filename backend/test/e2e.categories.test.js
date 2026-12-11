@@ -3,7 +3,7 @@ import './helpers/mongo.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import app from '../src/app.js';
-import { createApiClient } from './helpers/api.js';
+import { createUserClient } from './helpers/accounts.js';
 import { seedCatalog } from './helpers/seed.js';
 import { connectTestDB, disconnectTestDB, stopMongo } from './helpers/mongo.js';
 
@@ -129,9 +129,9 @@ test.before(async () => {
   await new Promise((resolve) => {
     server = app.listen(0, resolve);
   });
-  api = createApiClient(`http://127.0.0.1:${server.address().port}/api`);
-  const guest = await api.post('/auth/guest');
-  api.setToken(guest.body.data.accessToken);
+  const baseUrl = `http://127.0.0.1:${server.address().port}/api`;
+  const { api: client } = await createUserClient(baseUrl);
+  api = client;
 });
 
 test.after(async () => {

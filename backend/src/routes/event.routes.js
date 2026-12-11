@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { verifyToken } from '../middleware/auth.js';
+import { verifyToken, requireRegisteredAccount } from '../middleware/auth.js';
 import { requireEventOwner } from '../middleware/ownership.js';
 import { validate } from '../middleware/validate.js';
 import { posterWriteLimiter } from '../middleware/rateLimiter.js';
@@ -44,7 +44,7 @@ import { forbidPlanFieldsOnEvent } from '../middleware/planFieldsGuard.js';
 
 const router = Router();
 
-router.use(verifyToken);
+router.use(verifyToken, requireRegisteredAccount);
 
 router.get('/', listEvents);
 router.post('/', validate(createEventSchema), createEvent);

@@ -6,7 +6,7 @@ import app from '../src/app.js';
 import { connectTestDB, disconnectTestDB, stopMongo } from './helpers/mongo.js';
 import { seedCatalog } from './helpers/seed.js';
 import { createApiClient } from './helpers/api.js';
-import { createUserClient } from './helpers/accounts.js';
+import { createLegacyGuestClient, createUserClient } from './helpers/accounts.js';
 
 let server;
 let baseUrl;
@@ -83,10 +83,7 @@ test('une session invite ne peut pas confirmer sa presence', async () => {
   assert.equal(c.status, 201, JSON.stringify(c.body));
   await host.post(`/events/${c.body.data.event._id}/publish`);
 
-  const guest = createApiClient(baseUrl);
-  const session = await guest.post('/auth/guest');
-  assert.equal(session.status, 201, JSON.stringify(session.body));
-  guest.setToken(session.body.data.accessToken);
+  const { api: guest } = await createLegacyGuestClient(baseUrl);
 
   const pub = await guest.post(`/public/events/${c.body.data.event.slug}/rsvp`, {
     guestsCount: 1,

@@ -1,4 +1,3 @@
-import crypto from 'node:crypto';
 import { User } from '../models/User.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -96,41 +95,6 @@ export const signup = asyncHandler(async (req, res) => {
   return res.status(201).json({ success: true, data: authPayload(user) });
 });
 
-/**
- * Ouvre une session "invite" pour un client sans compte : reutilise la session
- * existante si un refresh cookie valide est present, sinon cree un compte
- * anonyme (isGuest) afin que l'organisateur puisse gerer ses evenements.
- */
-export const guestSession = asyncHandler(async (req, res) => {
-  const token = req.cookies?.[REFRESH_COOKIE];
-  if (token) {
-    try {
-      const payload = verifyRefreshToken(token);
-      const existing = await User.findById(payload.sub);
-      if (existing && existing.isActive) {
-        setRefreshCookie(res, existing);
-        return res.json({ success: true, data: authPayload(existing) });
-      }
-    } catch {
-      // Cookie invalide : on repart sur une nouvelle session invite.
-    }
-  }
-
-  const email = `guest_${crypto.randomUUID()}@guest.moncelebra.local`;
-  const passwordHash = await User.hashPassword(crypto.randomBytes(24).toString('hex'));
-  const user = await User.create({
-    firstName: 'Invite',
-    lastName: 'Anonyme',
-    email,
-    passwordHash,
-    isGuest: true,
-    emailVerified: false,
-  });
-
-  setRefreshCookie(res, user);
-  return res.status(201).json({ success: true, data: authPayload(user) });
-});
-
 export const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
 
@@ -142,6 +106,12 @@ export const login = asyncHandler(async (req, res) => {
   }
   if (!user.isActive) {
     throw ApiError.forbidden('Ce compte est desactive.', 'ACCOUNT_DISABLED');
+  }
+  if (user.isGuest) {
+    throw ApiError.forbidden(
+      'Ce compte anonyme doit etre migre vers un compte reel. Contactez le support.',
+      'ACCOUNT_REQUIRED',
+    );
   }
 
   user.lastLoginAt = new Date();
@@ -169,9 +139,14 @@ export const refresh = asyncHandler(async (req, res) => {
   }
 
   const user = await User.findById(payload.sub);
-  if (!user || !user.isActive) {
+  if (!user || !user.isActive || user.isGuest) {
     clearRefreshCookie(res);
-    throw ApiError.unauthorized('Session invalide.', 'INVALID_SESSION');
+    throw ApiError.unauthorized(
+      user?.isGuest
+        ? 'Ce compte anonyme doit etre migre vers un compte reel.'
+        : 'Session invalide.',
+      'INVALID_SESSION',
+    );
   }
 
   setRefreshCookie(res, user);

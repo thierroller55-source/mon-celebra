@@ -18,7 +18,7 @@ import ThemeToggle from '../components/ThemeToggle.jsx';
 const navItems = [
   { to: '/admin', label: 'Vue d\u2019ensemble', icon: LayoutDashboard, end: true },
   { to: '/admin/utilisateurs', label: 'Utilisateurs', icon: Users, end: false },
-  { to: '/inscription', label: 'Nouvel admin', icon: UserPlus, end: false },
+  { to: '/admin/inscription', label: 'Nouvel admin', icon: UserPlus, end: false },
   { to: '/admin/evenements', label: 'Evenements', icon: CalendarDays, end: false },
   { to: '/admin/signalements', label: 'Signalements', icon: Flag, end: false },
   { to: '/admin/categories', label: 'Categories', icon: Layers, end: false },

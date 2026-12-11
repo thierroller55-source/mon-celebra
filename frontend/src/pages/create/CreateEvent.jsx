@@ -6,11 +6,9 @@ import { categoryService } from '../../services/category.service.js';
 import { eventService } from '../../services/event.service.js';
 import { getErrorMessage, getFieldErrors } from '../../services/api.js';
 import EventForm from '../../components/event/EventForm.jsx';
-import { useAuthContext } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 
 export default function CreateEvent({ categorySlug: categorySlugProp }) {
-  const { user, guest } = useAuthContext();
   const { t } = useTranslation();
   const toast = useToast();
   const params = useParams();
@@ -23,12 +21,6 @@ export default function CreateEvent({ categorySlug: categorySlugProp }) {
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (!user) {
-      guest().catch(() => {});
-    }
-  }, [user, guest]);
 
   useEffect(() => {
     let active = true;
@@ -52,13 +44,6 @@ export default function CreateEvent({ categorySlug: categorySlugProp }) {
     payload,
     { files, publishNow, posterFile, posterQr, rightsConfirmed, music },
   ) => {
-    if (!user) {
-      try {
-        await guest();
-      } catch {
-        /* session invite impossible : la soumission echouera avec un message clair */
-      }
-    }
     setError('');
     setFieldErrors({});
     if (!payload.title) {

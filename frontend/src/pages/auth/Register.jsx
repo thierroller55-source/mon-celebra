@@ -76,10 +76,9 @@ export default function Register() {
 
   return (
     <div className="mx-auto w-full max-w-md px-4 py-12">
-      <h1 className="mb-2 text-center text-2xl font-bold">Creer un compte administrateur</h1>
+      <h1 className="mb-2 text-center text-2xl font-bold">Nouvel administrateur</h1>
       <p className="mb-6 text-center text-sm text-celebra-dark/75">
-        Ce formulaire cree un acces a l&apos;administration. Les clients n&apos;ont pas
-        besoin de compte.
+        Ce formulaire cree un acces supplementaire a l&apos;administration.
       </p>
 
       {error && (

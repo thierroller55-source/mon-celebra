@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import app from '../src/app.js';
 import { connectTestDB, disconnectTestDB, stopMongo } from './helpers/mongo.js';
 import { createApiClient } from './helpers/api.js';
+import { createLegacyGuestClient } from './helpers/accounts.js';
+import { REFRESH_COOKIE, signRefreshToken } from '../src/services/auth.service.js';
 
 let server;
 let baseUrl;
@@ -125,4 +127,66 @@ test('POST /auth/resend-verification : exige une session', async () => {
   // route repond honnetement 503 (voir e2e.email-health.test.js).
   const res = await api.post('/auth/resend-verification');
   assert.ok([200, 429, 503].includes(res.status), JSON.stringify(res.body));
+});
+
+test("POST /auth/guest : la creation de compte anonyme n'existe plus", async () => {
+  const api = createApiClient(baseUrl);
+  const res = await api.post('/auth/guest');
+  assert.equal(res.status, 404);
+});
+
+test('POST /auth/login : un ancien compte anonyme ne peut pas ouvrir de session', async () => {
+  const { email, password } = await createLegacyGuestClient(baseUrl);
+  const api = createApiClient(baseUrl);
+  const res = await api.post('/auth/login', { email, password });
+  assert.equal(res.status, 403);
+  assert.equal(res.body.code, 'ACCOUNT_REQUIRED');
+});
+
+test('POST /auth/refresh : un ancien compte anonyme ne peut pas renouveler sa session', async () => {
+  const { user } = await createLegacyGuestClient(baseUrl);
+  const res = await fetch(`${baseUrl}/auth/refresh`, {
+    method: 'POST',
+    headers: { Cookie: `${REFRESH_COOKIE}=${signRefreshToken(user)}` },
+  });
+  assert.equal(res.status, 401);
+  const body = await res.json();
+  assert.equal(body.code, 'INVALID_SESSION');
+});
+
+test('routes evenements : un ancien compte anonyme est refuse', async () => {
+  const { api } = await createLegacyGuestClient(baseUrl);
+  const res = await api.post('/events', {
+    category: 'graduation',
+    title: 'Evenement interdit',
+    details: { graduateName: 'Anonyme' },
+  });
+  assert.equal(res.status, 403);
+  assert.equal(res.body.code, 'ACCOUNT_REQUIRED');
+});
+
+test('admin : les anciens comptes anonymes sont exclus des stats et listes', async () => {
+  const admin = createApiClient(baseUrl);
+  const registered = await admin.post('/auth/register', {
+    firstName: 'Admin',
+    lastName: 'Guests',
+    email: `admin-guests-${Date.now()}@test.local`,
+    password: 'Str0ng!Pass',
+  });
+  assert.equal(registered.status, 201, JSON.stringify(registered.body));
+  admin.setToken(registered.body.data.accessToken);
+
+  const before = await admin.get('/admin/stats');
+  assert.equal(before.status, 200);
+  const usersBefore = before.body.data.stats.users;
+
+  const { user: guest } = await createLegacyGuestClient(baseUrl);
+
+  const after = await admin.get('/admin/stats');
+  assert.equal(after.status, 200);
+  assert.equal(after.body.data.stats.users, usersBefore);
+
+  const list = await admin.get(`/admin/users?search=${encodeURIComponent(guest.email)}`);
+  assert.equal(list.status, 200);
+  assert.equal(list.body.data.pagination.total, 0);
 });

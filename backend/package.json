@@ -13,7 +13,8 @@
     "start": "node src/server.js",
     "seed": "node seed/index.js",
     "test": "node --test \"test/**/*.test.js\"",
-    "migrate:plans": "node scripts/migrate-plans.js"
+    "migrate:plans": "node scripts/migrate-plans.js",
+    "migrate:guests": "node scripts/migrate-guests.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

@@ -3,12 +3,13 @@ import './helpers/mongo.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import app from '../src/app.js';
-import { createApiClient } from './helpers/api.js';
+import { createLegacyGuestClient, createUserClient } from './helpers/accounts.js';
 import { connectTestDB, disconnectTestDB, stopMongo } from './helpers/mongo.js';
 import { seedCatalog } from './helpers/seed.js';
 
 let server;
 let api;
+let baseUrl;
 
 test.before(async () => {
   await connectTestDB();
@@ -16,7 +17,7 @@ test.before(async () => {
   await new Promise((resolve) => {
     server = app.listen(0, resolve);
   });
-  api = createApiClient(`http://127.0.0.1:${server.address().port}/api`);
+  baseUrl = `http://127.0.0.1:${server.address().port}/api`;
 });
 
 test.after(async () => {
@@ -37,10 +38,9 @@ const FULL_DETAILS = {
 };
 
 test('parcours complet Graduation : creation, persistance, publication, page publique', async () => {
-  // 1. Session invite
-  const guest = await api.post('/auth/guest');
-  assert.ok([200, 201].includes(guest.status), `guest status ${guest.status}`);
-  api.setToken(guest.body.data.accessToken);
+  // 1. Compte utilisateur reel
+  const { api: host } = await createUserClient(baseUrl);
+  api = host;
 
   // 2. Catalogue : la categorie graduation expose son schema de champs
   const list = await api.get('/categories');
@@ -128,16 +128,11 @@ test('parcours complet Graduation : creation, persistance, publication, page pub
   assert.match(icsText, /SUMMARY:Remise de diplome de Awa/);
 
   // 11. RSVP + statistiques : le visiteur doit etre un compte connecte
-  const visitor = createApiClient(`http://127.0.0.1:${server.address().port}/api`);
-  const reg = await visitor.post('/auth/register', {
+  const { api: visitor, email: visitorEmail } = await createUserClient(baseUrl, {
     firstName: 'Moussa',
     lastName: 'Ndiaye',
-    email: `moussa-${Date.now()}@example.com`,
-    password: 'Str0ng!Pass',
     phone: '+221770000000',
   });
-  assert.equal(reg.status, 201);
-  visitor.setToken(reg.body.data.accessToken);
 
   const rsvp = await visitor.post(`/public/events/${event.slug}/rsvp`, {
     response: 'yes',
@@ -145,7 +140,7 @@ test('parcours complet Graduation : creation, persistance, publication, page pub
   });
   assert.equal(rsvp.status, 201);
   assert.equal(rsvp.body.data.rsvp.name, 'Moussa Ndiaye');
-  assert.equal(rsvp.body.data.rsvp.email.startsWith('moussa-'), true);
+  assert.equal(rsvp.body.data.rsvp.email, visitorEmail);
 
   const rsvpList = await api.get(`/events/${event._id}/rsvp`);
   assert.equal(rsvpList.status, 200);
@@ -164,10 +159,8 @@ test('parcours complet Graduation : creation, persistance, publication, page pub
   assert.equal(myRsvp.status, 200);
   assert.equal(myRsvp.body.data.rsvp.hostResponse, 'accepted');
 
-  // 11c. Une session invite anonyme ne peut pas confirmer
-  const anonymous = createApiClient(`http://127.0.0.1:${server.address().port}/api`);
-  const guestSession = await anonymous.post('/auth/guest');
-  anonymous.setToken(guestSession.body.data.accessToken);
+  // 11c. Un ancien compte anonyme ne peut pas confirmer
+  const { api: anonymous } = await createLegacyGuestClient(baseUrl);
   const refused = await anonymous.post(`/public/events/${event.slug}/rsvp`, {
     response: 'yes',
   });

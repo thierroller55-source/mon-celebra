@@ -7,14 +7,14 @@ import PasswordField from '../../components/auth/PasswordField.jsx';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function Login() {
-  const { login, guest } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirect = searchParams.get('redirect');
+  const accountRequired = searchParams.get('reason') === 'account-required';
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [guestLoading, setGuestLoading] = useState(false);
 
   const handleChange = (e) =>
     setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
@@ -52,9 +52,19 @@ export default function Login() {
     }
   };
 
+  const signupPath = redirect
+    ? `/inscription?redirect=${encodeURIComponent(redirect)}&reason=account-required`
+    : '/inscription';
+
   return (
     <div className="mx-auto w-full max-w-md px-4 py-12">
-      <h1 className="mb-6 text-center text-2xl font-bold">Connexion administrateur</h1>
+      <h1 className="mb-6 text-center text-2xl font-bold">Connexion</h1>
+
+      {accountRequired && (
+        <p className="mb-4 rounded-lg bg-celebra-gold/10 px-4 py-3 text-sm text-celebra-dark">
+          Vous devez creer un compte ou vous connecter pour creer votre evenement.
+        </p>
+      )}
 
       {error && (
         <p
@@ -101,36 +111,12 @@ export default function Login() {
         <button type="submit" className="btn-primary w-full" disabled={submitting}>
           {submitting ? 'Connexion...' : 'Se connecter'}
         </button>
-        <button
-          type="button"
-          className="btn-outline w-full"
-          disabled={submitting || guestLoading}
-          onClick={async () => {
-            setError('');
-            setGuestLoading(true);
-            try {
-              await guest();
-              navigate('/dashboard');
-            } catch (err) {
-              setError(getErrorMessage(err));
-            } finally {
-              setGuestLoading(false);
-            }
-          }}
-        >
-          {guestLoading ? 'Connexion...' : "Continuer en tant qu'invité"}
-        </button>
       </form>
 
       <p className="mt-4 text-center text-sm text-celebra-dark/70">
-        Espace client ?{' '}
-        <Link to="/dashboard" className="font-medium text-celebra-gold">
-          Creer un evenement sans compte
-        </Link>
-      </p>
-      <p className="mt-2 text-center text-sm text-celebra-dark/70">
-        <Link to="/inscription" className="font-medium text-celebra-gold">
-          Creer un compte administrateur
+        Pas encore de compte ?{' '}
+        <Link to={signupPath} className="font-medium text-celebra-gold">
+          Creer mon compte
         </Link>
       </p>
     </div>

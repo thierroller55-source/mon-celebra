@@ -1,6 +1,8 @@
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
+import { User } from '../models/User.js';
 
 export function extractToken(req) {
   const header = req.headers.authorization || '';
@@ -35,6 +37,25 @@ export function verifyToken(req, res, next) {
     );
   }
 }
+
+/**
+ * Exige un compte reel et actif. Les anciens comptes anonymes (isGuest) sont
+ * refuses : ils ne doivent plus creer ni gerer d'evenement.
+ */
+export const requireRegisteredAccount = asyncHandler(async (req, res, next) => {
+  const user = await User.findById(req.user.id).select('isGuest isActive');
+  if (!user || !user.isActive) {
+    throw ApiError.unauthorized('Session invalide. Reconnectez-vous.', 'INVALID_SESSION');
+  }
+  if (user.isGuest) {
+    throw ApiError.forbidden(
+      'Vous devez creer un compte ou vous connecter pour continuer.',
+      'ACCOUNT_REQUIRED',
+    );
+  }
+  req.account = user;
+  next();
+});
 
 /**
  * Variante tolerante : attache req.user si un token valide est present, mais

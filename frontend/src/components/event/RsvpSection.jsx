@@ -90,7 +90,7 @@ export default function RsvpSection({ slug, stats = {}, accent = '#B08D57' }) {
             <Link to={`/connexion?redirect=${redirect}`} className="btn-primary">
               {t('rsvp.login')}
             </Link>
-            <Link to={`/inscription-invite?redirect=${redirect}`} className="btn-outline">
+            <Link to={`/inscription?redirect=${redirect}`} className="btn-outline">
               {t('rsvp.createAccount')}
             </Link>
           </div>

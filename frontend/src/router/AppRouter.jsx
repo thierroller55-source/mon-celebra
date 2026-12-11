@@ -60,8 +60,8 @@ function renderRouteTree() {
         <Route path="e/:slug" element={<EventPublic />} />
         <Route path="tarifs" element={<Tarifs />} />
         <Route path="connexion" element={<Login />} />
-        <Route path="inscription" element={<Register />} />
-        <Route path="inscription-invite" element={<Signup />} />
+        <Route path="inscription" element={<Signup />} />
+        <Route path="inscription-invite" element={<Navigate to="/inscription" replace />} />
         <Route path="mot-de-passe-oublie" element={<ForgotPassword />} />
         <Route path="reinitialiser-mot-de-passe/:token" element={<ResetPassword />} />
         <Route path="verifier-email/:token" element={<VerifyEmail />} />
@@ -90,6 +90,7 @@ function renderRouteTree() {
       <Route element={<AdminRoute />}>
         <Route path="admin" element={<AdminLayout />}>
           <Route index element={<AdminHome />} />
+          <Route path="inscription" element={<Register />} />
           <Route path="utilisateurs" element={<AdminUsers />} />
           <Route path="evenements" element={<AdminEvents />} />
           <Route path="signalements" element={<AdminReports />} />

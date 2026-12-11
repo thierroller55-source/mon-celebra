@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import app from '../src/app.js';
 import { CATEGORY_FIELDS } from '../src/config/categoryFields.js';
 import { seedCatalog } from './helpers/seed.js';
+import { createUserClient } from './helpers/accounts.js';
 import { connectTestDB, disconnectTestDB, stopMongo } from './helpers/mongo.js';
 
 let server;
@@ -47,11 +48,10 @@ test.after(async () => {
   await stopMongo();
 });
 
-test('flux complet : guest, 11 categories, validation, publication', async () => {
-  // 1. Session invite
-  const guest = await api('/auth/guest', { method: 'POST', body: '{}' });
-  assert.ok(guest.status === 200 || guest.status === 201, `guest status ${guest.status}`);
-  token = guest.body.data.accessToken;
+test('flux complet : compte reel, 11 categories, validation, publication', async () => {
+  // 1. Compte utilisateur reel
+  const { api: client } = await createUserClient(baseUrl);
+  token = client.getToken();
   assert.ok(token);
 
   // 2. Les 11 categories exposees avec leur schema de champs

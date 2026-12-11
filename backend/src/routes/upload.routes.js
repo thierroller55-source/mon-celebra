@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { verifyToken } from '../middleware/auth.js';
+import { verifyToken, requireRegisteredAccount } from '../middleware/auth.js';
 import { uploadSingle } from '../middleware/upload.js';
 import {
   uploadImageController,
@@ -10,7 +10,7 @@ import {
 const router = Router();
 
 router.get('/info', storageInfo);
-router.post('/image', verifyToken, uploadSingle, uploadImageController);
-router.delete('/image', verifyToken, deleteImageController);
+router.post('/image', verifyToken, requireRegisteredAccount, uploadSingle, uploadImageController);
+router.delete('/image', verifyToken, requireRegisteredAccount, deleteImageController);
 
 export default router;

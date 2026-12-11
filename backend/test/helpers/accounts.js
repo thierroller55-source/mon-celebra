@@ -1,3 +1,5 @@
+import { User } from '../../src/models/User.js';
+import { signAccessToken } from '../../src/services/auth.service.js';
 import { createApiClient } from './api.js';
 
 let counter = 0;
@@ -26,4 +28,27 @@ export async function createUserClient(baseUrl, overrides = {}) {
   }
   api.setToken(res.body.data.accessToken);
   return { api, user: res.body.data.user, password, email };
+}
+
+/**
+ * Cree directement un ancien compte anonyme (isGuest) pour verifier que les
+ * routes protegees le refusent. Aucune route publique ne cree plus ce type de
+ * compte : ce helper ne sert qu'a la compatibilite et aux tests de migration.
+ */
+export async function createLegacyGuestClient(baseUrl, overrides = {}) {
+  const email = overrides.email || uniqueEmail('legacy-guest');
+  const password = overrides.password || 'Str0ng!Pass';
+  const passwordHash = await User.hashPassword(password);
+  const user = await User.create({
+    firstName: overrides.firstName || 'Invite',
+    lastName: overrides.lastName || 'Anonyme',
+    email,
+    passwordHash,
+    isGuest: true,
+    emailVerified: false,
+  });
+
+  const api = createApiClient(baseUrl);
+  api.setToken(signAccessToken(user));
+  return { api, user, password, email };
 }

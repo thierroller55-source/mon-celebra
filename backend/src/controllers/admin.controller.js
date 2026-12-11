@@ -39,7 +39,7 @@ export const getStats = asyncHandler(async (req, res) => {
     openReports,
     eventsByCategory,
   ] = await Promise.all([
-    User.countDocuments(),
+    User.countDocuments({ isGuest: { $ne: true } }),
     Event.countDocuments(),
     Event.countDocuments({ status: EVENT_STATUS.PUBLISHED }),
     Rsvp.countDocuments(),
@@ -74,7 +74,7 @@ export const getStats = asyncHandler(async (req, res) => {
 
 export const listUsers = asyncHandler(async (req, res) => {
   const { page, limit, skip } = parsePagination(req);
-  const filter = {};
+  const filter = { isGuest: { $ne: true } };
   const search = req.query.search?.trim();
   if (search) {
     const rx = new RegExp(escapeRegex(search), 'i');

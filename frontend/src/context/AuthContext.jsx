@@ -7,11 +7,7 @@ import {
   useState,
 } from 'react';
 import { authService } from '../services/auth.service.js';
-import {
-  clearAccessToken,
-  setAccessToken,
-  setGuestReauthHandler,
-} from '../services/api.js';
+import { clearAccessToken, setAccessToken } from '../services/api.js';
 
 const AuthContext = createContext(null);
 
@@ -51,13 +47,6 @@ export function AuthProvider({ children }) {
     [applySession],
   );
 
-  // Ouvre une session invite (client sans compte) et l'installe dans le contexte.
-  const guest = useCallback(async () => {
-    const data = await authService.guest();
-    applySession(data);
-    return data.user;
-  }, [applySession]);
-
   const logout = useCallback(async () => {
     try {
       await authService.logout();
@@ -67,18 +56,6 @@ export function AuthProvider({ children }) {
     clearAccessToken();
     setUser(null);
   }, []);
-
-  // Quand un refresh echoue pour un invite, on rouvre silencieusement une
-  // session invite et l'intercepteur rejoue la requete authentifiee.
-  useEffect(() => {
-    setGuestReauthHandler(async () => {
-      if (user && !user.isGuest) return null;
-      const data = await authService.guest();
-      applySession(data);
-      return data.accessToken;
-    });
-    return () => setGuestReauthHandler(null);
-  }, [user, applySession]);
 
   useEffect(() => {
     let active = true;
@@ -100,8 +77,8 @@ export function AuthProvider({ children }) {
   }, [applySession]);
 
   const value = useMemo(
-    () => ({ user, loading, login, register, signup, guest, logout, setUser }),
-    [user, loading, login, register, signup, guest, logout],
+    () => ({ user, loading, login, register, signup, logout, setUser }),
+    [user, loading, login, register, signup, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

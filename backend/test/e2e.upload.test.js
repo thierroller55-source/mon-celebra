@@ -5,7 +5,7 @@ import sharp from 'sharp';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import app from '../src/app.js';
-import { createApiClient } from './helpers/api.js';
+import { createUserClient } from './helpers/accounts.js';
 import { seedCatalog } from './helpers/seed.js';
 import { connectTestDB, disconnectTestDB, stopMongo } from './helpers/mongo.js';
 
@@ -20,10 +20,11 @@ test.before(async () => {
   await new Promise((resolve) => {
     server = app.listen(0, resolve);
   });
-  api = createApiClient(`http://127.0.0.1:${server.address().port}/api`);
-  const guest = await api.post('/auth/guest');
-  authToken = guest.body.data.accessToken;
-  api.setToken(authToken);
+  const { api: client } = await createUserClient(
+    `http://127.0.0.1:${server.address().port}/api`,
+  );
+  api = client;
+  authToken = client.getToken();
   await fs.mkdir(uploadDir, { recursive: true }).catch(() => {});
 });
 
@@ -36,7 +37,7 @@ test.after(async () => {
 async function upload(blob, filename, { auth = true } = {}) {
   const fd = new FormData();
   fd.append('image', blob, filename);
-  const token = auth ? (await api.post('/auth/guest')).body.data.accessToken : null;
+  const token = auth ? authToken : null;
   const res = await fetch(`http://127.0.0.1:${server.address().port}/api/uploads/image`, {
     method: 'POST',
     headers: token ? { Authorization: `Bearer ${token}` } : {},

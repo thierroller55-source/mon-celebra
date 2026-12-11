@@ -20,6 +20,7 @@ export default function Signup() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirect = searchParams.get('redirect');
+  const accountRequired = searchParams.get('reason') === 'account-required';
 
   const [form, setForm] = useState({
     firstName: '',
@@ -83,8 +84,15 @@ export default function Signup() {
     <div className="mx-auto w-full max-w-md px-4 py-12">
       <h1 className="mb-2 text-center text-2xl font-bold">Creer mon compte</h1>
       <p className="mb-6 text-center text-sm text-celebra-dark/75">
-        Un compte vous permet de confirmer votre presence aux evenements.
+        Un compte vous permet de creer et gerer vos evenements, et de confirmer
+        votre presence aux evenements.
       </p>
+
+      {accountRequired && (
+        <p className="mb-4 rounded-lg bg-celebra-gold/10 px-4 py-3 text-sm text-celebra-dark">
+          Vous devez creer un compte ou vous connecter pour creer votre evenement.
+        </p>
+      )}
 
       {error && (
         <p role="alert" className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -224,7 +232,11 @@ export default function Signup() {
       <p className="mt-4 text-center text-sm text-celebra-dark/70">
         Deja un compte ?{' '}
         <Link
-          to={`/connexion${redirect ? `?redirect=${encodeURIComponent(redirect)}` : ''}`}
+          to={
+            redirect
+              ? `/connexion?redirect=${encodeURIComponent(redirect)}&reason=account-required`
+              : '/connexion'
+          }
           className="font-medium text-celebra-gold"
         >
           Se connecter

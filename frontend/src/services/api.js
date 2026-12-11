@@ -40,13 +40,6 @@ export function clearAccessToken() {
   accessToken = null;
 }
 
-// Permet au contexte d'authentification de rouvrir une session invite quand le
-// refresh cookie a disparu (cookie tiers, expiration). Renvoie un access token.
-let guestReauth = null;
-export function setGuestReauthHandler(handler) {
-  guestReauth = handler;
-}
-
 api.interceptors.request.use((config) => {
   if (accessToken) {
     config.headers.Authorization = `Bearer ${accessToken}`;
@@ -57,7 +50,6 @@ api.interceptors.request.use((config) => {
 // Un access token expire (401) declenche une seule tentative de refresh via le
 // cookie httpOnly, puis la requete d'origine est rejouee automatiquement.
 let refreshPromise = null;
-let reauthPromise = null;
 
 api.interceptors.response.use(
   (response) => response,
@@ -79,25 +71,6 @@ api.interceptors.response.use(
         return api(config);
       } catch {
         clearAccessToken();
-        // Cookie de refresh indisponible : on retente une session invite si
-        // l'utilisateur courant est un invite, plutot que de laisser l'app
-        // envoyer des requetes sans token ("Authentification requise.").
-        if (guestReauth) {
-          try {
-            reauthPromise =
-              reauthPromise ||
-              Promise.resolve(guestReauth()).finally(() => {
-                reauthPromise = null;
-              });
-            const token = await reauthPromise;
-            if (token) {
-              config.headers.Authorization = `Bearer ${token}`;
-              return api(config);
-            }
-          } catch {
-            // La reauthentification invite a echoue : on laisse l'erreur 401.
-          }
-        }
       }
     }
 
