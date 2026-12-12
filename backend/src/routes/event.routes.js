@@ -1,5 +1,9 @@
 import { Router } from 'express';
-import { verifyToken, requireRegisteredAccount } from '../middleware/auth.js';
+import {
+  verifyToken,
+  requireRegisteredAccount,
+  requireVerifiedEmail,
+} from '../middleware/auth.js';
 import { requireEventOwner } from '../middleware/ownership.js';
 import { validate } from '../middleware/validate.js';
 import { posterWriteLimiter } from '../middleware/rateLimiter.js';
@@ -47,7 +51,7 @@ const router = Router();
 router.use(verifyToken, requireRegisteredAccount);
 
 router.get('/', listEvents);
-router.post('/', validate(createEventSchema), createEvent);
+router.post('/', requireVerifiedEmail, validate(createEventSchema), createEvent);
 
 router.get('/:id', requireEventOwner, getEvent);
 router.put('/:id', requireEventOwner, validate(updateEventSchema), updateEvent);
@@ -103,7 +107,7 @@ router.patch(
 );
 router.delete('/:id/guestbook/:msgId', requireEventOwner, deleteGuestbookMessage);
 
-router.post('/:id/duplicate', requireEventOwner, duplicateEvent);
+router.post('/:id/duplicate', requireVerifiedEmail, requireEventOwner, duplicateEvent);
 router.post('/:id/archive', requireEventOwner, archiveEvent);
 router.post('/:id/unarchive', requireEventOwner, unarchiveEvent);
 

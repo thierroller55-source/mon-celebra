@@ -89,10 +89,16 @@ export const signup = asyncHandler(async (req, res) => {
     isGuest: false,
   });
 
-  await sendVerificationEmail(user);
+  const verification = await sendVerificationEmail(user);
 
   setRefreshCookie(res, user);
-  return res.status(201).json({ success: true, data: authPayload(user) });
+  return res.status(201).json({
+    success: true,
+    data: {
+      ...authPayload(user),
+      verificationEmailSent: Boolean(verification?.ok),
+    },
+  });
 });
 
 export const login = asyncHandler(async (req, res) => {

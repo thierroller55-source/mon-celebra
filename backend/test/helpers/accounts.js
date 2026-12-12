@@ -26,8 +26,18 @@ export async function createUserClient(baseUrl, overrides = {}) {
   if (res.status !== 201) {
     throw new Error(`signup a echoue (${res.status}) : ${JSON.stringify(res.body)}`);
   }
+  // La creation d'evenement exige un email verifie : par defaut, les tests
+  // fonctionnels marquent le compte comme verifie. Les tests dedies au flux
+  // email passent { emailVerified: false } pour conserver le compte non verifie.
+  const emailVerified = overrides.emailVerified !== false;
+  if (emailVerified) {
+    await User.updateOne(
+      { _id: res.body.data.user._id },
+      { $set: { emailVerified: true } },
+    );
+  }
   api.setToken(res.body.data.accessToken);
-  return { api, user: res.body.data.user, password, email };
+  return { api, user: { ...res.body.data.user, emailVerified }, password, email };
 }
 
 /**

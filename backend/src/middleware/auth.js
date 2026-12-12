@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
+import { ROLES } from '../config/constants.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { User } from '../models/User.js';
@@ -43,7 +44,9 @@ export function verifyToken(req, res, next) {
  * refuses : ils ne doivent plus creer ni gerer d'evenement.
  */
 export const requireRegisteredAccount = asyncHandler(async (req, res, next) => {
-  const user = await User.findById(req.user.id).select('isGuest isActive');
+  const user = await User.findById(req.user.id).select(
+    'isGuest isActive emailVerified role',
+  );
   if (!user || !user.isActive) {
     throw ApiError.unauthorized('Session invalide. Reconnectez-vous.', 'INVALID_SESSION');
   }
@@ -56,6 +59,30 @@ export const requireRegisteredAccount = asyncHandler(async (req, res, next) => {
   req.account = user;
   next();
 });
+
+/**
+ * Exige une adresse email confirmee avant une action sensible (creation
+ * d'evenement). Les administrateurs sont exemptes pour ne pas se verrouiller
+ * hors de leur propre espace. A utiliser apres requireRegisteredAccount.
+ */
+export function requireVerifiedEmail(req, res, next) {
+  const account = req.account;
+  if (!account) {
+    return next(
+      ApiError.unauthorized('Session invalide. Reconnectez-vous.', 'INVALID_SESSION'),
+    );
+  }
+  if (account.role === ROLES.ADMIN) return next();
+  if (!account.emailVerified) {
+    return next(
+      ApiError.forbidden(
+        "Confirmez votre adresse email avant de creer un evenement. Consultez votre boite mail ou renvoyez l'email depuis Mon compte.",
+        'EMAIL_NOT_VERIFIED',
+      ),
+    );
+  }
+  return next();
+}
 
 /**
  * Variante tolerante : attache req.user si un token valide est present, mais

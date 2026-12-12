@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Check, X } from 'lucide-react';
+import { Check, CheckCircle2, X } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth.js';
 import { getErrorMessage } from '../../services/api.js';
 import PasswordField from '../../components/auth/PasswordField.jsx';
@@ -32,6 +32,7 @@ export default function Signup() {
   });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [success, setSuccess] = useState(null);
 
   const handleChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
@@ -65,20 +66,50 @@ export default function Signup() {
     setError('');
     setSubmitting(true);
     try {
-      await signup({
+      const result = await signup({
         firstName: form.firstName.trim(),
         lastName: form.lastName.trim(),
         email: form.email.trim(),
         phone: form.phone.trim() || undefined,
         password: form.password,
       });
-      navigate(redirect || '/dashboard');
+      setSuccess({
+        email: form.email.trim(),
+        emailSent: Boolean(result?.verificationEmailSent),
+      });
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
       setSubmitting(false);
     }
   };
+
+  if (success) {
+    return (
+      <div className="mx-auto w-full max-w-md px-4 py-12">
+        <div className="card space-y-4 p-6 text-center">
+          <CheckCircle2 size={48} className="mx-auto text-green-600" />
+          <h1 className="text-2xl font-bold">Compte cree !</h1>
+          <p className="text-sm text-celebra-dark/75">
+            {success.emailSent
+              ? `Un email de confirmation a ete envoye a ${success.email}. Ouvrez-le et cliquez sur le lien pour verifier votre adresse.`
+              : "Votre compte est cree, mais nous n'avons pas pu envoyer l'email de confirmation pour le moment. Vous pourrez le renvoyer depuis Mon compte."}
+          </p>
+          <p className="rounded-lg bg-celebra-gold/10 px-4 py-3 text-sm text-celebra-dark">
+            Vous devez confirmer votre adresse email avant de pouvoir creer un
+            evenement.
+          </p>
+          <button
+            type="button"
+            className="btn-primary w-full"
+            onClick={() => navigate(redirect || '/dashboard')}
+          >
+            Continuer vers mon espace
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto w-full max-w-md px-4 py-12">

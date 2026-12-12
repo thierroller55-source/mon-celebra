@@ -12,7 +12,9 @@ let api;
 let baseUrl;
 
 async function startUser() {
-  const { api: client, user } = await createUserClient(baseUrl);
+  const { api: client, user } = await createUserClient(baseUrl, {
+    emailVerified: false,
+  });
   api = client;
   return user;
 }

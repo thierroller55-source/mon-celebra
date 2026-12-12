@@ -42,7 +42,7 @@ export function AuthProvider({ children }) {
     async (payload) => {
       const data = await authService.signup(payload);
       applySession(data);
-      return data.user;
+      return data;
     },
     [applySession],
   );

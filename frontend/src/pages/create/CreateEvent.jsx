@@ -21,6 +21,7 @@ export default function CreateEvent({ categorySlug: categorySlugProp }) {
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  const [needsVerification, setNeedsVerification] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -46,6 +47,7 @@ export default function CreateEvent({ categorySlug: categorySlugProp }) {
   ) => {
     setError('');
     setFieldErrors({});
+    setNeedsVerification(false);
     if (!payload.title) {
       setError('Le titre est obligatoire.');
       return;
@@ -95,6 +97,8 @@ export default function CreateEvent({ categorySlug: categorySlugProp }) {
       }
       navigate(publishNow ? `/e/${event.slug}` : '/dashboard');
     } catch (err) {
+      const code = err?.response?.data?.code;
+      setNeedsVerification(code === 'EMAIL_NOT_VERIFIED');
       setFieldErrors(getFieldErrors(err));
       setError(getErrorMessage(err));
       setSubmitting(false);
@@ -136,12 +140,27 @@ export default function CreateEvent({ categorySlug: categorySlugProp }) {
         </Link>
       </p>
 
+      {needsVerification && (
+        <div
+          role="alert"
+          className="mb-4 rounded-lg bg-celebra-gold/10 px-4 py-3 text-sm text-celebra-dark"
+        >
+          <p>{error}</p>
+          <Link
+            to="/dashboard/compte"
+            className="mt-2 inline-block font-medium text-celebra-gold"
+          >
+            Aller a Mon compte pour renvoyer l&apos;email de confirmation
+          </Link>
+        </div>
+      )}
+
       <EventForm
         category={category}
         mode="create"
         initialTemplateId={initialTemplateId}
         submitting={submitting}
-        error={error}
+        error={needsVerification ? '' : error}
         fieldErrors={fieldErrors}
         onSubmit={handleSubmit}
         onCancel={() => navigate('/dashboard')}

@@ -89,6 +89,21 @@ export default function DashboardLayout() {
           </div>
         </header>
         <main className="flex-1 p-4 lg:p-6">
+          {user && user.role !== 'admin' && !user.emailVerified && (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-celebra-gold/40 bg-celebra-gold/10 px-4 py-3">
+              <div>
+                <p className="font-medium text-celebra-dark">
+                  {t('dashboard.verifyEmailTitle')}
+                </p>
+                <p className="text-sm text-celebra-dark/75">
+                  {t('dashboard.verifyEmailText')}
+                </p>
+              </div>
+              <Link to={lp('/dashboard/compte')} className="btn-primary shrink-0">
+                {t('dashboard.verifyEmailCta')}
+              </Link>
+            </div>
+          )}
           <Outlet />
         </main>
       </div>

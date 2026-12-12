@@ -6,7 +6,12 @@ import app from '../src/app.js';
 import { connectTestDB, disconnectTestDB, stopMongo } from './helpers/mongo.js';
 import { createApiClient } from './helpers/api.js';
 import { createLegacyGuestClient } from './helpers/accounts.js';
-import { REFRESH_COOKIE, signRefreshToken } from '../src/services/auth.service.js';
+import { User } from '../src/models/User.js';
+import {
+  REFRESH_COOKIE,
+  signRefreshToken,
+  signAccessToken,
+} from '../src/services/auth.service.js';
 
 let server;
 let baseUrl;
@@ -189,4 +194,63 @@ test('admin : les anciens comptes anonymes sont exclus des stats et listes', asy
   const list = await admin.get(`/admin/users?search=${encodeURIComponent(guest.email)}`);
   assert.equal(list.status, 200);
   assert.equal(list.body.data.pagination.total, 0);
+});
+
+test('POST /events : refuse un compte non verifie puis accepte apres verification', async () => {
+  const api = createApiClient(baseUrl);
+  const email = `unverified-${Date.now()}@test.local`;
+  const signup = await api.post('/auth/signup', {
+    firstName: 'Non',
+    lastName: 'Verifie',
+    email,
+    password: 'Str0ng!Pass',
+  });
+  assert.equal(signup.status, 201, JSON.stringify(signup.body));
+  assert.equal(signup.body.data.user.emailVerified, false);
+  api.setToken(signup.body.data.accessToken);
+
+  const blocked = await api.post('/events', {});
+  assert.equal(blocked.status, 403);
+  assert.equal(blocked.body.code, 'EMAIL_NOT_VERIFIED');
+
+  await User.updateOne({ email }, { $set: { emailVerified: true } });
+
+  const allowed = await api.post('/events', {});
+  assert.equal(allowed.status, 400);
+  assert.equal(allowed.body.code, 'VALIDATION_ERROR');
+});
+
+test('POST /events/:id/duplicate : refuse un compte non verifie', async () => {
+  const api = createApiClient(baseUrl);
+  const email = `unverified-dup-${Date.now()}@test.local`;
+  const signup = await api.post('/auth/signup', {
+    firstName: 'Non',
+    lastName: 'Verifie',
+    email,
+    password: 'Str0ng!Pass',
+  });
+  assert.equal(signup.status, 201, JSON.stringify(signup.body));
+  api.setToken(signup.body.data.accessToken);
+
+  const res = await api.post('/events/000000000000000000000000/duplicate');
+  assert.equal(res.status, 403);
+  assert.equal(res.body.code, 'EMAIL_NOT_VERIFIED');
+});
+
+test("POST /events : un administrateur non verifie n'est pas bloque par l'email", async () => {
+  const email = `admin-unverified-${Date.now()}@test.local`;
+  const adminUser = await User.create({
+    firstName: 'Admin',
+    lastName: 'NonVerifie',
+    email,
+    passwordHash: await User.hashPassword('Str0ng!Pass'),
+    role: 'admin',
+  });
+
+  const api = createApiClient(baseUrl);
+  api.setToken(signAccessToken(adminUser));
+
+  const res = await api.post('/events', {});
+  assert.equal(res.status, 400);
+  assert.equal(res.body.code, 'VALIDATION_ERROR');
 });
