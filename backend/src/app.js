@@ -6,6 +6,7 @@ import morgan from 'morgan';
 import mongoSanitize from 'express-mongo-sanitize';
 
 import { env } from './config/env.js';
+import { isAllowedOrigin } from './config/origins.js';
 import { APP_NAME } from './config/brand.js';
 import apiRoutes from './routes/index.js';
 import { globalLimiter } from './middleware/rateLimiter.js';
@@ -39,14 +40,10 @@ app.use(
 
 // CLIENT_URL accepte une ou plusieurs origines separees par des virgules,
 // ce qui permet d'autoriser a la fois le frontend local et celui deploye.
-const allowedOrigins = env.CLIENT_URL.split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
-
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+      if (!origin || isAllowedOrigin(origin)) return callback(null, true);
       return callback(null, false);
     },
     credentials: true,
