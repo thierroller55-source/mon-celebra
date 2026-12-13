@@ -101,8 +101,13 @@ export default function VerifyEmailPending() {
 
   const handleLogout = async () => {
     setLoggingOut(true);
-    await logout();
-    navigate('/connexion', { replace: true });
+    try {
+      await logout();
+    } finally {
+      setLoggingOut(false);
+      setConfirmingLogout(false);
+      navigate('/connexion', { replace: true });
+    }
   };
 
   return (

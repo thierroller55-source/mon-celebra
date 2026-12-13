@@ -24,8 +24,13 @@ export default function DashboardLayout() {
 
   const handleLogout = async () => {
     setLoggingOut(true);
-    await logout();
-    navigate(lp('/'));
+    try {
+      await logout();
+    } finally {
+      setLoggingOut(false);
+      setConfirmingLogout(false);
+      navigate(lp('/'));
+    }
   };
 
   const navClass = ({ isActive }) =>
