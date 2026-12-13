@@ -9,6 +9,7 @@ import { CheckCircle2, Loader2, MailWarning } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth.js';
 import { authService } from '../../services/auth.service.js';
 import { getErrorMessage } from '../../services/api.js';
+import ConfirmDialog from '../../components/ConfirmDialog.jsx';
 
 export default function VerifyEmailPending() {
   const { user, loading, refresh, logout } = useAuth();
@@ -25,6 +26,8 @@ export default function VerifyEmailPending() {
   const [cooldown, setCooldown] = useState(0);
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
+  const [confirmingLogout, setConfirmingLogout] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
     if (cooldown <= 0) return undefined;
@@ -97,6 +100,7 @@ export default function VerifyEmailPending() {
   };
 
   const handleLogout = async () => {
+    setLoggingOut(true);
     await logout();
     navigate('/connexion', { replace: true });
   };
@@ -155,7 +159,7 @@ export default function VerifyEmailPending() {
 
         <button
           type="button"
-          onClick={handleLogout}
+          onClick={() => setConfirmingLogout(true)}
           className="text-sm font-medium text-celebra-dark/70 hover:underline"
         >
           Se deconnecter
@@ -167,6 +171,17 @@ export default function VerifyEmailPending() {
           Retour a l&apos;accueil
         </Link>
       </p>
+
+      <ConfirmDialog
+        open={confirmingLogout}
+        title="Se deconnecter ?"
+        message="Voulez-vous vraiment vous deconnecter ?"
+        confirmLabel="Oui, me deconnecter"
+        cancelLabel="Non, rester connecte"
+        busy={loggingOut}
+        onConfirm={handleLogout}
+        onCancel={() => setConfirmingLogout(false)}
+      />
     </div>
   );
 }

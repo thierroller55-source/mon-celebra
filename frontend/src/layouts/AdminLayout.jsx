@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -14,6 +15,7 @@ import { useAuth } from '../hooks/useAuth.js';
 import { greetUser } from '../utils/greeting.js';
 import { APP_NAME } from '../lib/brand.js';
 import ThemeToggle from '../components/ThemeToggle.jsx';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 
 const navItems = [
   { to: '/admin', label: 'Vue d\u2019ensemble', icon: LayoutDashboard, end: true },
@@ -28,8 +30,11 @@ const navItems = [
 export default function AdminLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [confirmingLogout, setConfirmingLogout] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const handleLogout = async () => {
+    setLoggingOut(true);
     await logout();
     navigate('/');
   };
@@ -76,7 +81,11 @@ export default function AdminLayout() {
           </p>
           <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />
-            <button type="button" onClick={handleLogout} className="btn-outline shrink-0">
+            <button
+              type="button"
+              onClick={() => setConfirmingLogout(true)}
+              className="btn-outline shrink-0"
+            >
               <LogOut size={16} />
               Deconnexion
             </button>
@@ -86,6 +95,17 @@ export default function AdminLayout() {
           <Outlet />
         </main>
       </div>
+
+      <ConfirmDialog
+        open={confirmingLogout}
+        title="Se deconnecter ?"
+        message="Voulez-vous vraiment vous deconnecter ?"
+        confirmLabel="Oui, me deconnecter"
+        cancelLabel="Non, rester connecte"
+        busy={loggingOut}
+        onConfirm={handleLogout}
+        onCancel={() => setConfirmingLogout(false)}
+      />
     </div>
   );
 }

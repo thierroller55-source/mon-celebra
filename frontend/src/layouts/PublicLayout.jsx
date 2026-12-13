@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { Link, Outlet, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../hooks/useAuth.js';
 import { useLocalePath } from '../context/LocaleContext.jsx';
 import LanguageSwitcher from '../components/i18n/LanguageSwitcher.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import { buildContactMessage, buildWhatsAppUrl } from '../lib/whatsapp.js';
 
 const WHATSAPP_CONTACT_URL = buildWhatsAppUrl(buildContactMessage());
@@ -13,8 +15,11 @@ export default function PublicLayout() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const lp = useLocalePath();
+  const [confirmingLogout, setConfirmingLogout] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const handleLogout = async () => {
+    setLoggingOut(true);
     await logout();
     navigate(lp('/'));
   };
@@ -36,7 +41,11 @@ export default function PublicLayout() {
                 <Link to={lp('/dashboard')} className="btn-primary">
                   {t('common.mySpace')}
                 </Link>
-                <button type="button" className="btn-outline" onClick={handleLogout}>
+                <button
+                  type="button"
+                  className="btn-outline"
+                  onClick={() => setConfirmingLogout(true)}
+                >
                   {t('common.logout')}
                 </button>
               </>
@@ -91,6 +100,17 @@ export default function PublicLayout() {
           </a>
         </div>
       </footer>
+
+      <ConfirmDialog
+        open={confirmingLogout}
+        title={t('common.logoutConfirmTitle')}
+        message={t('common.logoutConfirmText')}
+        confirmLabel={t('common.logoutConfirmYes')}
+        cancelLabel={t('common.logoutConfirmNo')}
+        busy={loggingOut}
+        onConfirm={handleLogout}
+        onCancel={() => setConfirmingLogout(false)}
+      />
     </div>
   );
 }

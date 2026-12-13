@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LayoutDashboard, Plus, LogOut, Home, ShieldCheck, User, CreditCard } from 'lucide-react';
@@ -6,12 +7,15 @@ import { useLocalePath } from '../context/LocaleContext.jsx';
 import NotificationBell from '../components/notifications/NotificationBell.jsx';
 import LanguageSwitcher from '../components/i18n/LanguageSwitcher.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 
 export default function DashboardLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { t } = useTranslation();
   const lp = useLocalePath();
+  const [confirmingLogout, setConfirmingLogout] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const navItems = [
     { to: lp('/dashboard'), label: t('dashboard.title'), icon: LayoutDashboard, end: true },
@@ -19,6 +23,7 @@ export default function DashboardLayout() {
   ];
 
   const handleLogout = async () => {
+    setLoggingOut(true);
     await logout();
     navigate(lp('/'));
   };
@@ -76,7 +81,11 @@ export default function DashboardLayout() {
             <LanguageSwitcher />
             <ThemeToggle />
             {user?.role === 'admin' ? (
-              <button type="button" onClick={handleLogout} className="btn-outline">
+              <button
+                type="button"
+                onClick={() => setConfirmingLogout(true)}
+                className="btn-outline"
+              >
                 <LogOut size={16} />
                 {t('common.logout')}
               </button>
@@ -92,6 +101,17 @@ export default function DashboardLayout() {
           <Outlet />
         </main>
       </div>
+
+      <ConfirmDialog
+        open={confirmingLogout}
+        title={t('common.logoutConfirmTitle')}
+        message={t('common.logoutConfirmText')}
+        confirmLabel={t('common.logoutConfirmYes')}
+        cancelLabel={t('common.logoutConfirmNo')}
+        busy={loggingOut}
+        onConfirm={handleLogout}
+        onCancel={() => setConfirmingLogout(false)}
+      />
     </div>
   );
 }
