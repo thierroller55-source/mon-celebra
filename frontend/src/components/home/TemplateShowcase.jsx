@@ -103,7 +103,6 @@ export default function TemplateShowcase() {
   const pauseSourcesRef = useRef(new Set());
   const dragRef = useRef({
     active: false,
-    pointerId: null,
     startX: 0,
     startScroll: 0,
     moved: false,
@@ -168,6 +167,34 @@ export default function TemplateShowcase() {
       if (manualTimerRef.current) window.clearTimeout(manualTimerRef.current);
     };
   }, [holdScroll, releaseScroll]);
+
+  useEffect(() => {
+    const handlePointerMove = (event) => {
+      const drag = dragRef.current;
+      const element = scrollRef.current;
+      if (!drag.active || !element || event.pointerType !== 'mouse') return;
+      const distance = event.clientX - drag.startX;
+      if (Math.abs(distance) > 5) drag.moved = true;
+      if (drag.moved) {
+        event.preventDefault();
+        element.scrollLeft = drag.startScroll - distance;
+      }
+    };
+    const handlePointerUp = (event) => {
+      const drag = dragRef.current;
+      if (!drag.active) return;
+      drag.active = false;
+      if (event?.pointerType === 'mouse') releaseScroll('drag');
+    };
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
+    };
+  }, [releaseScroll]);
 
   useEffect(() => {
     if (loading || orderedTemplates.length < 2) return undefined;
@@ -235,45 +262,11 @@ export default function TemplateShowcase() {
     if (!element) return;
     dragRef.current = {
       active: true,
-      pointerId: event.pointerId,
       startX: event.clientX,
       startScroll: element.scrollLeft,
       moved: false,
     };
     holdScroll('drag');
-    try {
-      element.setPointerCapture(event.pointerId);
-    } catch {
-      /* ignore */
-    }
-  };
-
-  const handlePointerMove = (event) => {
-    const drag = dragRef.current;
-    const element = scrollRef.current;
-    if (!drag.active || !element || event.pointerType !== 'mouse') return;
-    const distance = event.clientX - drag.startX;
-    if (Math.abs(distance) > 5) drag.moved = true;
-    if (drag.moved) {
-      event.preventDefault();
-      element.scrollLeft = drag.startScroll - distance;
-    }
-  };
-
-  const endPointerDrag = (event) => {
-    const drag = dragRef.current;
-    const element = scrollRef.current;
-    if (!drag.active) return;
-    if (element && drag.pointerId !== null) {
-      try {
-        element.releasePointerCapture(drag.pointerId);
-      } catch {
-        /* ignore */
-      }
-    }
-    drag.active = false;
-    drag.pointerId = null;
-    if (event?.pointerType === 'mouse') releaseScroll('drag');
   };
 
   const handleClickCapture = (event) => {
@@ -338,9 +331,6 @@ export default function TemplateShowcase() {
           onFocusCapture={() => holdScroll('focus')}
           onBlurCapture={() => releaseScroll('focus')}
           onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={endPointerDrag}
-          onPointerCancel={endPointerDrag}
           onDragStart={(event) => event.preventDefault()}
           onTouchStart={() => holdScroll('touch')}
           onTouchEnd={() => releaseScroll('touch')}
