@@ -29,5 +29,18 @@ export default function ClientRoute() {
     );
   }
 
+  // L'espace est reserve aux comptes dont l'email est confirme. Tant que ce
+  // n'est pas fait, l'utilisateur est renvoye vers la page de confirmation.
+  // Les administrateurs sont exemptes pour ne pas les verrouiller.
+  if (user.role !== 'admin' && !user.emailVerified) {
+    const redirect = `${location.pathname}${location.search}`;
+    return (
+      <Navigate
+        to={`/verifier-mon-email?redirect=${encodeURIComponent(redirect)}`}
+        replace
+      />
+    );
+  }
+
   return <Outlet />;
 }

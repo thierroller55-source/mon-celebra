@@ -61,8 +61,8 @@ export const requireRegisteredAccount = asyncHandler(async (req, res, next) => {
 });
 
 /**
- * Exige une adresse email confirmee avant une action sensible (creation
- * d'evenement). Les administrateurs sont exemptes pour ne pas se verrouiller
+ * Exige une adresse email confirmee avant d'acceder a l'espace client (API
+ * evenements). Les administrateurs sont exemptes pour ne pas se verrouiller
  * hors de leur propre espace. A utiliser apres requireRegisteredAccount.
  */
 export function requireVerifiedEmail(req, res, next) {
@@ -76,7 +76,7 @@ export function requireVerifiedEmail(req, res, next) {
   if (!account.emailVerified) {
     return next(
       ApiError.forbidden(
-        "Confirmez votre adresse email avant de creer un evenement. Consultez votre boite mail ou renvoyez l'email depuis Mon compte.",
+        "Confirmez votre adresse email avant d'acceder a votre espace. Ouvrez l'email de confirmation ou renvoyez-le depuis la page de confirmation.",
         'EMAIL_NOT_VERIFIED',
       ),
     );

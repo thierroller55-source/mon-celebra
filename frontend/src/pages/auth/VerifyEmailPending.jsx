@@ -1,0 +1,172 @@
+import { useEffect, useState } from 'react';
+import {
+  Link,
+  Navigate,
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom';
+import { CheckCircle2, Loader2, MailWarning } from 'lucide-react';
+import { useAuth } from '../../hooks/useAuth.js';
+import { authService } from '../../services/auth.service.js';
+import { getErrorMessage } from '../../services/api.js';
+
+export default function VerifyEmailPending() {
+  const { user, loading, refresh, logout } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const requested = searchParams.get('redirect');
+  const redirect =
+    requested && !requested.startsWith('/verifier-mon-email')
+      ? requested
+      : '/dashboard';
+
+  const [sending, setSending] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+  const [error, setError] = useState('');
+  const [sent, setSent] = useState(false);
+
+  useEffect(() => {
+    if (cooldown <= 0) return undefined;
+    const id = setInterval(() => {
+      setCooldown((value) => (value <= 1 ? 0 : value - 1));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [cooldown]);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center gap-2 text-celebra-dark/75">
+        <Loader2 className="animate-spin" size={20} />
+        Chargement...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <Navigate
+        to={`/connexion?redirect=${encodeURIComponent(redirect)}`}
+        replace
+      />
+    );
+  }
+
+  if (user.role === 'admin' || user.emailVerified) {
+    return <Navigate to={redirect} replace />;
+  }
+
+  const handleResend = async () => {
+    setError('');
+    setSending(true);
+    try {
+      const res = await authService.resendVerification();
+      setSent(true);
+      setCooldown(res?.data?.retryAfterSeconds ?? 60);
+    } catch (err) {
+      if (err?.response?.status === 429) {
+        setCooldown(err.response.data?.details?.retryAfterSeconds ?? 60);
+        setError(
+          'Un email a deja ete envoye recemment. Patientez avant de reessayer.',
+        );
+      } else {
+        setError(getErrorMessage(err));
+      }
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleCheck = async () => {
+    setError('');
+    setChecking(true);
+    try {
+      const updated = await refresh();
+      if (updated?.emailVerified || updated?.role === 'admin') {
+        navigate(redirect, { replace: true });
+      } else {
+        setError(
+          "Votre email n'est pas encore confirme. Ouvrez l'email recu et cliquez sur le lien de confirmation.",
+        );
+      }
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/connexion', { replace: true });
+  };
+
+  return (
+    <div className="mx-auto w-full max-w-md px-4 py-12">
+      <div className="card space-y-4 p-6 text-center">
+        <MailWarning size={48} className="mx-auto text-celebra-gold" />
+        <h1 className="text-2xl font-bold">Confirmez votre email</h1>
+        <p className="text-sm text-celebra-dark/75">
+          Pour acceder a votre espace, vous devez d&apos;abord confirmer votre
+          adresse email. Ouvrez l&apos;email envoye a{' '}
+          <span className="font-medium text-celebra-dark">{user.email}</span> et
+          cliquez sur le lien de confirmation.
+        </p>
+
+        <p className="rounded-lg bg-celebra-gold/10 px-4 py-3 text-sm text-celebra-dark">
+          Pensez a verifier vos courriers indesirables si vous ne trouvez pas
+          l&apos;email.
+        </p>
+
+        {sent && (
+          <p className="flex items-center justify-center gap-2 text-sm text-green-700">
+            <CheckCircle2 size={16} />
+            Email de confirmation renvoye.
+          </p>
+        )}
+
+        {error && (
+          <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+            {error}
+          </p>
+        )}
+
+        <button
+          type="button"
+          onClick={handleResend}
+          disabled={sending || cooldown > 0}
+          className="btn-outline w-full disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {sending
+            ? 'Envoi...'
+            : cooldown > 0
+              ? `Renvoyer dans ${cooldown} s`
+              : "Renvoyer l'email de confirmation"}
+        </button>
+
+        <button
+          type="button"
+          onClick={handleCheck}
+          disabled={checking}
+          className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {checking ? 'Verification...' : "J'ai confirme mon email"}
+        </button>
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="text-sm font-medium text-celebra-dark/70 hover:underline"
+        >
+          Se deconnecter
+        </button>
+      </div>
+
+      <p className="mt-4 text-center text-sm text-celebra-dark/70">
+        <Link to="/" className="font-medium text-celebra-gold">
+          Retour a l&apos;accueil
+        </Link>
+      </p>
+    </div>
+  );
+}

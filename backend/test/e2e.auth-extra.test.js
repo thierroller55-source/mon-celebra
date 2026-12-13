@@ -220,6 +220,23 @@ test('POST /events : refuse un compte non verifie puis accepte apres verificatio
   assert.equal(allowed.body.code, 'VALIDATION_ERROR');
 });
 
+test("GET /events : l'acces a l'espace est refuse tant que l'email n'est pas verifie", async () => {
+  const api = createApiClient(baseUrl);
+  const email = `unverified-space-${Date.now()}@test.local`;
+  const signup = await api.post('/auth/signup', {
+    firstName: 'Non',
+    lastName: 'Verifie',
+    email,
+    password: 'Str0ng!Pass',
+  });
+  assert.equal(signup.status, 201, JSON.stringify(signup.body));
+  api.setToken(signup.body.data.accessToken);
+
+  const blocked = await api.get('/events');
+  assert.equal(blocked.status, 403);
+  assert.equal(blocked.body.code, 'EMAIL_NOT_VERIFIED');
+});
+
 test('POST /events/:id/duplicate : refuse un compte non verifie', async () => {
   const api = createApiClient(baseUrl);
   const email = `unverified-dup-${Date.now()}@test.local`;
@@ -253,4 +270,7 @@ test("POST /events : un administrateur non verifie n'est pas bloque par l'email"
   const res = await api.post('/events', {});
   assert.equal(res.status, 400);
   assert.equal(res.body.code, 'VALIDATION_ERROR');
+
+  const list = await api.get('/events');
+  assert.equal(list.status, 200);
 });

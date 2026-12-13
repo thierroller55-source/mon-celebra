@@ -14,6 +14,7 @@ import Signup from '../pages/auth/Signup.jsx';
 import ForgotPassword from '../pages/auth/ForgotPassword.jsx';
 import ResetPassword from '../pages/auth/ResetPassword.jsx';
 import VerifyEmail from '../pages/auth/VerifyEmail.jsx';
+import VerifyEmailPending from '../pages/auth/VerifyEmailPending.jsx';
 import Dashboard from '../pages/dashboard/Dashboard.jsx';
 import EventManage from '../pages/dashboard/EventManage.jsx';
 import EventEdit from '../pages/dashboard/EventEdit.jsx';
@@ -65,6 +66,7 @@ function renderRouteTree() {
         <Route path="mot-de-passe-oublie" element={<ForgotPassword />} />
         <Route path="reinitialiser-mot-de-passe/:token" element={<ResetPassword />} />
         <Route path="verifier-email/:token" element={<VerifyEmail />} />
+        <Route path="verifier-mon-email" element={<VerifyEmailPending />} />
       </Route>
 
       <Route element={<ClientRoute />}>

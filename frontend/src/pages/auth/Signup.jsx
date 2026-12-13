@@ -96,15 +96,21 @@ export default function Signup() {
               : "Votre compte est cree, mais nous n'avons pas pu envoyer l'email de confirmation pour le moment. Vous pourrez le renvoyer depuis Mon compte."}
           </p>
           <p className="rounded-lg bg-celebra-gold/10 px-4 py-3 text-sm text-celebra-dark">
-            Vous devez confirmer votre adresse email avant de pouvoir creer un
-            evenement.
+            Vous devez confirmer votre adresse email avant de pouvoir acceder a
+            votre espace.
           </p>
           <button
             type="button"
             className="btn-primary w-full"
-            onClick={() => navigate(redirect || '/dashboard')}
+            onClick={() =>
+              navigate(
+                redirect
+                  ? `/verifier-mon-email?redirect=${encodeURIComponent(redirect)}`
+                  : '/verifier-mon-email',
+              )
+            }
           >
-            Continuer vers mon espace
+            Confirmer mon email
           </button>
         </div>
       </div>
