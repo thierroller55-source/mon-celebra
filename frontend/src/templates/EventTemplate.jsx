@@ -73,7 +73,13 @@ function calendarUrl(slug, accessCode) {
  * @param {object|null} props.category  Categorie (avec fieldsSchema.fields).
  * @param {string} props.variant        'classic' | 'modern' | 'bold' | 'elegant' | 'minimal'
  */
-export default function EventTemplate({ event, category = null, variant = 'classic', accessCode = '' }) {
+export default function EventTemplate({
+  event,
+  category = null,
+  variant = 'classic',
+  accessCode = '',
+  preview = false,
+}) {
   const { t } = useTranslation();
   const { locale } = useLocale();
   const style = VARIANTS[variant] || VARIANTS.classic;
@@ -97,7 +103,7 @@ export default function EventTemplate({ event, category = null, variant = 'class
 
   return (
     <article>
-      {event.mainImage?.url && (
+      {!preview && event.mainImage?.url && (
         <div className="flex justify-center bg-celebra-dark/5">
           <img
             src={event.mainImage.url}
@@ -127,7 +133,7 @@ export default function EventTemplate({ event, category = null, variant = 'class
             {event.startTime && ` · ${event.startTime}`}
           </p>
         )}
-        {event.date && (
+        {!preview && event.date && (
           <div className="mt-4">
             <a
               href={calendarUrl(event.slug, accessCode)}
@@ -145,7 +151,7 @@ export default function EventTemplate({ event, category = null, variant = 'class
       </header>
 
       <div className={style.container}>
-        {event.settings?.countdownEnabled !== false && event.date && (
+        {!preview && event.settings?.countdownEnabled !== false && event.date && (
           <section className="mb-12">
             <Countdown date={event.date} startTime={event.startTime} accent={primary} />
           </section>
@@ -220,7 +226,7 @@ export default function EventTemplate({ event, category = null, variant = 'class
                         className="h-48"
                       />
                     )}
-                    <DirectionsButton location={loc} className="mt-1" />
+                    {!preview && <DirectionsButton location={loc} className="mt-1" />}
                   </div>
                 );
               })}
@@ -245,17 +251,17 @@ export default function EventTemplate({ event, category = null, variant = 'class
           </section>
         )}
 
-        {event.settings?.rsvpEnabled !== false && (
+        {!preview && event.settings?.rsvpEnabled !== false && (
           <div className="mb-12">
             <RsvpSection slug={event.slug} stats={event.stats} accent={primary} />
           </div>
         )}
 
-        {event.settings?.guestbookEnabled !== false && (
+        {!preview && event.settings?.guestbookEnabled !== false && (
           <GuestbookSection slug={event.slug} messages={event.guestbook || []} accent={primary} />
         )}
 
-        <ReportButton eventId={event._id} />
+        {!preview && <ReportButton eventId={event._id} />}
       </div>
     </article>
   );

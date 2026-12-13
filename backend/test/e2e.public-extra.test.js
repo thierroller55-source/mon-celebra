@@ -87,6 +87,27 @@ test('GET /templates : catalogue de 50 modeles, 5 par categorie et 20 Premium', 
   }
 });
 
+test('GET /templates/:id : renvoie un modele actif, 404 sinon', async () => {
+  const api = createApiClient(baseUrl);
+  const list = await api.get('/templates?category=mariage');
+  assert.equal(list.status, 200);
+  const first = list.body.data.templates[0];
+  assert.ok(first?._id);
+
+  const found = await api.get(`/templates/${first._id}`);
+  assert.equal(found.status, 200);
+  assert.equal(found.body.data.template._id, first._id);
+  assert.equal(found.body.data.template.name, first.name);
+
+  const missing = await api.get('/templates/000000000000000000000000');
+  assert.equal(missing.status, 404);
+  assert.equal(missing.body.code, 'TEMPLATE_NOT_FOUND');
+
+  const invalid = await api.get('/templates/pas-un-id');
+  assert.equal(invalid.status, 404);
+  assert.equal(invalid.body.code, 'TEMPLATE_NOT_FOUND');
+});
+
 test('GET /geo/search : requete trop longue -> 400, courte -> [] sans reseau', async () => {
   const api = createApiClient(baseUrl);
 

@@ -32,6 +32,7 @@ import Autres from '../pages/create/Autres.jsx';
 import EventPublic from '../pages/public/EventPublic.jsx';
 import NotFound from '../pages/public/NotFound.jsx';
 import Tarifs from '../pages/public/Tarifs.jsx';
+import TemplateDetail from '../pages/public/TemplateDetail.jsx';
 import AdminHome from '../pages/admin/AdminHome.jsx';
 import AdminUsers from '../pages/admin/AdminUsers.jsx';
 import AdminEvents from '../pages/admin/AdminEvents.jsx';
@@ -58,6 +59,7 @@ function renderRouteTree() {
       <Route element={<PublicLayout />}>
         <Route index element={<Home />} />
         <Route path="categories" element={<ChooseCategory />} />
+        <Route path="modeles/:id" element={<TemplateDetail />} />
         <Route path="e/:slug" element={<EventPublic />} />
         <Route path="tarifs" element={<Tarifs />} />
         <Route path="connexion" element={<Login />} />

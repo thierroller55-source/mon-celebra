@@ -38,11 +38,9 @@ function SkeletonCard() {
 function TemplateCard({ template, lp, duplicate = false }) {
   return (
     <Link
-      to={lp(
-        `/dashboard/creer/${template.categorySlug}?template=${encodeURIComponent(template._id)}`,
-      )}
+      to={lp(`/modeles/${template._id}`)}
       className="group w-36 shrink-0 select-none focus-visible:rounded-xl"
-      title={`Utiliser le modèle ${template.name}`}
+      title={`Voir le modèle ${template.name}`}
       tabIndex={duplicate ? -1 : undefined}
     >
       <span className="relative block aspect-[3/4] overflow-hidden rounded-xl border border-celebra-dark/15 bg-celebra-dark/5 shadow-sm transition duration-300 group-hover:-translate-y-1.5 group-hover:border-celebra-gold/70 group-hover:shadow-xl">

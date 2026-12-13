@@ -5,4 +5,6 @@ export const templateService = {
     api
       .get('/templates', { params: category ? { category } : {} })
       .then((r) => r.data.data.templates),
+  getById: (id) =>
+    api.get(`/templates/${id}`).then((r) => r.data.data.template),
 };
