@@ -98,7 +98,7 @@ export default function Tarifs() {
       <section className="mt-10">
         <h2 className="text-xl font-semibold mb-4">Tableau comparatif</h2>
         <div className="overflow-x-auto hidden md:block">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[640px] text-sm">
             <thead>
               <tr className="border-b border-celebra-dark/10">
                 <th className="text-left py-2">Fonctionnalité</th>
@@ -124,9 +124,9 @@ export default function Tarifs() {
               <h3 className="font-semibold mb-2">{name}</h3>
               <dl className="space-y-1 text-sm">
                 {comparisonRows.map((row, i) => (
-                  <div key={i} className="flex justify-between gap-2">
-                    <dt className="text-celebra-dark/75">{row[0]}</dt>
-                    <dd>{row[col+1]}</dd>
+                  <div key={i} className="flex flex-col gap-1 border-b border-celebra-dark/5 py-2 last:border-0">
+                    <dt className="min-w-0 break-words text-celebra-dark/75">{row[0]}</dt>
+                    <dd className="min-w-0 break-words font-medium">{row[col+1]}</dd>
                   </div>
                 ))}
               </dl>
@@ -145,7 +145,7 @@ export default function Tarifs() {
         <div className="space-y-3">
           {FAQ.map((item, i) => (
             <details key={i} className="card p-4">
-              <summary className="cursor-pointer font-medium">{item.q}</summary>
+              <summary className="flex min-h-[44px] cursor-pointer items-center font-medium">{item.q}</summary>
               <p className="mt-2 text-sm text-celebra-dark/75">{item.a}</p>
             </details>
           ))}

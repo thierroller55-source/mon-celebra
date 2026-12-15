@@ -527,7 +527,7 @@ export default function EventForm({
         </p>
       )}
 
-      <section className="card space-y-4 p-6">
+      <section className="card space-y-4 p-4 sm:p-6">
         <h2 className="font-semibold">{t('editor.posterTitle')}</h2>
         <p className="text-sm text-celebra-dark/75">{t('editor.posterHint')}</p>
 
@@ -550,14 +550,14 @@ export default function EventForm({
               <div className="absolute right-2 top-2 flex gap-2">
                 <label
                   htmlFor="poster"
-                  className="cursor-pointer rounded-lg bg-white/90 p-1.5 text-celebra-night shadow hover:bg-white"
+                  className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg bg-white/90 text-celebra-night shadow hover:bg-white"
                   aria-label={t('editor.posterReplace')}
                 >
                   <ImagePlus size={16} />
                 </label>
                 <button
                   type="button"
-                  className="rounded-lg bg-white/90 p-1.5 text-red-600 shadow hover:bg-white"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-white/90 text-red-600 shadow hover:bg-white"
                   onClick={clearPoster}
                   aria-label={t('editor.posterRemove')}
                 >
@@ -614,7 +614,7 @@ export default function EventForm({
         )}
       </section>
 
-      <section className="card space-y-4 p-6">
+      <section className="card space-y-4 p-4 sm:p-6">
         <h2 className="font-semibold">{t('editor.eventSection')}</h2>
 
         <Field htmlFor="title" label={`${t('editor.title')} *`}>
@@ -712,7 +712,7 @@ export default function EventForm({
         errors={fieldErrors}
       />
 
-      <section className="card space-y-4 p-6">
+      <section className="card space-y-4 p-4 sm:p-6">
         <h2 className="font-semibold">{t('editor.placeSection')}</h2>
 
         <Field htmlFor="locationType" label={t('editor.locationType')}>
@@ -754,7 +754,7 @@ export default function EventForm({
         </div>
 
         <Field htmlFor="mapsLink" label={t('editor.pasteLink')}>
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row">
             <input
               id="mapsLink"
               className="input"
@@ -764,7 +764,7 @@ export default function EventForm({
             />
             <button
               type="button"
-              className="btn-outline shrink-0"
+              className="btn-outline w-full sm:w-auto"
               onClick={handleMapsLink}
               disabled={linkBusy || !linkValue.trim()}
             >
@@ -777,7 +777,7 @@ export default function EventForm({
         {locationNote && <p className="text-sm text-celebra-dark/70">{locationNote}</p>}
       </section>
 
-      <section className="card space-y-4 p-6">
+      <section className="card space-y-4 p-4 sm:p-6">
         <h2 className="font-semibold">{t('editor.gallerySection')}</h2>
 
         {mode === 'create' ? (
@@ -804,7 +804,7 @@ export default function EventForm({
         )}
       </section>
 
-      <section className="card space-y-4 p-6">
+      <section className="card space-y-4 p-4 sm:p-6">
         <h2 className="font-semibold">🎵 {t('music.sectionTitle')}</h2>
         <p className="text-sm text-celebra-dark/75">{t('music.sectionHint')}</p>
 
@@ -826,7 +826,7 @@ export default function EventForm({
           <label htmlFor="musicLink" className="label">
             {t('music.linkLabel')}
           </label>
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row">
             <input
               id="musicLink"
               className="input"
@@ -836,7 +836,7 @@ export default function EventForm({
             />
             <button
               type="button"
-              className="btn-outline shrink-0"
+              className="btn-outline w-full sm:w-auto"
               onClick={handleMusicLink}
               disabled={!musicLink.trim()}
             >
@@ -865,7 +865,7 @@ export default function EventForm({
                 </span>
               ) : null}
             </div>
-            <audio controls src={musicPreview} className="w-full" preload="metadata" />
+            <audio controls src={musicPreview} className="h-11 w-full max-w-full" preload="metadata" />
             <div className="flex flex-wrap gap-2">
               <label htmlFor="musicFile" className="btn-outline cursor-pointer">
                 <Upload size={15} />
@@ -886,7 +886,7 @@ export default function EventForm({
         )}
       </section>
 
-      <section className="card space-y-4 p-6">
+      <section className="card space-y-4 p-4 sm:p-6">
         <h2 className="font-semibold">{t('editor.publicationSection')}</h2>
 
         <Field htmlFor="visibility" label={t('editor.visibility')}>
@@ -927,11 +927,11 @@ export default function EventForm({
         )}
       </section>
 
-      <div className="flex justify-end gap-3">
-        <button type="button" className="btn-outline" onClick={onCancel} disabled={submitting}>
+      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <button type="button" className="btn-outline w-full sm:w-auto" onClick={onCancel} disabled={submitting}>
           {t('editor.cancel')}
         </button>
-        <button type="submit" className="btn-primary" disabled={submitting}>
+        <button type="submit" className="btn-primary w-full sm:w-auto" disabled={submitting}>
           {submitting && <Loader2 className="animate-spin" size={16} />}
           {submitting ? t('editor.submitting') : submitLabel || t('editor.submitCreate')}
         </button>

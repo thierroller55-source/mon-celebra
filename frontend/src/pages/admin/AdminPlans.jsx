@@ -116,9 +116,9 @@ export default function AdminPlans() {
                 <td className="px-4 py-3 text-right space-x-1">
                   {r.status === 'pending' && (
                     <>
-                      <button className="btn-outline px-2 py-1 text-green-700" disabled={busyId===r._id} onClick={()=>handleDecide(r._id,'approve')}><CheckCircle2 size={15}/></button>
-                      <button className="btn-outline px-2 py-1 text-red-700" disabled={busyId===r._id} onClick={()=>handleDecide(r._id,'reject')}><XCircle size={15}/></button>
-                      <button className="btn-outline px-2 py-1 text-amber-700" disabled={busyId===r._id} onClick={()=>handleDecide(r._id,'deactivate')}><Ban size={15}/></button>
+                      <button className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0 text-green-700" disabled={busyId===r._id} onClick={()=>handleDecide(r._id,'approve')}><CheckCircle2 size={15}/></button>
+                      <button className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0 text-red-700" disabled={busyId===r._id} onClick={()=>handleDecide(r._id,'reject')}><XCircle size={15}/></button>
+                      <button className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0 text-amber-700" disabled={busyId===r._id} onClick={()=>handleDecide(r._id,'deactivate')}><Ban size={15}/></button>
                     </>
                   )}
                 </td>

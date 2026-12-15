@@ -74,9 +74,9 @@ export default function AdminReports() {
         <div className="space-y-3">
           {reports.map((report) => (
             <article key={report._id} className="card p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="font-semibold">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0 flex-1">
+                  <p className="break-words font-semibold">
                     {report.eventId?.title || 'Evenement supprime'}
                   </p>
                   <p className="text-xs text-celebra-dark/70">
@@ -86,7 +86,7 @@ export default function AdminReports() {
                     {report.reason}
                   </p>
                 </div>
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
                   <span
                     className={`rounded-full px-2 py-0.5 text-xs ${
                       report.status === 'open'
@@ -99,7 +99,7 @@ export default function AdminReports() {
                   {report.status === 'open' && (
                     <button
                       type="button"
-                      className="btn-outline px-2 py-1 text-green-700"
+                      className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0 text-green-700"
                       title="Marquer comme traite"
                       disabled={busyId === report._id}
                       onClick={() => handleResolve(report)}

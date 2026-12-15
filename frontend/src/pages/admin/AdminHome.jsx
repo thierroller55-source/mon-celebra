@@ -92,17 +92,17 @@ export default function AdminHome() {
         ) : (
           <ul className="space-y-3">
             {stats.eventsByCategory.map((row) => (
-              <li key={row.category} className="flex items-center gap-3 text-sm">
-                <span className="w-32 shrink-0 capitalize text-celebra-dark/70">
+              <li key={row.category} className="flex flex-col gap-2 text-sm sm:flex-row sm:items-center sm:gap-3">
+                <span className="w-full min-w-0 break-words capitalize text-celebra-dark/70 sm:w-32 sm:shrink-0">
                   {row.category}
                 </span>
-                <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-celebra-dark/5">
+                <span className="h-2.5 w-full flex-1 overflow-hidden rounded-full bg-celebra-dark/5">
                   <span
                     className="block h-full rounded-full bg-celebra-gold"
                     style={{ width: `${(row.count / maxCount) * 100}%` }}
                   />
                 </span>
-                <span className="w-8 text-right font-medium">{row.count}</span>
+                <span className="font-medium sm:w-8 sm:text-right">{row.count}</span>
               </li>
             ))}
           </ul>

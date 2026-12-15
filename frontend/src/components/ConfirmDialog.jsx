@@ -40,7 +40,7 @@ export default function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-celebra-night/60 px-4 py-6"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-celebra-night/60 p-3 sm:items-center sm:p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !busy) onCancel?.();
       }}
@@ -49,7 +49,7 @@ export default function ConfirmDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
-        className="card w-full max-w-sm space-y-4 p-6 text-center"
+        className="card max-h-[90dvh] w-full max-w-sm space-y-4 overflow-y-auto p-5 text-center sm:p-6"
       >
         <HelpCircle size={40} className="mx-auto text-celebra-gold" />
         <h2 id="confirm-dialog-title" className="text-lg font-bold">
@@ -58,12 +58,12 @@ export default function ConfirmDialog({
         {message && (
           <p className="text-sm text-celebra-dark/75">{message}</p>
         )}
-        <div className="flex gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row">
           <button
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="btn-outline flex-1 disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn-outline w-full sm:flex-1 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {cancelLabel}
           </button>
@@ -72,7 +72,7 @@ export default function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={busy}
-            className="btn-primary flex-1 disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn-primary w-full sm:flex-1 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {busy ? '...' : confirmLabel}
           </button>

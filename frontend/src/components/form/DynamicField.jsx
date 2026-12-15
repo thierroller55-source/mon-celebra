@@ -104,7 +104,7 @@ export default function DynamicField({ field, value, onChange, id }) {
 
     case 'boolean':
       return (
-        <label className="flex items-center gap-2 text-sm">
+        <label className="inline-flex min-h-[44px] items-center gap-2 text-sm">
           <input
             id={id}
             type="checkbox"

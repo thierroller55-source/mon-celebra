@@ -224,8 +224,8 @@ export default function Dashboard() {
 
               <div className="flex flex-1 flex-col gap-3 px-4 pb-4">
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h2 className="font-semibold leading-tight">{event.title}</h2>
+                  <div className="min-w-0">
+                    <h2 className="break-words font-semibold leading-tight">{event.title}</h2>
                     <p className="text-xs uppercase tracking-wide text-celebra-dark/70">
                       {event.category}
                     </p>
@@ -241,37 +241,37 @@ export default function Dashboard() {
 
                 <p className="text-sm text-celebra-dark/75">{formatDate(event.date, { locale })}</p>
 
-                <div className="mt-auto flex flex-wrap gap-2">
-                  <Link to={lp(`/dashboard/evenements/${event._id}`)} className="btn-outline">
+                <div className="mt-auto grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+                  <Link to={lp(`/dashboard/evenements/${event._id}`)} className="btn-outline w-full justify-center sm:w-auto">
                     <Settings2 size={15} />
                     {t('common.manage')}
                   </Link>
-                  <Link to={lp(`/dashboard/evenements/${event._id}/editer`)} className="btn-outline">
+                  <Link to={lp(`/dashboard/evenements/${event._id}/editer`)} className="btn-outline w-full justify-center sm:w-auto">
                     <Pencil size={15} />
                     {t('common.edit')}
                   </Link>
-                  <Link to={lp(`/dashboard/evenements/${event._id}/apercu`)} className="btn-outline">
+                  <Link to={lp(`/dashboard/evenements/${event._id}/apercu`)} className="btn-outline w-full justify-center sm:w-auto">
                     <Eye size={15} />
                     {t('common.preview')}
                   </Link>
                   {event.status === 'published' && (
-                    <Link to={lp(`/e/${event.slug}`)} className="btn-outline">
+                    <Link to={lp(`/e/${event.slug}`)} className="btn-outline w-full justify-center sm:w-auto">
                       <Eye size={15} />
                       {t('common.view')}
                     </Link>
                   )}
                   <button
                     type="button"
-                    className="btn-outline"
+                    className="btn-outline w-full justify-center sm:w-auto"
                     disabled={busyId === event._id}
                     onClick={() => handleTogglePublish(event)}
                   >
                     <Upload size={15} />
-                    {event.status === 'published' ? t('dashboard.unpublish') : t('dashboard.publish')}
+                    <span className="break-words">{event.status === 'published' ? t('dashboard.unpublish') : t('dashboard.publish')}</span>
                   </button>
                   <button
                     type="button"
-                    className="btn-outline"
+                    className="btn-outline w-full justify-center sm:w-auto"
                     disabled={busyId === event._id}
                     onClick={() => handleDuplicate(event)}
                   >
@@ -279,7 +279,7 @@ export default function Dashboard() {
                   </button>
                   <button
                     type="button"
-                    className="btn-outline"
+                    className="btn-outline w-full justify-center sm:w-auto"
                     disabled={busyId === event._id}
                     onClick={() => handleArchiveToggle(event)}
                   >
@@ -287,24 +287,26 @@ export default function Dashboard() {
                   </button>
                   <button
                     type="button"
-                    className="btn-outline"
+                    className="btn-outline w-full justify-center sm:w-auto"
                     onClick={() => handleCopyLink(event)}
                     title={t('dashboard.copyLinkTitle')}
                   >
                     <Link2 size={15} />
+                    <span className="sm:sr-only">{t('dashboard.copyLinkTitle')}</span>
                   </button>
                   <button
                     type="button"
-                    className="btn-outline"
+                    className="btn-outline w-full justify-center sm:w-auto"
                     onClick={() => handleShare(event)}
                     title={t('common.share')}
                   >
                     <Share2 size={15} />
+                    <span className="sm:sr-only">{t('common.share')}</span>
                   </button>
                   {event.mainImage?.url && (
                     <button
                       type="button"
-                      className="btn-outline"
+                      className="btn-outline w-full justify-center sm:w-auto"
                       disabled={busyId === event._id}
                       onClick={() => handleDownloadPoster(event)}
                       title={t('common.downloadPoster')}
@@ -314,16 +316,18 @@ export default function Dashboard() {
                       ) : (
                         <Download size={15} />
                       )}
+                      <span className="sm:sr-only">{t('common.downloadPoster')}</span>
                     </button>
                   )}
                   <button
                     type="button"
-                    className="btn-outline text-red-600"
+                    className="btn-outline w-full justify-center text-red-600 sm:w-auto"
                     disabled={busyId === event._id}
                     onClick={() => handleDelete(event)}
                     title={t('common.delete')}
                   >
                     <Trash2 size={15} />
+                    <span className="sm:sr-only">{t('common.delete')}</span>
                   </button>
                 </div>
               </div>

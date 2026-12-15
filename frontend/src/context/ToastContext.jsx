@@ -39,14 +39,14 @@ export function ToastProvider({ children }) {
     <ToastContext.Provider value={value}>
       {children}
       <div
-        className="fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4"
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4"
         role="status"
         aria-live="polite"
       >
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`w-full max-w-sm rounded-lg px-4 py-3 text-sm text-white shadow-lg ${
+            className={`pointer-events-auto w-full max-w-sm break-words rounded-lg px-4 py-3 text-sm text-white shadow-lg ${
               toast.type === 'error'
                 ? 'bg-red-600'
                 : toast.type === 'success'

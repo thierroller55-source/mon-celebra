@@ -88,7 +88,7 @@ export default function TemplateDetail() {
     <div className="mx-auto w-full max-w-5xl px-4 py-8">
       <Link
         to={lp('/')}
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-celebra-dark/70 hover:text-celebra-gold"
+        className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-celebra-dark/70 hover:text-celebra-gold"
       >
         <ArrowLeft size={16} /> Retour aux modeles
       </Link>

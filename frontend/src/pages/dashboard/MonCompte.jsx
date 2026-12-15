@@ -150,7 +150,7 @@ export default function MonCompte() {
     <div className="mx-auto w-full max-w-2xl px-4 py-8">
       <h1 className="mb-6 text-2xl font-bold">{t('account.title')}</h1>
 
-      <div className="card mb-6 p-6">
+      <div className="card mb-6 p-4 sm:p-6">
         <div className="flex flex-wrap items-center gap-2">
           <Crown
             size={20}
@@ -197,7 +197,7 @@ export default function MonCompte() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="card space-y-4 p-6">
+      <form onSubmit={handleSubmit} className="card space-y-4 p-4 sm:p-6">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="firstName" className="label">
@@ -239,14 +239,16 @@ export default function MonCompte() {
             value={form.email}
             onChange={handleChange}
           />
-          <p className="mt-1 text-xs text-celebra-dark/75">
-            {user?.emailVerified ? t('account.emailVerified') : t('account.emailNotVerified')}
+          <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <p className="text-xs text-celebra-dark/75">
+              {user?.emailVerified ? t('account.emailVerified') : t('account.emailNotVerified')}
+            </p>
             {!user?.emailVerified && (
               <button
                 type="button"
                 onClick={handleResendVerification}
                 disabled={sending || cooldown > 0}
-                className="ml-2 font-medium text-celebra-gold hover:underline disabled:cursor-not-allowed disabled:opacity-60"
+                className="btn-outline self-start text-xs"
               >
                 {sending
                   ? t('account.sending')
@@ -255,7 +257,7 @@ export default function MonCompte() {
                     : t('account.resendVerification')}
               </button>
             )}
-          </p>
+          </div>
           {user?.pendingEmail && (
             <p className="mt-1 text-xs text-amber-700">
               {t('account.emailPending', { email: user.pendingEmail })}
@@ -301,7 +303,7 @@ export default function MonCompte() {
         </button>
       </form>
 
-      <form onSubmit={handlePasswordSubmit} className="card mt-6 space-y-4 p-6">
+      <form onSubmit={handlePasswordSubmit} className="card mt-6 space-y-4 p-4 sm:p-6">
         <h2 className="text-lg font-semibold">{t('account.passwordTitle')}</h2>
 
         {passwordError && (

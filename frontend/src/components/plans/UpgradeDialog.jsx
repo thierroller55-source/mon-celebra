@@ -40,10 +40,10 @@ export default function UpgradeDialog({ open, onClose, planRequested = 'event_pa
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-md card p-6 relative">
-        <button className="absolute right-3 top-3" onClick={onClose}><X size={18} /></button>
-        <h2 className="text-lg font-semibold mb-2">Passer au Premium</h2>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-3 sm:items-center sm:p-4">
+      <div className="card relative max-h-[90dvh] w-full max-w-md overflow-y-auto p-5 sm:p-6">
+        <button className="absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-lg" onClick={onClose} aria-label="Fermer"><X size={18} /></button>
+        <h2 className="mb-2 pr-10 text-lg font-semibold">Passer au Premium</h2>
         <p className="text-sm text-celebra-dark/70 mb-4">Indiquez le code de référence à utiliser lors de votre paiement.</p>
         {reference && (
           <div className="mb-3 rounded-lg bg-celebra-gold/10 px-3 py-2 text-sm">

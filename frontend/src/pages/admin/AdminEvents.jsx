@@ -137,7 +137,7 @@ export default function AdminEvents() {
                         <Link
                           to={`/e/${event.slug}`}
                           target="_blank"
-                          className="btn-outline px-2 py-1"
+                          className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0"
                           title="Voir"
                         >
                           <ExternalLink size={15} />
@@ -145,7 +145,7 @@ export default function AdminEvents() {
                       )}
                       <button
                         type="button"
-                        className="btn-outline px-2 py-1 text-red-600"
+                        className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0 text-red-600"
                         title="Supprimer"
                         disabled={busyId === event._id}
                         onClick={() => handleDelete(event)}

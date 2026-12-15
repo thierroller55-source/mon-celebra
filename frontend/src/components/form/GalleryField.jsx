@@ -56,7 +56,7 @@ export default function GalleryField({ value = [], onChange }) {
               <button
                 type="button"
                 onClick={() => onChange(images.filter((_, i) => i !== index))}
-                className="absolute right-1.5 top-1.5 rounded-lg bg-white/90 p-1 text-red-600 shadow hover:bg-white"
+                className="absolute right-0 top-0 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-white/90 text-red-600 shadow hover:bg-white"
                 aria-label="Supprimer"
               >
                 <Trash2 size={14} />

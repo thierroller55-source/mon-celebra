@@ -370,11 +370,11 @@ export default function EventManage() {
         </div>
       )}
 
-      <div className="mb-6 flex gap-2 border-b border-celebra-dark/10">
+      <div className="mb-6 flex flex-wrap gap-2 border-b border-celebra-dark/10">
         <button
           type="button"
           onClick={() => setTab('rsvp')}
-          className={`-mb-px border-b-2 px-4 py-2 text-sm font-medium ${
+          className={`-mb-px inline-flex min-h-[44px] items-center justify-center border-b-2 px-3 py-2.5 text-sm font-medium sm:px-4 ${
             tab === 'rsvp'
               ? 'border-celebra-gold text-celebra-gold'
               : 'border-transparent text-celebra-dark/75'
@@ -386,7 +386,7 @@ export default function EventManage() {
         <button
           type="button"
           onClick={() => setTab('guestbook')}
-          className={`-mb-px border-b-2 px-4 py-2 text-sm font-medium ${
+          className={`-mb-px inline-flex min-h-[44px] items-center justify-center border-b-2 px-3 py-2.5 text-sm font-medium sm:px-4 ${
             tab === 'guestbook'
               ? 'border-celebra-gold text-celebra-gold'
               : 'border-transparent text-celebra-dark/75'
@@ -404,7 +404,7 @@ export default function EventManage() {
 
       {tab === 'rsvp' && (
         <section>
-          <div className="mb-4 grid grid-cols-3 gap-3">
+          <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {[
               { key: 'rsvpYes', label: 'Oui', color: 'text-green-700' },
               { key: 'rsvpMaybe', label: 'Peut-etre', color: 'text-amber-700' },
@@ -451,7 +451,7 @@ export default function EventManage() {
                         <p>{r.email || '-'}</p>
                         {r.phone && <p className="text-xs">{r.phone}</p>}
                       </td>
-                      <td className="max-w-[200px] truncate px-4 py-3 text-celebra-dark/75">
+                      <td className="min-w-[200px] max-w-[260px] break-words px-4 py-3 text-celebra-dark/75">
                         {r.message || '-'}
                       </td>
                       <td className="px-4 py-3 text-celebra-dark/70">{formatDate(r.createdAt)}</td>
@@ -470,7 +470,7 @@ export default function EventManage() {
                           <div className="flex gap-1">
                             <button
                               type="button"
-                              className="btn-outline px-2 py-1 text-green-700"
+                              className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0 text-green-700"
                               title="Accepter"
                               disabled={busyId === r._id}
                               onClick={() => handleRespond(r._id, 'accepted')}
@@ -479,7 +479,7 @@ export default function EventManage() {
                             </button>
                             <button
                               type="button"
-                              className="btn-outline px-2 py-1 text-red-600"
+                              className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0 text-red-600"
                               title="Refuser"
                               disabled={busyId === r._id}
                               onClick={() => handleRespond(r._id, 'declined')}
@@ -506,12 +506,12 @@ export default function EventManage() {
             </p>
           ) : (
             messages.map((msg) => (
-              <article key={msg._id} className="card flex items-start gap-3 p-4">
+              <article key={msg._id} className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-start">
                 {msg.photo?.url && (
                   <img src={msg.photo.url} alt="" className="h-14 w-14 rounded-lg object-cover" />
                 )}
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
+                <div className="w-full min-w-0 sm:flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
                     <p className="font-semibold">{msg.authorName}</p>
                     <span className={`rounded-full px-2 py-0.5 text-xs ${STATUS_STYLES[msg.status]}`}>
                       {msg.status}
@@ -522,11 +522,11 @@ export default function EventManage() {
                   </p>
                   <p className="mt-1 text-xs text-celebra-dark/65">{formatDate(msg.createdAt)}</p>
                 </div>
-                <div className="flex shrink-0 gap-1">
+                <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:shrink-0">
                   {msg.status !== 'approved' && (
                     <button
                       type="button"
-                      className="btn-outline px-2 py-1 text-green-700"
+                      className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0 text-green-700"
                       title="Approuver"
                       disabled={busyId === msg._id}
                       onClick={() => handleModerate(msg._id, 'approved')}
@@ -537,7 +537,7 @@ export default function EventManage() {
                   {msg.status !== 'rejected' && (
                     <button
                       type="button"
-                      className="btn-outline px-2 py-1 text-amber-700"
+                      className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0 text-amber-700"
                       title="Rejeter"
                       disabled={busyId === msg._id}
                       onClick={() => handleModerate(msg._id, 'rejected')}
@@ -547,7 +547,7 @@ export default function EventManage() {
                   )}
                   <button
                     type="button"
-                    className="btn-outline px-2 py-1 text-red-600"
+                    className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0 text-red-600"
                     title="Supprimer"
                     disabled={busyId === msg._id}
                     onClick={() => handleDeleteMessage(msg._id)}

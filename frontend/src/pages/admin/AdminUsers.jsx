@@ -164,7 +164,7 @@ export default function AdminUsers() {
                     <div className="flex justify-end gap-1">
                       <button
                         type="button"
-                        className={`btn-outline px-2 py-1 ${
+                        className={`btn-outline inline-flex h-11 w-11 items-center justify-center p-0 ${
                           isProActive(u) ? 'text-celebra-dark/75' : 'text-celebra-gold'
                         }`}
                         title={isProActive(u) ? 'Repasser en gratuit' : 'Passer en Pro'}
@@ -175,7 +175,7 @@ export default function AdminUsers() {
                       </button>
                       <button
                         type="button"
-                        className={`btn-outline px-2 py-1 ${u.isActive ? 'text-amber-700' : 'text-green-700'}`}
+                        className={`btn-outline inline-flex h-11 w-11 items-center justify-center p-0 ${u.isActive ? 'text-amber-700' : 'text-green-700'}`}
                         title={u.isActive ? 'Bloquer' : 'Reactiver'}
                         disabled={busyId === u._id || u._id === current?._id}
                         onClick={() => handleToggle(u)}
@@ -184,7 +184,7 @@ export default function AdminUsers() {
                       </button>
                       <button
                         type="button"
-                        className="btn-outline px-2 py-1 text-red-600"
+                        className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0 text-red-600"
                         title="Supprimer"
                         disabled={busyId === u._id || u._id === current?._id}
                         onClick={() => handleDelete(u)}

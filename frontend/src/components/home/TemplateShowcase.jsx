@@ -79,10 +79,10 @@ function TemplateCard({ template, lp, duplicate = false }) {
         </span>
       </span>
 
-      <span className="mt-2 block truncate text-xs font-semibold text-celebra-dark">
+      <span className="mt-2 block break-words text-sm font-semibold text-celebra-dark">
         {template.name}
       </span>
-      <span className="mt-0.5 block truncate text-[10px] uppercase tracking-wide text-celebra-dark/55">
+      <span className="mt-0.5 block break-words text-sm uppercase tracking-wide text-celebra-dark/55">
         {template.categorySlug.replace(/-/g, ' ')}
       </span>
     </Link>
@@ -295,17 +295,17 @@ export default function TemplateShowcase() {
           </div>
 
           {!loading && (
-            <div className="flex items-center gap-2">
-              <span className="rounded-full bg-celebra-dark/5 px-3 py-1 text-xs font-medium text-celebra-dark/70">
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <span className="max-w-full break-words rounded-full bg-celebra-dark/5 px-3 py-1 text-sm font-medium text-celebra-dark/70">
                 {orderedTemplates.length} modèles
               </span>
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => scrollByPage(-1)}
                   disabled={!edges.prev}
                   aria-label="Afficher les modèles précédents"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-celebra-dark/15 bg-white/80 text-celebra-dark shadow-sm transition hover:border-celebra-gold/70 hover:text-celebra-gold disabled:cursor-not-allowed disabled:opacity-35"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-celebra-dark/15 bg-white/80 text-celebra-dark shadow-sm transition hover:border-celebra-gold/70 hover:text-celebra-gold disabled:cursor-not-allowed disabled:opacity-35"
                 >
                   <ChevronLeft size={18} />
                 </button>
@@ -314,7 +314,7 @@ export default function TemplateShowcase() {
                   onClick={() => scrollByPage(1)}
                   disabled={!edges.next}
                   aria-label="Afficher les modèles suivants"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-celebra-dark/15 bg-white/80 text-celebra-dark shadow-sm transition hover:border-celebra-gold/70 hover:text-celebra-gold disabled:cursor-not-allowed disabled:opacity-35"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-celebra-dark/15 bg-white/80 text-celebra-dark shadow-sm transition hover:border-celebra-gold/70 hover:text-celebra-gold disabled:cursor-not-allowed disabled:opacity-35"
                 >
                   <ChevronRight size={18} />
                 </button>
@@ -363,7 +363,7 @@ export default function TemplateShowcase() {
         </div>
 
         {!loading && (
-          <p className="text-center text-[11px] text-celebra-dark/55">
+          <p className="text-center text-sm text-celebra-dark/55">
             Faites glisser pour explorer. Le défilement se met en pause au survol.
           </p>
         )}

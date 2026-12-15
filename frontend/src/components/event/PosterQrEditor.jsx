@@ -218,7 +218,7 @@ export default function PosterQrEditor({
           <button
             key={preset.value}
             type="button"
-            className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+            className={`inline-flex min-h-[44px] items-center rounded-lg border px-3 text-sm font-medium transition ${
               current.position === preset.value
                 ? 'border-celebra-gold bg-celebra-gold/10 text-celebra-night'
                 : 'border-celebra-dark/15 text-celebra-dark/75 hover:border-celebra-gold/60'
@@ -230,7 +230,7 @@ export default function PosterQrEditor({
         ))}
         <button
           type="button"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-celebra-dark/15 px-3 py-1.5 text-xs font-medium text-celebra-dark/75 hover:border-celebra-gold/60"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-celebra-dark/15 px-3 text-sm font-medium text-celebra-dark/75 hover:border-celebra-gold/60"
           onClick={() => applyPreset('bottom-right', QR_DEFAULT_SIZE, captionVisible)}
         >
           <RotateCcw size={13} /> {t('poster.restoreRecommended')}
@@ -270,7 +270,7 @@ export default function PosterQrEditor({
               <button
                 type="button"
                 aria-label={t('poster.resizeQr')}
-                className="absolute -bottom-3 -right-3 flex h-11 w-11 items-end justify-end p-2"
+                className="absolute bottom-0 right-0 flex h-11 w-11 items-end justify-end p-2"
                 onPointerDown={(event) => startDrag(event, 'resize')}
               >
                 <span className="block h-3.5 w-3.5 rounded-full border-2 border-white bg-celebra-gold shadow" />

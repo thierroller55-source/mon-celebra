@@ -361,7 +361,7 @@ export default function EventMusic({ src, slug, title }) {
 
       {unavailable && (
         <p
-          className="fixed bottom-4 left-1/2 z-30 -translate-x-1/2 rounded-full bg-celebra-night/90 px-4 py-2 text-xs text-white shadow-lg"
+          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 z-30 w-[calc(100%-1.5rem)] max-w-sm -translate-x-1/2 rounded-full bg-celebra-night/90 px-4 py-2 text-center text-sm text-white shadow-lg"
           role="status"
         >
           {t('music.unavailable')}
@@ -370,7 +370,7 @@ export default function EventMusic({ src, slug, title }) {
 
       {showOpening && !unavailable && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-celebra-night/85 px-6 backdrop-blur-sm">
-          <div className="w-full max-w-sm rounded-3xl bg-celebra-paper p-7 text-center shadow-2xl">
+          <div className="w-full max-w-sm rounded-3xl bg-celebra-paper p-6 text-center shadow-2xl sm:p-7">
             <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-celebra-gold/15 text-celebra-gold">
               <Music size={26} />
             </span>
@@ -392,7 +392,7 @@ export default function EventMusic({ src, slug, title }) {
             </button>
             <button
               type="button"
-              className="mt-3 text-sm text-celebra-dark/75 hover:text-celebra-dark"
+              className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center px-3 text-sm text-celebra-dark/75 hover:text-celebra-dark"
               data-music-skip
               onPointerDown={(event) => {
                 event.stopPropagation();
@@ -421,7 +421,7 @@ export default function EventMusic({ src, slug, title }) {
                 : t('music.mute')
               : t('music.play')
           }
-          className="fixed bottom-4 right-4 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-celebra-night/90 text-white shadow-lg backdrop-blur transition hover:bg-celebra-night"
+          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-[calc(1rem+env(safe-area-inset-right))] z-40 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-celebra-night/90 text-white shadow-lg backdrop-blur transition hover:bg-celebra-night"
         >
           {playing ? (
             soundOff ? (

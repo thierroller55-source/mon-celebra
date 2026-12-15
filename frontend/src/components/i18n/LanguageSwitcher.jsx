@@ -19,15 +19,15 @@ export default function LanguageSwitcher({ className = '', variant = 'light' }) 
 
   return (
     <label
-      className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1.5 ${base} ${className}`}
+      className={`inline-flex h-11 min-w-[44px] shrink-0 items-center gap-1 rounded-lg border px-2 ${base} ${className}`}
     >
-      <Globe size={15} aria-hidden="true" />
+      <Globe size={16} aria-hidden="true" className="shrink-0" />
       <span className="sr-only">{t('common.chooseLanguage')}</span>
       <select
         value={locale}
         onChange={(event) => setLocale(event.target.value)}
         aria-label={t('common.chooseLanguage')}
-        className="cursor-pointer bg-transparent text-sm focus:outline-none"
+        className="min-h-[44px] min-w-[44px] max-w-[4.5rem] cursor-pointer bg-transparent text-sm focus:outline-none sm:max-w-none"
       >
         {locales.map((code) => (
           <option key={code} value={code} lang={code}>

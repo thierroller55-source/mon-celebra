@@ -50,7 +50,7 @@ export default function ImageField({ value, onChange, id, compact = false }) {
           <div className="absolute right-2 top-2 flex gap-2">
             <button
               type="button"
-              className="rounded-lg bg-white/90 p-1.5 text-celebra-night shadow hover:bg-white"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-white/90 text-celebra-night shadow hover:bg-white"
               onClick={() => inputRef.current?.click()}
               aria-label="Remplacer l'image"
             >
@@ -58,7 +58,7 @@ export default function ImageField({ value, onChange, id, compact = false }) {
             </button>
             <button
               type="button"
-              className="rounded-lg bg-white/90 p-1.5 text-red-600 shadow hover:bg-white"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-white/90 text-red-600 shadow hover:bg-white"
               onClick={clear}
               aria-label="Supprimer l'image"
             >

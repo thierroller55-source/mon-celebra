@@ -19,9 +19,9 @@ export default function ThemeToggle({ className = '', variant = 'light' }) {
       aria-label={t('common.toggleTheme')}
       aria-pressed={isDark}
       title={t('common.toggleTheme')}
-      className={`inline-flex items-center justify-center rounded-lg border px-2 py-1.5 ${base} ${className}`}
+      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border ${base} ${className}`}
     >
-      {isDark ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />}
+      {isDark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
     </button>
   );
 }

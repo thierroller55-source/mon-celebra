@@ -7,13 +7,13 @@ export default function PremiumTemplateDialog({ open, template, onClose, onDisco
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-celebra-night/55 p-4">
-      <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-celebra-gold/30 bg-celebra-paper shadow-2xl">
-        <div className="bg-gradient-to-br from-celebra-night to-celebra-dark px-6 pb-8 pt-7 text-white">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-celebra-night/55 p-3 sm:items-center sm:p-4">
+      <div className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-celebra-gold/30 bg-celebra-paper shadow-2xl">
+        <div className="bg-gradient-to-br from-celebra-night to-celebra-dark px-5 pb-8 pt-7 text-white sm:px-6">
           <button
             type="button"
             onClick={onClose}
-            className="absolute right-4 top-4 rounded-full bg-white/10 p-1.5 text-white/80 transition hover:bg-white/20 hover:text-white"
+            className="absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-white"
             aria-label={t('common.close')}
           >
             <X size={18} />

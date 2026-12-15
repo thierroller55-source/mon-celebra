@@ -63,17 +63,17 @@ export default function NotificationBell() {
     <div className="relative shrink-0">
       <button
         type="button"
-        className="relative flex items-center gap-2 rounded-lg border border-celebra-dark/10 px-2.5 py-1.5 text-sm"
+        className="relative inline-flex h-11 min-w-[44px] items-center justify-center gap-2 rounded-lg border border-celebra-dark/10 px-2.5 text-sm"
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="true"
         aria-expanded={open}
       >
-        <Bell size={16} />
-        <span className="hidden text-xs font-medium text-celebra-dark/80 sm:inline">
+        <Bell size={18} />
+        <span className="hidden text-sm font-medium text-celebra-dark/80 sm:inline">
           {t('common.notifications')}
         </span>
         {count > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold text-white">
+          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-semibold text-white">
             {count > 9 ? '9+' : count}
           </span>
         )}
@@ -87,13 +87,13 @@ export default function NotificationBell() {
             className="fixed inset-0 z-40 cursor-default"
             onClick={() => setOpen(false)}
           />
-          <div className="fixed left-3 right-3 top-16 z-50 max-h-[70vh] overflow-y-auto rounded-xl border border-celebra-dark/10 bg-celebra-paper shadow-lg sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 sm:max-w-[calc(100vw-2rem)]">
+          <div className="fixed left-3 right-3 top-[calc(env(safe-area-inset-top)+4rem)] z-50 max-h-[min(70dvh,32rem)] overflow-y-auto overflow-x-hidden rounded-xl border border-celebra-dark/10 bg-celebra-paper shadow-lg sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 sm:max-w-[calc(100dvw-2rem)]">
             <div className="flex items-center justify-between border-b border-celebra-dark/10 px-4 py-2">
               <p className="text-sm font-semibold">{t('common.notifications')}</p>
               {count > 0 && (
                 <button
                   type="button"
-                  className="text-xs font-medium text-celebra-gold hover:underline"
+                  className="inline-flex min-h-[44px] items-center text-sm font-medium text-celebra-gold hover:underline"
                   onClick={handleMarkAll}
                 >
                   {t('common.markAllRead')}

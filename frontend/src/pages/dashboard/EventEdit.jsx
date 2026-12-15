@@ -127,7 +127,7 @@ export default function EventEdit() {
     <div className="mx-auto w-full max-w-3xl">
       <Link
         to={`/dashboard/evenements/${id}`}
-        className="mb-4 inline-flex items-center gap-1 text-sm text-celebra-dark/75 hover:text-celebra-dark"
+        className="mb-4 inline-flex min-h-[44px] items-center gap-1 text-sm text-celebra-dark/75 hover:text-celebra-dark"
       >
         <ArrowLeft size={15} /> Retour au suivi
       </Link>

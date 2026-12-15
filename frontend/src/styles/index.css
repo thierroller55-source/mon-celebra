@@ -17,19 +17,84 @@
     color-scheme: dark;
   }
 
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     background-color: rgb(var(--c-surface));
+    width: 100%;
   }
 
   body {
     @apply bg-celebra-cream text-celebra-dark font-body antialiased;
+    min-height: 100dvh;
+    width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  #root {
+    min-height: 100dvh;
+  }
+
+  img,
+  video,
+  canvas,
+  svg,
+  iframe {
+    max-width: 100%;
+  }
+
+  img,
+  video {
+    height: auto;
   }
 
   h1,
   h2,
   h3 {
     @apply font-heading;
+    overflow-wrap: break-word;
+  }
+
+  p,
+  li,
+  dd,
+  dt,
+  blockquote,
+  figcaption,
+  a,
+  span {
+    overflow-wrap: anywhere;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+
+  /* 16px min: évite le zoom automatique iOS au focus */
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 
   :focus-visible {
@@ -39,7 +104,7 @@
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5
+    @apply inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-lg px-4 py-2.5
       text-sm font-medium transition-colors disabled:cursor-not-allowed
       disabled:opacity-60;
   }
@@ -54,10 +119,10 @@
   }
 
   .input {
-    @apply w-full rounded-lg border border-celebra-dark/20 bg-celebra-paper px-3 py-2.5
-      text-sm text-celebra-dark placeholder:text-celebra-dark/70
+    @apply min-h-[44px] w-full max-w-full min-w-0 rounded-lg border border-celebra-dark/20 bg-celebra-paper px-3 py-2.5
+      text-base text-celebra-dark placeholder:text-celebra-dark/70
       focus:border-celebra-gold focus:outline-none focus:ring-1
-      focus:ring-celebra-gold;
+      focus:ring-celebra-gold sm:text-sm;
   }
 
   .label {
@@ -65,7 +130,7 @@
   }
 
   .card {
-    @apply rounded-xl border border-celebra-dark/15 bg-celebra-paper shadow-sm;
+    @apply min-w-0 rounded-xl border border-celebra-dark/15 bg-celebra-paper shadow-sm;
   }
 }
 
@@ -75,4 +140,20 @@
 
 .dark .leaflet-container {
   background: #1f2937;
+}
+
+.leaflet-control-zoom a {
+  width: 44px !important;
+  height: 44px !important;
+  line-height: 44px !important;
+}
+
+.leaflet-control-attribution {
+  font-size: 14px;
+}
+
+.leaflet-control-attribution a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
 }

@@ -265,7 +265,7 @@ export default function AdminTemplates() {
             </div>
             <button
               type="button"
-              className="btn-outline px-2 py-1"
+              className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0"
               onClick={() => setEditing(null)}
               title="Annuler"
             >
@@ -357,7 +357,7 @@ export default function AdminTemplates() {
               </label>
               <button
                 type="button"
-                className="btn-outline px-2 py-1"
+                className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0"
                 title="Modifier"
                 onClick={() => startEdit(template)}
               >
@@ -365,7 +365,7 @@ export default function AdminTemplates() {
               </button>
               <button
                 type="button"
-                className="btn-outline px-2 py-1 text-red-600"
+                className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0 text-red-600"
                 title="Supprimer"
                 onClick={() => handleDelete(template)}
               >
