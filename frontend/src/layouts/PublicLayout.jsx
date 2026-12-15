@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
@@ -10,6 +10,16 @@ import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import { buildContactMessage, buildWhatsAppUrl } from '../lib/whatsapp.js';
 
 const WHATSAPP_CONTACT_URL = buildWhatsAppUrl(buildContactMessage());
+
+const secondaryNavClass = ({ isActive }) =>
+  `btn-outline min-h-[44px] px-3 ${
+    isActive ? 'border-celebra-gold bg-celebra-gold/15 text-celebra-gold' : ''
+  }`;
+
+const primaryNavClass = ({ isActive }) =>
+  `btn-primary min-h-[44px] px-3 ${
+    isActive ? 'ring-2 ring-celebra-gold ring-offset-2 ring-offset-celebra-paper' : ''
+  }`;
 
 export default function PublicLayout() {
   const { user, logout } = useAuth();
@@ -39,15 +49,15 @@ export default function PublicLayout() {
           </Link>
 
           <nav className="flex min-w-0 flex-wrap items-center justify-end gap-1.5 sm:gap-2" aria-label={t('common.dashboard')}>
-            <Link to={lp('/tarifs')} className="btn-outline min-h-[44px] px-3">
+            <NavLink to={lp('/tarifs')} className={secondaryNavClass}>
               Tarifs
-            </Link>
+            </NavLink>
             {user ? (
               <>
-                <Link to={lp('/dashboard')} className="btn-primary min-h-[44px] px-3">
+                <NavLink to={lp('/dashboard')} className={primaryNavClass}>
                   <span className="hidden sm:inline">{t('common.mySpace')}</span>
                   <span className="sm:hidden">Espace</span>
-                </Link>
+                </NavLink>
                 <button
                   type="button"
                   className="btn-outline min-h-[44px] px-2 sm:px-3"
@@ -60,15 +70,9 @@ export default function PublicLayout() {
                 </button>
               </>
             ) : (
-              <>
-                <Link to={lp('/dashboard')} className="btn-primary min-h-[44px] px-3">
-                  <span className="hidden sm:inline">{t('common.createEvent')}</span>
-                  <span className="sm:hidden">Créer</span>
-                </Link>
-                <Link to={lp('/connexion')} className="btn-outline min-h-[44px] px-3">
-                  {t('common.login')}
-                </Link>
-              </>
+              <NavLink to={lp('/connexion')} className={primaryNavClass}>
+                {t('common.login')}
+              </NavLink>
             )}
             <a
               href={WHATSAPP_CONTACT_URL}
