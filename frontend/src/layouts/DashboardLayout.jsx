@@ -99,23 +99,16 @@ export default function DashboardLayout() {
               <NotificationBell />
               <LanguageSwitcher />
               <ThemeToggle />
-              {user?.role === 'admin' ? (
-                <button
-                  type="button"
-                  onClick={() => setConfirmingLogout(true)}
-                  className="btn-outline min-h-[44px] px-2 sm:px-3"
-                  aria-label={t('common.logout')}
-                  title={t('common.logout')}
-                >
-                  <LogOut size={16} />
-                  <span className="hidden sm:inline">{t('common.logout')}</span>
-                </button>
-              ) : (
-                <Link to={lp('/')} className="btn-outline min-h-[44px] px-2 sm:px-3" aria-label={t('common.home')} title={t('common.home')}>
-                  <Home size={16} />
-                  <span className="hidden sm:inline">{t('common.home')}</span>
-                </Link>
-              )}
+              <button
+                type="button"
+                onClick={() => setConfirmingLogout(true)}
+                className="btn-outline min-h-[44px] px-2 text-red-600 sm:px-3"
+                aria-label={t('common.logout')}
+                title={t('common.logout')}
+              >
+                <LogOut size={16} />
+                <span className="hidden sm:inline">{t('common.logout')}</span>
+              </button>
             </div>
           </div>
           <p className="break-words px-3 pb-2 text-sm text-celebra-dark/70 md:hidden">

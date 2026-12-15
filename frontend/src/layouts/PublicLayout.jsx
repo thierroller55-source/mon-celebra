@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Outlet, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { LogOut } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
 import { useLocalePath } from '../context/LocaleContext.jsx';
 import LanguageSwitcher from '../components/i18n/LanguageSwitcher.jsx';
@@ -38,7 +39,7 @@ export default function PublicLayout() {
           </Link>
 
           <nav className="flex min-w-0 flex-wrap items-center justify-end gap-1.5 sm:gap-2" aria-label={t('common.dashboard')}>
-            <Link to={lp('/tarifs')} className="btn-outline hidden min-h-[44px] px-3 md:inline-flex">
+            <Link to={lp('/tarifs')} className="btn-outline min-h-[44px] px-3">
               Tarifs
             </Link>
             {user ? (
@@ -49,10 +50,13 @@ export default function PublicLayout() {
                 </Link>
                 <button
                   type="button"
-                  className="btn-outline hidden min-h-[44px] px-3 md:inline-flex"
+                  className="btn-outline min-h-[44px] px-2 sm:px-3"
                   onClick={() => setConfirmingLogout(true)}
+                  aria-label={t('common.logout')}
+                  title={t('common.logout')}
                 >
-                  {t('common.logout')}
+                  <LogOut size={16} />
+                  <span className="hidden sm:inline">{t('common.logout')}</span>
                 </button>
               </>
             ) : (
@@ -94,9 +98,6 @@ export default function PublicLayout() {
             <p>&copy; {new Date().getFullYear()} {t('common.appName')} — {t('common.footerTagline')}</p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <Link to={lp('/tarifs')} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-celebra-dark/80 hover:text-celebra-gold hover:underline md:hidden">
-              Tarifs
-            </Link>
             <a
               href={WHATSAPP_CONTACT_URL}
               target="_blank"
