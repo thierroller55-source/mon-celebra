@@ -7,6 +7,7 @@ export const authService = {
   refresh: () => api.post('/auth/refresh').then((r) => r.data.data),
   logout: () => api.post('/auth/logout').then((r) => r.data),
   me: () => api.get('/users/me').then((r) => r.data.data),
+  oauthProviders: () => api.get('/auth/oauth/providers').then((r) => r.data.data),
   forgotPassword: (email) =>
     api.post('/auth/forgot-password', { email }).then((r) => r.data),
   resetPassword: (token, password) =>

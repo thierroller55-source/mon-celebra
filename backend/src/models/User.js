@@ -19,6 +19,9 @@ const userSchema = new mongoose.Schema(
     pendingEmail: { type: String, lowercase: true, trim: true },
     passwordHash: { type: String, required: true, select: false },
     phone: { type: String, trim: true, maxlength: 30 },
+    phoneDigits: { type: String, index: true },
+    googleId: { type: String, unique: true, sparse: true, index: true },
+    appleId: { type: String, unique: true, sparse: true, index: true },
     role: { type: String, enum: Object.values(ROLES), default: ROLES.USER },
     plan: { type: String, enum: USER_PLAN_IDS, default: USER_PLANS.FREE, index: true },
     proUntil: { type: Date, default: null },
@@ -45,17 +48,25 @@ userSchema.virtual('fullName').get(function fullName() {
   return `${this.firstName} ${this.lastName}`.trim();
 });
 
+userSchema.pre('validate', function setPhoneDigits(next) {
+  this.phoneDigits = this.phone ? String(this.phone).replace(/\D/g, '') : undefined;
+  next();
+});
+
 userSchema.statics.hashPassword = function hashPassword(password) {
   return bcrypt.hash(password, 12);
 };
 
 userSchema.methods.comparePassword = function comparePassword(password) {
+  if (!this.passwordHash) return false;
   return bcrypt.compare(password, this.passwordHash);
 };
 
 userSchema.methods.toJSON = function toJSON() {
   const obj = this.toObject({ virtuals: true });
   delete obj.passwordHash;
+  delete obj.googleId;
+  delete obj.appleId;
   delete obj.resetTokenHash;
   delete obj.resetTokenExpiresAt;
   delete obj.emailVerificationTokenHash;

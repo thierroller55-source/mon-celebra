@@ -22,9 +22,9 @@ export function signAccessToken(user) {
   );
 }
 
-export function signRefreshToken(user) {
+export function signRefreshToken(user, { remember = true } = {}) {
   return jwt.sign(
-    { sub: String(user._id), role: user.role, type: 'refresh' },
+    { sub: String(user._id), role: user.role, type: 'refresh', remember },
     env.REFRESH_TOKEN_SECRET,
     { expiresIn: env.REFRESH_TOKEN_EXPIRES_IN },
   );
@@ -43,18 +43,25 @@ export function verifyRefreshToken(token) {
  * COOKIE_SAMESITE=none reste disponible si le front et l'API sont servis sur
  * des domaines totalement distincts sans proxy.
  */
-function refreshCookieOptions() {
-  return {
+function refreshCookieOptions({ remember = true } = {}) {
+  const options = {
     httpOnly: true,
     secure: env.isProduction,
     sameSite: env.COOKIE_SAMESITE || 'lax',
     path: '/',
-    maxAge: parseDuration(env.REFRESH_TOKEN_EXPIRES_IN, 30 * 86_400_000),
   };
+  if (remember) {
+    options.maxAge = parseDuration(env.REFRESH_TOKEN_EXPIRES_IN, 30 * 86_400_000);
+  }
+  return options;
 }
 
-export function setRefreshCookie(res, user) {
-  res.cookie(REFRESH_COOKIE, signRefreshToken(user), refreshCookieOptions());
+export function setRefreshCookie(res, user, { remember = true } = {}) {
+  res.cookie(
+    REFRESH_COOKIE,
+    signRefreshToken(user, { remember }),
+    refreshCookieOptions({ remember }),
+  );
 }
 
 export function clearRefreshCookie(res) {

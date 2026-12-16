@@ -21,6 +21,13 @@ import {
   verifyEmail,
   resendVerification,
 } from '../controllers/auth.controller.js';
+import {
+  appleCallback,
+  appleStart,
+  googleCallback,
+  googleStart,
+  oauthProviders,
+} from '../controllers/oauth.controller.js';
 
 const router = Router();
 
@@ -38,5 +45,11 @@ router.post('/reset-password/:token', authLimiter, validate(resetPasswordSchema)
 // Verification d'adresse email.
 router.post('/verify-email', authLimiter, validate(verifyEmailSchema), verifyEmail);
 router.post('/resend-verification', authLimiter, verifyToken, resendVerification);
+
+router.get('/oauth/providers', oauthProviders);
+router.get('/google', authLimiter, googleStart);
+router.get('/google/callback', googleCallback);
+router.get('/apple', authLimiter, appleStart);
+router.post('/apple/callback', appleCallback);
 
 export default router;

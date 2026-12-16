@@ -10,6 +10,8 @@ export default function PasswordField({
   autoComplete = 'current-password',
   placeholder = '',
   required = false,
+  icon = null,
+  inputClassName = '',
   children,
 }) {
   const [visible, setVisible] = useState(false);
@@ -20,6 +22,14 @@ export default function PasswordField({
         {label}
       </label>
       <div className="relative">
+        {icon && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 flex w-11 items-center justify-center text-slate-400"
+          >
+            {icon}
+          </span>
+        )}
         <input
           id={id}
           name={name}
@@ -27,7 +37,7 @@ export default function PasswordField({
           autoComplete={autoComplete}
           placeholder={placeholder}
           required={required}
-          className="input pr-11"
+          className={`input pr-11 ${icon ? 'pl-11' : ''} ${inputClassName}`.trim()}
           value={value}
           onChange={onChange}
         />

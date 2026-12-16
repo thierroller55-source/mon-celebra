@@ -11,6 +11,7 @@ export default {
           cream: 'rgb(var(--c-surface) / <alpha-value>)',
           paper: 'rgb(var(--c-paper) / <alpha-value>)',
           night: '#1F2937',
+          green: '#159447',
         },
       },
       fontFamily: {

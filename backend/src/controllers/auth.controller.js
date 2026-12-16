@@ -21,6 +21,25 @@ function authPayload(user) {
   return { user: user.toJSON(), accessToken: signAccessToken(user) };
 }
 
+function findUserByIdentifier(identifier) {
+  const value = String(identifier || '').trim();
+  if (value.includes('@')) {
+    return User.findOne({ email: value.toLowerCase() }).select('+passwordHash');
+  }
+
+  const digits = value.replace(/\D/g, '');
+  if (digits.length < 6 || digits.length > 15) return null;
+
+  const spaced = digits.split('').join('[^0-9]*');
+  return User.findOne({
+    $or: [
+      { phone: value },
+      { phoneDigits: digits },
+      { phone: new RegExp(`^[^0-9]*${spaced}[^0-9]*$`) },
+    ],
+  }).select('+passwordHash');
+}
+
 /**
  * Genere un token de verification et envoie l'email correspondant.
  * N'echoue jamais la requete appelante (l'email est best-effort).
@@ -102,13 +121,14 @@ export const signup = asyncHandler(async (req, res) => {
 });
 
 export const login = asyncHandler(async (req, res) => {
-  const { email, password } = req.body;
+  const { password, remember } = req.body;
+  const identifier = req.body.identifier || req.body.email;
 
-  const user = await User.findOne({ email }).select('+passwordHash');
+  const user = await findUserByIdentifier(identifier);
   const validPassword = user ? await user.comparePassword(password) : false;
 
   if (!user || !validPassword) {
-    throw ApiError.unauthorized('Email ou mot de passe incorrect.', 'INVALID_CREDENTIALS');
+    throw ApiError.unauthorized('Identifiant ou mot de passe incorrect.', 'INVALID_CREDENTIALS');
   }
   if (!user.isActive) {
     throw ApiError.forbidden('Ce compte est desactive.', 'ACCOUNT_DISABLED');
@@ -123,7 +143,7 @@ export const login = asyncHandler(async (req, res) => {
   user.lastLoginAt = new Date();
   await user.save({ validateBeforeSave: false });
 
-  setRefreshCookie(res, user);
+  setRefreshCookie(res, user, { remember: remember !== false });
   res.json({ success: true, data: authPayload(user) });
 });
 
@@ -155,7 +175,7 @@ export const refresh = asyncHandler(async (req, res) => {
     );
   }
 
-  setRefreshCookie(res, user);
+  setRefreshCookie(res, user, { remember: payload.remember !== false });
   res.json({ success: true, data: { user: user.toJSON(), accessToken: signAccessToken(user) } });
 });
 

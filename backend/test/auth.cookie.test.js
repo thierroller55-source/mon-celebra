@@ -42,6 +42,18 @@ test('cookie refresh : httpOnly, secure, SameSite=Lax, Path=/, 30 jours', () => 
   assert.equal(options.maxAge, 30 * 24 * 60 * 60 * 1000);
 });
 
+test('cookie refresh : sans "se souvenir" il devient un cookie de session', () => {
+  const res = fakeRes();
+  setRefreshCookie(res, user, { remember: false });
+
+  const [, , , options] = res.calls[0];
+  assert.equal(options.httpOnly, true);
+  assert.equal(options.secure, true);
+  assert.equal(options.sameSite, 'lax');
+  assert.equal(options.path, '/');
+  assert.equal(options.maxAge, undefined);
+});
+
 test('logout : efface le cookie sur le chemin courant ET l\'ancien chemin', () => {
   const res = fakeRes();
   clearRefreshCookie(res);

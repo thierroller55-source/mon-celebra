@@ -32,10 +32,17 @@ export const registerSchema = z.object({
   phone: z.string().trim().max(30).optional(),
 });
 
-export const loginSchema = z.object({
-  email,
-  password: z.string({ required_error: 'Le mot de passe est obligatoire.' }).min(1),
-});
+export const loginSchema = z
+  .object({
+    email: email.optional(),
+    identifier: z.string().trim().min(1, "L'email ou le telephone est obligatoire.").max(120).optional(),
+    password: z.string({ required_error: 'Le mot de passe est obligatoire.' }).min(1),
+    remember: z.boolean().optional(),
+  })
+  .refine((data) => Boolean(data.email || data.identifier), {
+    message: "L'email ou le telephone est obligatoire.",
+    path: ['identifier'],
+  });
 
 export const forgotPasswordSchema = z.object({ email });
 
