@@ -41,11 +41,6 @@ const schema = z.object({
   GOOGLE_CLIENT_ID: optionalString,
   GOOGLE_CLIENT_SECRET: optionalString,
   GOOGLE_REDIRECT_URI: optionalString,
-  APPLE_CLIENT_ID: optionalString,
-  APPLE_REDIRECT_URI: optionalString,
-  APPLE_TEAM_ID: optionalString,
-  APPLE_KEY_ID: optionalString,
-  APPLE_PRIVATE_KEY: optionalString,
 }).superRefine((data, ctx) => {
   const cloudinaryVars = [
     data.CLOUDINARY_CLOUD_NAME,
@@ -122,15 +117,6 @@ export const env = {
       clientSecret: parsed.data.GOOGLE_CLIENT_SECRET || null,
       redirectUri:
         parsed.data.GOOGLE_REDIRECT_URI || `${clientUrl}/api/auth/google/callback`,
-    },
-    apple: {
-      enabled: Boolean(parsed.data.APPLE_CLIENT_ID),
-      clientId: parsed.data.APPLE_CLIENT_ID || null,
-      teamId: parsed.data.APPLE_TEAM_ID || null,
-      keyId: parsed.data.APPLE_KEY_ID || null,
-      privateKey: parsed.data.APPLE_PRIVATE_KEY || null,
-      redirectUri:
-        parsed.data.APPLE_REDIRECT_URI || `${clientUrl}/api/auth/apple/callback`,
     },
   },
 };

@@ -6,9 +6,6 @@ import { ApiError } from '../utils/ApiError.js';
 const GOOGLE_AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const GOOGLE_JWKS_URL = 'https://www.googleapis.com/oauth2/v3/certs';
-const APPLE_AUTH_URL = 'https://appleid.apple.com/auth/authorize';
-const APPLE_TOKEN_URL = 'https://appleid.apple.com/auth/token';
-const APPLE_JWKS_URL = 'https://appleid.apple.com/auth/keys';
 const STATE_TTL_MS = 10 * 60 * 1000;
 const JWKS_TTL_MS = 10 * 60 * 1000;
 
@@ -64,18 +61,6 @@ export function googleAuthUrl(state) {
     prompt: 'select_account',
   });
   return `${GOOGLE_AUTH_URL}?${params}`;
-}
-
-export function appleAuthUrl(state) {
-  const params = new URLSearchParams({
-    client_id: env.oauth.apple.clientId,
-    redirect_uri: env.oauth.apple.redirectUri,
-    response_type: 'code',
-    scope: 'name email',
-    state,
-    response_mode: 'form_post',
-  });
-  return `${APPLE_AUTH_URL}?${params}`;
 }
 
 async function fetchJson(url, options = {}) {
@@ -154,14 +139,6 @@ export async function verifyGoogleIdToken(idToken) {
   });
 }
 
-export async function verifyAppleIdToken(idToken) {
-  return verifyIdToken(idToken, {
-    audience: env.oauth.apple.clientId,
-    issuers: ['https://appleid.apple.com'],
-    jwksUrl: APPLE_JWKS_URL,
-  });
-}
-
 export async function exchangeGoogleCode(code) {
   const body = await fetchJson(GOOGLE_TOKEN_URL, {
     method: 'POST',
@@ -171,46 +148,6 @@ export async function exchangeGoogleCode(code) {
       client_id: env.oauth.google.clientId,
       client_secret: env.oauth.google.clientSecret,
       redirect_uri: env.oauth.google.redirectUri,
-      grant_type: 'authorization_code',
-    }),
-  });
-  if (!body.id_token) {
-    throw ApiError.unauthorized('Jeton OAuth absent.', 'OAUTH_MISSING_TOKEN');
-  }
-  return body;
-}
-
-function appleClientSecret() {
-  const { teamId, keyId, privateKey, clientId } = env.oauth.apple;
-  if (!teamId || !keyId || !privateKey) {
-    throw ApiError.serviceUnavailable(
-      'La connexion Apple n\'est pas entitle configuree.',
-      'APPLE_NOT_CONFIGURED',
-    );
-  }
-  const now = Math.floor(Date.now() / 1000);
-  return jwt.sign(
-    {
-      iss: teamId,
-      iat: now,
-      exp: now + 5 * 60,
-      aud: 'https://appleid.apple.com',
-      sub: clientId,
-    },
-    privateKey.replace(/\\n/g, '\n'),
-    { algorithm: 'ES256', keyid: keyId },
-  );
-}
-
-export async function exchangeAppleCode(code) {
-  const body = await fetchJson(APPLE_TOKEN_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      code,
-      client_id: env.oauth.apple.clientId,
-      client_secret: appleClientSecret(),
-      redirect_uri: env.oauth.apple.redirectUri,
       grant_type: 'authorization_code',
     }),
   });

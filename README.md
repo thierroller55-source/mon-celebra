@@ -55,4 +55,5 @@ npm run dev
 
 ## Documentation
 
-Voir [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) pour l'architecture complète, l'arborescence et le schéma de base de données.
+- Voir [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) pour l'architecture complète, l'arborescence et le schéma de base de données.
+- Voir [`docs/OAUTH.md`](docs/OAUTH.md) pour activer la connexion Google en production.

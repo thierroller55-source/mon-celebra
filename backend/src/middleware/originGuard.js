@@ -12,20 +12,6 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 export function originGuard(req, res, next) {
   if (SAFE_METHODS.has(req.method)) return next();
 
-  if (req.method === 'POST' && req.originalUrl.startsWith('/api/auth/apple/callback')) {
-    const origin = req.headers.origin;
-    if (!origin) return next();
-    try {
-      if (new URL(origin).hostname === 'appleid.apple.com') return next();
-    } catch {
-      return res.status(403).json({
-        success: false,
-        message: 'Origine non autorisee.',
-        code: 'ORIGIN_DENIED',
-      });
-    }
-  }
-
   const origin = req.headers.origin;
   if (!origin) return next();
 

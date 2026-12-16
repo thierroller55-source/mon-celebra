@@ -21,7 +21,6 @@ const userSchema = new mongoose.Schema(
     phone: { type: String, trim: true, maxlength: 30 },
     phoneDigits: { type: String, index: true },
     googleId: { type: String, unique: true, sparse: true, index: true },
-    appleId: { type: String, unique: true, sparse: true, index: true },
     role: { type: String, enum: Object.values(ROLES), default: ROLES.USER },
     plan: { type: String, enum: USER_PLAN_IDS, default: USER_PLANS.FREE, index: true },
     proUntil: { type: Date, default: null },
@@ -66,7 +65,6 @@ userSchema.methods.toJSON = function toJSON() {
   const obj = this.toObject({ virtuals: true });
   delete obj.passwordHash;
   delete obj.googleId;
-  delete obj.appleId;
   delete obj.resetTokenHash;
   delete obj.resetTokenExpiresAt;
   delete obj.emailVerificationTokenHash;

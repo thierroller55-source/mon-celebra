@@ -22,22 +22,14 @@ function GoogleIcon() {
   );
 }
 
-function AppleIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="currentColor">
-      <path d="M17.05 12.54c-.02-2.26 1.85-3.35 1.94-3.4-1.06-1.55-2.71-1.76-3.3-1.78-1.4-.14-2.74.82-3.45.82-.71 0-1.8-.8-2.97-.78-1.53.02-2.94.89-3.73 2.25-1.59 2.76-.41 6.85 1.14 9.09.76 1.1 1.66 2.33 2.84 2.29 1.14-.05 1.57-.74 2.95-.74 1.37 0 1.76.74 2.96.72 1.22-.02 2-1.11 2.75-2.22.86-1.26 1.22-2.49 1.24-2.55-.03-.01-2.37-.91-2.39-3.61zM14.87 5.9c.63-.76 1.05-1.82.94-2.87-.9.04-2 .6-2.65 1.36-.58.67-1.09 1.75-.95 2.78 1 .08 2.03-.51 2.66-1.27z" />
-    </svg>
-  );
-}
 
 function oauthMessage(code) {
   if (code === 'GOOGLE_DENIED') return 'Connexion Google annulee.';
-  if (code === 'APPLE_DENIED') return 'Connexion Apple annulee.';
   if (code === 'GOOGLE_EMAIL_UNVERIFIED') return 'Votre email Google doit etre verifie.';
   if (code === 'OAUTH_INVALID_STATE' || code === 'OAUTH_EXPIRED_STATE') {
     return 'La demande de connexion a expire. Veuillez reessayer.';
   }
-  if (code === 'GOOGLE_NOT_CONFIGURED' || code === 'APPLE_NOT_CONFIGURED') {
+  if (code === 'GOOGLE_NOT_CONFIGURED') {
     return 'Ce mode de connexion n\'est pas encore disponible.';
   }
   return 'La connexion a echoue. Veuillez reessayer.';
@@ -56,7 +48,7 @@ export default function Login() {
   const accountRequired = searchParams.get('reason') === 'account-required';
   const oauthError = searchParams.get('oauth_error');
   const [form, setForm] = useState({ identifier: '', password: '', remember: false });
-  const [providers, setProviders] = useState({ google: false, apple: false });
+  const [googleEnabled, setGoogleEnabled] = useState(false);
   const [error, setError] = useState(oauthError ? oauthMessage(oauthError) : '');
   const [submitting, setSubmitting] = useState(false);
 
@@ -65,10 +57,10 @@ export default function Login() {
     authService
       .oauthProviders()
       .then((data) => {
-        if (active) setProviders(data);
+        if (active) setGoogleEnabled(Boolean(data?.google));
       })
       .catch(() => {
-        if (active) setProviders({ google: false, apple: false });
+        if (active) setGoogleEnabled(false);
       });
     return () => {
       active = false;
@@ -122,9 +114,9 @@ export default function Login() {
     }
   };
 
-  const startOAuth = (provider) => {
-    if (!providers[provider]) {
-      setError('Ce mode de connexion n\'est pas encore disponible.');
+  const startGoogle = () => {
+    if (!googleEnabled) {
+      setError('La connexion Google n\'est pas encore disponible.');
       return;
     }
     setError('');
@@ -132,7 +124,7 @@ export default function Login() {
       redirect: redirect || lp('/dashboard'),
       remember: String(form.remember),
     });
-    window.location.assign(`${API_BASE}/auth/${provider}?${params.toString()}`);
+    window.location.assign(`${API_BASE}/auth/google?${params.toString()}`);
   };
 
   const signupParams = new URLSearchParams();
@@ -170,25 +162,14 @@ export default function Login() {
         <div className="space-y-3">
           <button
             type="button"
-            onClick={() => startOAuth('google')}
-            disabled={!providers.google}
-            aria-disabled={!providers.google}
-            title={providers.google ? 'Continuer avec Google' : 'Google OAuth non configure'}
+            onClick={startGoogle}
+            disabled={!googleEnabled}
+            aria-disabled={!googleEnabled}
+            title={googleEnabled ? 'Continuer avec Google' : 'Connexion Google non configuree'}
             className="flex min-h-[48px] w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-celebra-green disabled:cursor-not-allowed disabled:opacity-50"
           >
             <GoogleIcon />
             Continuer avec Google
-          </button>
-          <button
-            type="button"
-            onClick={() => startOAuth('apple')}
-            disabled={!providers.apple}
-            aria-disabled={!providers.apple}
-            title={providers.apple ? 'Continuer avec Apple' : 'Apple OAuth non configure'}
-            className="flex min-h-[48px] w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-celebra-green disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <AppleIcon />
-            Continuer avec Apple
           </button>
         </div>
 
