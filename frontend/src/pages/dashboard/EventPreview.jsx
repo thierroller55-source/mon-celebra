@@ -46,7 +46,7 @@ export default function EventPreview() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center gap-2 py-24 text-celebra-dark/75">
+      <div className="flex items-center justify-center gap-2 py-24 text-muted">
         <Loader2 className="animate-spin" size={20} />
         Chargement de l&apos;apercu...
       </div>
@@ -56,7 +56,7 @@ export default function EventPreview() {
   if (error || !event) {
     return (
       <div className="mx-auto w-full max-w-3xl">
-        <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p role="alert" className="rounded-card border border-danger/30 bg-danger/10 px-4 py-3 text-base text-danger">
           {error || 'Evenement introuvable.'}
         </p>
         <Link to="/dashboard" className="btn-outline mt-4">
@@ -67,9 +67,9 @@ export default function EventPreview() {
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-celebra-dark/10 bg-celebra-paper">
-      <div className="flex items-center justify-between gap-3 border-b border-celebra-dark/10 bg-celebra-cream/60 px-4 py-3">
-        <span className="inline-flex items-center gap-2 text-sm font-medium text-celebra-dark/70">
+    <div className="overflow-hidden rounded-card border border-line bg-surface/85 shadow-card backdrop-blur-glass">
+      <div className="flex items-center justify-between gap-3 border-b border-line bg-surface-solid/60 px-4 py-3">
+        <span className="inline-flex items-center gap-2 text-sm font-medium text-muted">
           <Eye size={16} /> Apercu
         </span>
         <Link to={`/dashboard/evenements/${id}`} className="btn-outline">
@@ -78,8 +78,8 @@ export default function EventPreview() {
       </div>
 
       {event.mainImage?.url && (
-        <div className="border-b border-celebra-dark/10 px-4 py-4">
-          <h2 className="mb-3 text-sm font-semibold text-celebra-dark/70">
+        <div className="border-b border-line px-4 py-4">
+          <h2 className="mb-3 text-sm font-semibold text-muted">
             Affiche avec QR code
           </h2>
           <div className="max-w-md">

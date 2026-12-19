@@ -24,11 +24,11 @@ function round(value) {
 
 function QrPlaceholder() {
   return (
-    <div className="grid h-full w-full grid-cols-5 gap-[1px] bg-white p-[8%]" aria-hidden="true">
+    <div className="grid h-full w-full grid-cols-5 gap-[1px] bg-surface-solid p-[8%]" aria-hidden="true">
       {Array.from({ length: 25 }).map((_, index) => (
         <span
           key={index}
-          className={(index * 7 + Math.floor(index / 5) * 3) % 5 < 2 ? 'bg-celebra-night' : 'bg-white'}
+          className={(index * 7 + Math.floor(index / 5) * 3) % 5 < 2 ? 'bg-ink' : 'bg-paper'}
         />
       ))}
     </div>
@@ -218,10 +218,10 @@ export default function PosterQrEditor({
           <button
             key={preset.value}
             type="button"
-            className={`inline-flex min-h-[44px] items-center rounded-lg border px-3 text-sm font-medium transition ${
+            className={`inline-flex min-h-[44px] items-center rounded-xl border px-3 text-sm font-semibold transition ${
               current.position === preset.value
-                ? 'border-celebra-gold bg-celebra-gold/10 text-celebra-night'
-                : 'border-celebra-dark/15 text-celebra-dark/75 hover:border-celebra-gold/60'
+                ? 'border-gold bg-gold/10 text-ink'
+                : 'border-line text-muted hover:border-gold/50 hover:text-ink'
             }`}
             onClick={() => applyPreset(preset.value)}
           >
@@ -230,14 +230,14 @@ export default function PosterQrEditor({
         ))}
         <button
           type="button"
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-celebra-dark/15 px-3 text-sm font-medium text-celebra-dark/75 hover:border-celebra-gold/60"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-line px-3 text-sm font-semibold text-muted hover:border-gold/50 hover:text-ink"
           onClick={() => applyPreset('bottom-right', QR_DEFAULT_SIZE, captionVisible)}
         >
           <RotateCcw size={13} /> {t('poster.restoreRecommended')}
         </button>
       </div>
 
-      <div className="relative overflow-hidden rounded-xl border border-celebra-dark/15 bg-celebra-dark/5">
+      <div className="relative overflow-hidden rounded-card border border-line bg-paper/50">
         <img
           ref={imageRef}
           src={src}
@@ -260,8 +260,8 @@ export default function PosterQrEditor({
               role="button"
               tabIndex={0}
               aria-label={t('poster.dragQr')}
-              className={`relative aspect-square cursor-move rounded-[4px] border-[3px] border-white bg-white shadow-[0_2px_14px_rgba(0,0,0,0.35)] outline-none transition focus-visible:ring-2 focus-visible:ring-celebra-gold ${
-                dragging ? 'ring-2 ring-celebra-gold' : ''
+              className={`relative aspect-square cursor-move rounded-[4px] border-[3px] border-white bg-paper shadow-glass outline-none transition focus-visible:ring-2 focus-visible:ring-gold ${
+                dragging ? 'ring-2 ring-gold' : ''
               }`}
               onPointerDown={(event) => startDrag(event, 'move')}
               onKeyDown={handleKeyDown}
@@ -273,11 +273,11 @@ export default function PosterQrEditor({
                 className="absolute bottom-0 right-0 flex h-11 w-11 items-end justify-end p-2"
                 onPointerDown={(event) => startDrag(event, 'resize')}
               >
-                <span className="block h-3.5 w-3.5 rounded-full border-2 border-white bg-celebra-gold shadow" />
+                <span className="block h-3.5 w-3.5 rounded-full border-2 border-paper bg-gold shadow" />
               </button>
             </div>
             {captionVisible && (
-              <p className="mt-1 rounded bg-white/90 px-1 py-0.5 text-center text-[9px] font-semibold leading-tight text-celebra-night shadow-sm">
+              <p className="mt-1 rounded bg-paper/95 px-1 py-0.5 text-center text-[9px] font-semibold leading-tight text-ink shadow-sm">
                 {caption}
               </p>
             )}
@@ -286,24 +286,25 @@ export default function PosterQrEditor({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <label className="flex items-center gap-2 text-sm text-celebra-dark/80">
+        <label className="inline-flex min-h-[44px] items-center gap-2 text-sm text-muted">
           <input
             type="checkbox"
+            className="h-11 w-11 shrink-0 cursor-pointer accent-[var(--gold)]"
             checked={captionVisible}
             onChange={(event) => toggleCaption(event.target.checked)}
           />
           {t('poster.captionToggle')}
         </label>
-        <span className="text-xs text-celebra-dark/70">{t('poster.dragHint')}</span>
+        <span className="text-xs text-muted">{t('poster.dragHint')}</span>
       </div>
 
       {customWarning && (
-        <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+        <p className="rounded-card border border-gold/25 bg-gold/10 px-3 py-2 text-sm text-ink">
           {t('poster.overlapWarning')}
         </p>
       )}
       {smallWarning && (
-        <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+        <p className="rounded-card border border-gold/25 bg-gold/10 px-3 py-2 text-sm text-ink">
           {t('poster.smallWarning')}
         </p>
       )}

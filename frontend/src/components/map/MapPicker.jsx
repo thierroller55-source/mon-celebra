@@ -62,7 +62,7 @@ export default function MapPicker({ latitude, longitude, onChange, className = '
       <button
         type="button"
         onClick={() => setMode((m) => (m === 'plan' ? 'satellite' : 'plan'))}
-        className="absolute right-3 top-3 z-[500] inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-celebra-dark/10 bg-celebra-paper px-3 text-sm font-semibold text-celebra-dark shadow-sm hover:bg-celebra-paper"
+        className="absolute right-3 top-3 z-[500] inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-sm font-semibold text-ink shadow-sm hover:bg-surface"
         title="Basculer Plan / Satellite"
       >
         <Layers size={14} />

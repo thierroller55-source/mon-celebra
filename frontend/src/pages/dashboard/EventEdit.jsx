@@ -103,7 +103,7 @@ export default function EventEdit() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center gap-2 py-24 text-celebra-dark/75">
+      <div className="flex items-center justify-center gap-2 py-24 text-muted">
         <Loader2 className="animate-spin" size={20} />
         Chargement...
       </div>
@@ -113,7 +113,7 @@ export default function EventEdit() {
   if (error && !event) {
     return (
       <div className="mx-auto w-full max-w-3xl">
-        <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p role="alert" className="rounded-card border border-danger/30 bg-danger/10 px-4 py-3 text-base text-danger">
           {error}
         </p>
         <Link to="/dashboard" className="btn-outline mt-4">
@@ -127,15 +127,15 @@ export default function EventEdit() {
     <div className="mx-auto w-full max-w-3xl">
       <Link
         to={`/dashboard/evenements/${id}`}
-        className="mb-4 inline-flex min-h-[44px] items-center gap-1 text-sm text-celebra-dark/75 hover:text-celebra-dark"
+        className="mb-4 inline-flex min-h-[44px] items-center gap-1 text-sm text-muted hover:text-ink"
       >
         <ArrowLeft size={15} /> Retour au suivi
       </Link>
 
-      <h1 className="mb-2 text-2xl font-bold">Modifier l&apos;evenement</h1>
-      <p className="mb-6 text-sm text-celebra-dark/75">
+      <h1 className="mb-2 font-display text-4xl font-bold text-ink">Modifier l&apos;evenement</h1>
+      <p className="mb-6 text-base text-muted">
         Categorie :{' '}
-        <span className="font-medium text-celebra-dark">
+        <span className="font-medium text-ink">
           {category?.emoji ? `${category.emoji} ` : ''}
           {category?.name || event?.category}
         </span>

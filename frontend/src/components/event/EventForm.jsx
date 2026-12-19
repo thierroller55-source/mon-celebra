@@ -107,7 +107,7 @@ function Field({ htmlFor, label, hint, children }) {
         {label}
       </label>
       {children}
-      {hint && <p className="mt-1 text-xs text-celebra-dark/70">{hint}</p>}
+      {hint && <p className="mt-1 text-sm text-muted">{hint}</p>}
     </div>
   );
 }
@@ -522,14 +522,14 @@ export default function EventForm({
     <>
       <form onSubmit={handleSubmit} className="space-y-6" noValidate>
       {error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p role="alert" className="rounded-card border border-danger/30 bg-danger/10 px-4 py-3 text-base text-danger">
           {error}
         </p>
       )}
 
-      <section className="card space-y-4 p-4 sm:p-6">
+      <section className="rounded-card border border-line bg-surface/85 shadow-card backdrop-blur-glass space-y-4 p-4 sm:p-6">
         <h2 className="font-semibold">{t('editor.posterTitle')}</h2>
-        <p className="text-sm text-celebra-dark/75">{t('editor.posterHint')}</p>
+        <p className="text-sm text-muted">{t('editor.posterHint')}</p>
 
         <input
           id="poster"
@@ -541,7 +541,7 @@ export default function EventForm({
 
         {posterPreview ? (
           <div className="space-y-4">
-            <div className="relative overflow-hidden rounded-xl border border-celebra-dark/20">
+            <div className="relative overflow-hidden rounded-xl border border-line">
               <img
                 src={posterPreview}
                 alt={t('editor.posterAlt')}
@@ -550,14 +550,14 @@ export default function EventForm({
               <div className="absolute right-2 top-2 flex gap-2">
                 <label
                   htmlFor="poster"
-                  className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg bg-white/90 text-celebra-night shadow hover:bg-white"
+                  className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg bg-surface/95 text-ink shadow hover:bg-surface-solid"
                   aria-label={t('editor.posterReplace')}
                 >
                   <ImagePlus size={16} />
                 </label>
                 <button
                   type="button"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-white/90 text-red-600 shadow hover:bg-white"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-surface/95 text-danger shadow hover:bg-surface-solid"
                   onClick={clearPoster}
                   aria-label={t('editor.posterRemove')}
                 >
@@ -568,7 +568,7 @@ export default function EventForm({
 
             <div>
               <h3 className="text-sm font-semibold">{t('poster.editorTitle')}</h3>
-              <p className="mb-3 text-xs text-celebra-dark/70">{t('poster.editorHint')}</p>
+              <p className="mb-3 text-xs text-muted">{t('poster.editorHint')}</p>
               <PosterQrEditor
                 src={posterPreview}
                 qr={posterQr}
@@ -581,40 +581,40 @@ export default function EventForm({
         ) : (
           <label
             htmlFor="poster"
-            className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-celebra-dark/20 px-4 py-10 text-center text-sm text-celebra-dark/75 hover:border-celebra-gold"
+            className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-line px-4 py-10 text-center text-sm text-muted hover:border-gold"
           >
             <ImagePlus size={24} />
-            <span className="font-medium text-celebra-dark">{t('editor.posterImport')}</span>
+            <span className="font-medium text-ink">{t('editor.posterImport')}</span>
             <span>{t('editor.posterFormats')}</span>
           </label>
         )}
 
         {posterFile && (
           <div className="space-y-1">
-            <label className="flex items-start gap-2 text-sm">
+            <label className="inline-flex min-h-[44px] items-start gap-2 text-sm">
               <input
                 type="checkbox"
-                className="mt-0.5"
+                className="mt-0 h-11 w-11 shrink-0 cursor-pointer accent-[var(--gold)]"
                 checked={rightsConfirmed}
                 onChange={(event) => {
                   setRightsConfirmed(event.target.checked);
                   if (event.target.checked) setPosterError('');
                 }}
               />
-              <span>{t('editor.posterRights')}</span>
+              <span className="pt-2">{t('editor.posterRights')}</span>
             </label>
-            <p className="pl-6 text-xs text-celebra-dark/70">{t('editor.posterRightsHint')}</p>
+            <p className="pl-8 text-sm text-muted">{t('editor.posterRightsHint')}</p>
           </div>
         )}
 
         {posterError && (
-          <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p role="alert" className="rounded-card border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
             {posterError}
           </p>
         )}
       </section>
 
-      <section className="card space-y-4 p-4 sm:p-6">
+      <section className="rounded-card border border-line bg-surface/85 shadow-card backdrop-blur-glass space-y-4 p-4 sm:p-6">
         <h2 className="font-semibold">{t('editor.eventSection')}</h2>
 
         <Field htmlFor="title" label={`${t('editor.title')} *`}>
@@ -712,7 +712,7 @@ export default function EventForm({
         errors={fieldErrors}
       />
 
-      <section className="card space-y-4 p-4 sm:p-6">
+      <section className="rounded-card border border-line bg-surface/85 shadow-card backdrop-blur-glass space-y-4 p-4 sm:p-6">
         <h2 className="font-semibold">{t('editor.placeSection')}</h2>
 
         <Field htmlFor="locationType" label={t('editor.locationType')}>
@@ -738,7 +738,7 @@ export default function EventForm({
             longitude={form.longitude}
             onChange={handlePickLocation}
           />
-          <p className="mt-1 text-xs text-celebra-dark/70">{t('editor.mapHint')}</p>
+          <p className="mt-1 text-sm text-muted">{t('editor.mapHint')}</p>
         </div>
 
         <div>
@@ -774,10 +774,10 @@ export default function EventForm({
           </div>
         </Field>
 
-        {locationNote && <p className="text-sm text-celebra-dark/70">{locationNote}</p>}
+        {locationNote && <p className="text-sm text-muted">{locationNote}</p>}
       </section>
 
-      <section className="card space-y-4 p-4 sm:p-6">
+      <section className="rounded-card border border-line bg-surface/85 shadow-card backdrop-blur-glass space-y-4 p-4 sm:p-6">
         <h2 className="font-semibold">{t('editor.gallerySection')}</h2>
 
         {mode === 'create' ? (
@@ -794,19 +794,19 @@ export default function EventForm({
               onChange={(e) => setFiles(Array.from(e.target.files || []))}
             />
             {files.length > 0 && (
-              <p className="mt-1 text-xs text-celebra-dark/70">
+              <p className="mt-1 text-sm text-muted">
                 {t('editor.photosCount', { count: files.length })}
               </p>
             )}
           </div>
         ) : (
-          <p className="text-sm text-celebra-dark/70">{t('editor.galleryHint')}</p>
+          <p className="text-sm text-muted">{t('editor.galleryHint')}</p>
         )}
       </section>
 
-      <section className="card space-y-4 p-4 sm:p-6">
+      <section className="rounded-card border border-line bg-surface/85 shadow-card backdrop-blur-glass space-y-4 p-4 sm:p-6">
         <h2 className="font-semibold">🎵 {t('music.sectionTitle')}</h2>
-        <p className="text-sm text-celebra-dark/75">{t('music.sectionHint')}</p>
+        <p className="text-sm text-muted">{t('music.sectionHint')}</p>
 
         <div>
           <label htmlFor="musicFile" className="label">
@@ -819,7 +819,7 @@ export default function EventForm({
             className="input"
             onChange={(e) => handleMusicSelect(e.target.files?.[0])}
           />
-          <p className="mt-1 text-xs text-celebra-dark/70">{t('music.formats', { max: MAX_AUDIO_SIZE_MB })}</p>
+          <p className="mt-1 text-sm text-muted">{t('music.formats', { max: MAX_AUDIO_SIZE_MB })}</p>
         </div>
 
         <div>
@@ -847,20 +847,20 @@ export default function EventForm({
         </div>
 
         {musicError && (
-          <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p role="alert" className="rounded-card border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
             {musicError}
           </p>
         )}
 
         {musicPreview && !musicRemove ? (
-          <div className="space-y-3 rounded-xl border border-celebra-dark/20 p-3">
+          <div className="space-y-3 rounded-xl border border-line p-3">
             <div className="flex items-center justify-between gap-2">
               <p className="flex items-center gap-2 truncate text-sm font-medium">
-                <Music size={15} className="shrink-0 text-celebra-gold" />
+                <Music size={15} className="shrink-0 text-gold" />
                 <span className="truncate">{musicMeta?.filename || t('music.selected')}</span>
               </p>
               {musicMeta?.duration ? (
-                <span className="shrink-0 text-xs text-celebra-dark/70">
+                <span className="shrink-0 text-xs text-muted">
                   {formatDuration(musicMeta.duration)}
                 </span>
               ) : null}
@@ -873,7 +873,7 @@ export default function EventForm({
               </label>
               <button
                 type="button"
-                className="btn-outline text-red-600"
+                className="btn-outline text-danger"
                 onClick={handleMusicRemove}
               >
                 <Trash2 size={15} />
@@ -882,11 +882,11 @@ export default function EventForm({
             </div>
           </div>
         ) : (
-          <p className="text-sm text-celebra-dark/70">{t('music.none')}</p>
+          <p className="text-sm text-muted">{t('music.none')}</p>
         )}
       </section>
 
-      <section className="card space-y-4 p-4 sm:p-6">
+      <section className="rounded-card border border-line bg-surface/85 shadow-card backdrop-blur-glass space-y-4 p-4 sm:p-6">
         <h2 className="font-semibold">{t('editor.publicationSection')}</h2>
 
         <Field htmlFor="visibility" label={t('editor.visibility')}>
@@ -916,9 +916,10 @@ export default function EventForm({
         )}
 
         {mode === 'create' && (
-          <label className="flex items-center gap-2 text-sm">
+          <label className="inline-flex min-h-[44px] items-center gap-2 text-sm">
             <input
               type="checkbox"
+              className="h-11 w-11 shrink-0 cursor-pointer accent-[var(--gold)]"
               checked={form.publishNow}
               onChange={(e) => setForm((f) => ({ ...f, publishNow: e.target.checked }))}
             />

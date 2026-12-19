@@ -29,6 +29,10 @@
     "markAllRead": "Tout marquer comme lu",
     "noNotifications": "Aucune notification",
     "toggleTheme": "Changer de thème",
+    "chooseTheme": "Choisir le thème",
+    "themeLight": "Clair",
+    "themeDark": "Sombre",
+    "themeSystem": "Système",
     "actions": "Actions",
     "language": "Langue",
     "chooseLanguage": "Choisir la langue",
@@ -235,7 +239,9 @@
     "posterAlt": "Affiche de l'événement",
     "notFound": "Événement introuvable.",
     "notPublished": "Cet événement n'est pas encore publié. Réessayez dès qu'il sera en ligne.",
-    "connectionHelp": "Si cette page ne s'ouvre pas, essayez avec un autre navigateur ou une autre connexion."
+    "connectionHelp": "Si cette page ne s'ouvre pas, essayez avec un autre navigateur ou une autre connexion.",
+    "errorTitle": "Oups",
+    "detailsTitle": "Informations"
   },
   "poster": {
     "caption": "Pour en savoir plus et découvrir toutes les informations, scannez le QR code.",
@@ -299,7 +305,36 @@
     "placeholder": "Votre message",
     "submit": "Publier",
     "empty": "Aucun message pour le moment.",
-    "thanks": "Merci pour votre message !"
+    "thanks": "Merci pour votre message !",
+    "leave": "Laisser un message",
+    "emptyFirst": "Soyez le premier à laisser un message.",
+    "name": "Votre nom *",
+    "message": "Message *",
+    "photoOptional": "Photo (optionnel)",
+    "publish": "Publier mon message",
+    "sending": "Envoi...",
+    "sentPending": "Merci ! Votre message sera visible après validation.",
+    "sentPublished": "Merci pour votre message !",
+    "sentDone": "Merci ! Votre message a bien été envoyé.",
+    "validation": "Merci de renseigner votre nom et un message."
+  },
+  "countdown": {
+    "started": "L'événement a commencé. Bonne célébration !",
+    "days": "Jours",
+    "hours": "Heures",
+    "minutes": "Minutes",
+    "seconds": "Secondes"
+  },
+  "report": {
+    "trigger": "Signaler cet événement",
+    "title": "Signaler cet événement",
+    "reason": "Motif *",
+    "email": "Votre email (optionnel)",
+    "cancel": "Annuler",
+    "send": "Envoyer",
+    "sending": "Envoi...",
+    "success": "Merci, votre signalement a bien été pris en compte.",
+    "validation": "Merci de décrire le motif du signalement."
   },
   "auth": {
     "login": "Connexion",
@@ -345,5 +380,182 @@
       "imagePayload": "L'image est inaccessible, trop lourde ou mal dimensionnée.",
       "twitterCard": "La carte Twitter n'est pas en grand format."
     }
+  },
+  "marketing": {
+    "badge": "Invitations numériques interactives",
+    "heroTitle": "Chaque moment mérite d'être célébré.",
+    "heroText": "Créez une page web unique pour votre mariage, anniversaire ou baptême. Partagez-la par lien ou QR code et offrez à vos invités une expérience mémorable.",
+    "adminSpace": "Espace administrateur",
+    "chooseEvent": "Choisissez votre événement",
+    "start": "Commencer",
+    "featuresTitle": "Tout ce qu'il faut pour réussir votre événement",
+    "features": [
+      { "title": "QR code & lien unique", "text": "Chaque événement possède son adresse et un QR code à mettre sur l'affiche." },
+      { "title": "Localisation & itinéraire", "text": "Le lieu exact, la carte et un bouton pour lancer la navigation." },
+      { "title": "RSVP & livre d'or", "text": "Vos invités confirment leur présence et laissent un message." },
+      { "title": "Galerie & souvenirs", "text": "Rassemblez les photos et racontez les moments forts." }
+    ]
+  },
+  "chooseCategory": {
+    "title": "Choisir une catégorie",
+    "subtitle": "Chaque catégorie adapte le formulaire et le rendu de votre page.",
+    "defaultDescription": "Créez votre événement en quelques minutes."
+  },
+  "pricing": {
+    "badge": "Tarifs",
+    "title": "Des tarifs simples pour chaque événement",
+    "subtitle": "Commencez gratuitement. Passez au Premium quand vous êtes prêt.",
+    "redirectNotice": "Vous allez être redirigé vers WhatsApp pour finaliser votre souscription.",
+    "planNames": {
+      "free": "Gratuit",
+      "event_pass": "Pass Événement",
+      "pro": "Pro"
+    },
+    "planSubtitles": {
+      "free": "Pour découvrir Mon Celebra",
+      "event_pass": "Pour votre mariage, baptême ou anniversaire",
+      "pro": "Pour les organisateurs, photographes et salles de fêtes"
+    },
+    "cta": {
+      "startFree": "Commencer gratuitement",
+      "choosePass": "Choisir le pass",
+      "contact": "Nous contacter"
+    },
+    "features": {
+      "freeEvents": "1 événement actif",
+      "passEvents": "1 événement par pass",
+      "proEvents": "50 événements actifs (usage raisonnable)",
+      "photos": "{count} photos par événement",
+      "rsvpAdvanced": "RSVP avancé",
+      "rsvpSimple": "RSVP simple",
+      "guestbookUnlimited": "Livre d'or illimité",
+      "guestbookCount": "Livre d'or {count} messages",
+      "noBranding": "Sans marque « Créé avec Mon Celebra »",
+      "branding": "Marque « Créé avec Mon Celebra » visible",
+      "customQr": "QR code personnalisé",
+      "plainQr": "QR code non personnalisé"
+    },
+    "comparison": {
+      "title": "Tableau comparatif",
+      "feature": "Fonctionnalité",
+      "rows": [
+        ["Portée", "Compte", "Un événement", "Compte"],
+        ["Événements actifs", "1", "1 par pass", "50 (usage raisonnable)"],
+        ["Modèles", "Base", "Tous", "Tous + sur mesure"],
+        ["Photos par événement", "5", "20", "20"],
+        ["RSVP", "Simple (liste + total)", "Avancé (export CSV, rappels, statistiques)", "Idem"],
+        ["Livre d'or", "10 messages", "Illimité", "Illimité"],
+        ["Marque « Créé avec Mon Celebra »", "Visible", "Retirée", "Retirée + logo du client"],
+        ["QR code personnalisé", "Non", "Oui", "Oui"],
+        ["Durée en ligne", "3 mois après la date", "12 mois", "Tant que l'abonnement est valide"]
+      ]
+    },
+    "payment": {
+      "title": "Paiement",
+      "text": "Wave et Orange Money. Activation après vérification de votre paiement."
+    },
+    "faq": {
+      "title": "FAQ",
+      "items": [
+        {
+          "q": "Que se passe-t-il à la fin de mon Pass ?",
+          "a": "À l'expiration, une période de grâce de 30 jours s'applique, puis les limites du plan gratuit reprennent. Aucune donnée n'est supprimée ; les fonctions premium se verrouillent."
+        },
+        {
+          "q": "Mes invités doivent-ils payer ?",
+          "a": "Non. Les invités ne sont jamais bloqués : une confirmation de présence est toujours enregistrée."
+        },
+        {
+          "q": "Puis-je changer d'offre ?",
+          "a": "Oui. Vous pouvez passer à une autre formule à tout moment. L'activation se fait après vérification du paiement par l'administrateur."
+        },
+        {
+          "q": "Comment payer ?",
+          "a": "Paiement par Wave ou Orange Money. Un code de référence vous est fourni lors de la demande, à indiquer lors du paiement. Activation après vérification."
+        },
+        {
+          "q": "Mes données sont-elles supprimées ?",
+          "a": "Non. Aucune donnée n'est supprimée à l'expiration. Seules les fonctions premium sont verrouillées jusqu'à réactivation."
+        }
+      ]
+    },
+    "ready": {
+      "title": "Prêt à commencer ?",
+      "text": "Commencez gratuitement. Passez au Premium quand vous êtes prêt.",
+      "create": "Créer un événement",
+      "contact": "Contact"
+    }
+  },
+  "templateDetail": {
+    "loading": "Chargement du modèle...",
+    "oops": "Oups",
+    "notFound": "Ce modèle est introuvable ou n'est plus disponible.",
+    "backTemplates": "Retour aux modèles",
+    "description": "Aperçu en direct de ce modèle. Créez votre événement pour remplacer les informations d'exemple par les vôtres.",
+    "premium": "Premium",
+    "free": "Gratuit",
+    "canUseTitle": "Utilisez ce modèle pour votre événement",
+    "cannotUseTitle": "Ce modèle est réservé aux formules Pro",
+    "canUseText": "À l'étape suivante, vous personnaliserez le titre, la date, le lieu, le programme et les détails.",
+    "cannotUseText": "Passez à une formule Pro pour utiliser ce modèle et tous les styles Premium.",
+    "useTemplate": "Utiliser ce modèle",
+    "createAccount": "Créer mon compte",
+    "seeProPlans": "Voir les formules Pro",
+    "previewTitle": "Aperçu du modèle",
+    "sample": "Exemple"
+  },
+  "showcase": {
+    "eyebrow": "Aperçu des modèles",
+    "title": "Un style pour chaque événement",
+    "viewTemplate": "Voir le modèle {name}",
+    "premium": "Premium",
+    "free": "Gratuit",
+    "view": "Voir ce modèle",
+    "count": "{count} modèles",
+    "previous": "Afficher les modèles précédents",
+    "next": "Afficher les modèles suivants",
+    "horizontal": "Aperçu horizontal des modèles d'invitation",
+    "hint": "Faites glisser pour explorer. Le défilement se met en pause au survol."
+  },
+  "planCard": {
+    "popular": "Le plus choisi",
+    "soon": "Bientôt"
+  },
+  "dev": {
+    "designSystem": "Design system",
+    "previewTitle": "Aperçu du design system",
+    "previewText": "Jeu de composants et jetons de l’étape 1.",
+    "tokens": "Jetons de couleur",
+    "typography": "Typographie",
+    "buttons": "Boutons",
+    "fields": "Champs",
+    "cards": "Cartes",
+    "badges": "Badges",
+    "feedback": "Retours utilisateur",
+    "table": "Tableau",
+    "empty": "État vide",
+    "skeleton": "Squelette de chargement",
+    "default": "Par défaut",
+    "hover": "Survol",
+    "focus": "Focus",
+    "disabled": "Désactivé",
+    "loading": "Chargement",
+    "error": "Erreur",
+    "success": "Succès",
+    "info": "Information",
+    "openModal": "Ouvrir la modale",
+    "modalTitle": "Modale",
+    "modalText": "Vérifier le focus, Échap et la feuille mobile.",
+    "choice": "Choix",
+    "name": "Nom",
+    "eventType": "Type d’événement",
+    "notes": "Notes",
+    "notifications": "Notifications",
+    "notificationsText": "Recevoir les rappels d’événement.",
+    "showToast": "Afficher un toast",
+    "firstName": "Prénom",
+    "lastName": "Nom de famille",
+    "status": "Statut",
+    "date": "Date"
   }
 }

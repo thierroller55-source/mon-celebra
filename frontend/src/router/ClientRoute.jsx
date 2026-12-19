@@ -12,7 +12,7 @@ export default function ClientRoute() {
 
   if (loading) {
     return (
-      <div className="flex min-h-dvh items-center justify-center gap-2 text-celebra-dark/75">
+      <div className="flex min-h-dvh items-center justify-center gap-2 text-muted">
         <Loader2 className="animate-spin" size={20} />
         Chargement...
       </div>

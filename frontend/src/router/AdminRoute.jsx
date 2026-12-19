@@ -6,7 +6,7 @@ export default function AdminRoute() {
 
   if (loading) {
     return (
-      <div className="flex min-h-dvh items-center justify-center text-celebra-dark/75">
+      <div className="flex min-h-dvh items-center justify-center text-muted">
         Chargement...
       </div>
     );

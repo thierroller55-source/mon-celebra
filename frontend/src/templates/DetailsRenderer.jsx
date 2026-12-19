@@ -1,4 +1,7 @@
 import { Clock, Mail, Phone, ExternalLink } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useLocale } from '../context/LocaleContext.jsx';
+import GlassCard from '../components/design-system/GlassCard.jsx';
 
 const WIDE_TYPES = new Set([
   'textarea',
@@ -12,6 +15,8 @@ const WIDE_TYPES = new Set([
   'image',
 ]);
 
+const DATE_LOCALES = { fr: 'fr-FR', en: 'en-US', wo: 'fr-FR' };
+
 function isFilled(value) {
   if (value === undefined || value === null || value === '') return false;
   if (Array.isArray(value)) return value.length > 0;
@@ -19,11 +24,15 @@ function isFilled(value) {
   return true;
 }
 
-function formatDate(value) {
+function formatDate(value, locale) {
   if (!value) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return String(value);
-  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  return date.toLocaleDateString(DATE_LOCALES[locale] || 'fr-FR', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
 }
 
 function contactHref(value) {
@@ -34,11 +43,11 @@ function contactHref(value) {
   return null;
 }
 
-function ScalarValue({ field, value }) {
+function ScalarValue({ field, value, locale }) {
   if (field.type === 'boolean') {
-    return value ? <span className="font-medium">{field.label}</span> : null;
+    return value ? <span className="font-semibold text-ink">{field.label}</span> : null;
   }
-  if (field.type === 'date') return <span>{formatDate(value)}</span>;
+  if (field.type === 'date') return <span>{formatDate(value, locale)}</span>;
   if (field.type === 'select') {
     const option = (field.options || []).find((o) => o.value === value);
     return <span>{option?.label || value}</span>;
@@ -46,14 +55,14 @@ function ScalarValue({ field, value }) {
   return <span>{String(value)}</span>;
 }
 
-function FieldValue({ field, value }) {
+function FieldValue({ field, value, locale }) {
   switch (field.type) {
     case 'image':
       return (
         <img
           src={value.url}
           alt={field.label}
-          className="w-full rounded-xl object-cover"
+          className="w-full rounded-card object-cover"
           loading="lazy"
         />
       );
@@ -66,7 +75,7 @@ function FieldValue({ field, value }) {
               key={index}
               src={image.url}
               alt={`${field.label} ${index + 1}`}
-              className="aspect-square w-full rounded-xl object-cover"
+              className="aspect-square w-full rounded-card object-cover"
               loading="lazy"
             />
           ))}
@@ -75,7 +84,7 @@ function FieldValue({ field, value }) {
 
     case 'list':
       return (
-        <ul className="list-inside list-disc space-y-1 text-celebra-dark/80">
+        <ul className="list-inside list-disc space-y-2 text-body text-muted">
           {value.map((item, index) => (
             <li key={index}>{item}</li>
           ))}
@@ -88,15 +97,15 @@ function FieldValue({ field, value }) {
           {value.map((item, index) => (
             <li key={index} className="flex items-start gap-3">
               {item.time && (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-celebra-gold/15 px-2.5 py-1 text-sm font-medium text-celebra-dark">
-                  <Clock size={13} />
+                <span className="badge shrink-0 border-line bg-gold/10 text-ink">
+                  <Clock size={16} />
                   {item.time}
                 </span>
               )}
-              <div>
-                {item.title && <p className="font-medium">{item.title}</p>}
+              <div className="min-w-0">
+                {item.title && <p className="font-semibold text-ink">{item.title}</p>}
                 {item.description && (
-                  <p className="text-sm text-celebra-dark/75">{item.description}</p>
+                  <p className="text-body text-muted">{item.description}</p>
                 )}
               </div>
             </li>
@@ -111,15 +120,15 @@ function FieldValue({ field, value }) {
             const href = contactHref(contact.value);
             const Icon = /@/.test(contact.value || '') ? Mail : Phone;
             return (
-              <li key={index} className="flex items-center gap-2 text-sm">
-                <Icon size={15} className="text-celebra-gold" />
-                {contact.label && <span className="font-medium">{contact.label} :</span>}
+              <li key={index} className="flex min-h-[44px] items-center gap-2 text-body">
+                <Icon size={18} className="shrink-0 text-gold" />
+                {contact.label && <span className="font-semibold text-ink">{contact.label} :</span>}
                 {href ? (
-                  <a href={href} className="text-celebra-dark/80 underline">
+                  <a href={href} className="inline-flex min-h-[44px] items-center text-gold underline">
                     {contact.value}
                   </a>
                 ) : (
-                  <span className="text-celebra-dark/80">{contact.value}</span>
+                  <span className="text-muted">{contact.value}</span>
                 )}
               </li>
             );
@@ -136,9 +145,9 @@ function FieldValue({ field, value }) {
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm text-celebra-gold underline"
+                className="inline-flex min-h-[44px] items-center gap-2 text-body text-gold underline"
               >
-                <ExternalLink size={14} />
+                <ExternalLink size={18} />
                 {link.label || link.url}
               </a>
             </li>
@@ -150,33 +159,33 @@ function FieldValue({ field, value }) {
       return (
         <div className="grid gap-4 sm:grid-cols-2">
           {value.map((speaker, index) => (
-            <div key={index} className="flex gap-3 rounded-xl border border-celebra-dark/10 p-3">
+            <GlassCard key={index} className="flex items-start gap-4 p-4">
               {speaker.photo?.url && (
                 <img
                   src={speaker.photo.url}
                   alt={speaker.name}
-                  className="h-16 w-16 shrink-0 rounded-full object-cover"
+                  className="h-16 w-16 shrink-0 rounded-pill object-cover"
                 />
               )}
-              <div>
-                {speaker.name && <p className="font-semibold">{speaker.name}</p>}
-                {speaker.bio && (
-                  <p className="text-sm text-celebra-dark/75">{speaker.bio}</p>
-                )}
+              <div className="min-w-0">
+                {speaker.name && <p className="font-semibold text-ink">{speaker.name}</p>}
+                {speaker.bio && <p className="text-body text-muted">{speaker.bio}</p>}
               </div>
-            </div>
+            </GlassCard>
           ))}
         </div>
       );
 
     case 'sections':
       return (
-        <div className="space-y-4">
+        <div className="space-y-5">
           {value.map((section, index) => (
             <div key={index}>
-              {section.title && <h3 className="font-semibold">{section.title}</h3>}
+              {section.title && (
+                <h3 className="font-heading text-xl font-bold text-ink">{section.title}</h3>
+              )}
               {section.content && (
-                <p className="whitespace-pre-line text-celebra-dark/70">{section.content}</p>
+                <p className="whitespace-pre-line text-body text-muted">{section.content}</p>
               )}
             </div>
           ))}
@@ -184,15 +193,13 @@ function FieldValue({ field, value }) {
       );
 
     default:
-      return <ScalarValue field={field} value={value} />;
+      return <ScalarValue field={field} value={value} locale={locale} />;
   }
 }
 
-/**
- * Rendu generique des champs specifiques (event.details) a partir des
- * descripteurs de la categorie (issus de /api/categories).
- */
 export default function DetailsRenderer({ fields = [], details = {} }) {
+  const { t } = useTranslation();
+  const { locale } = useLocale();
   const visible = fields.filter((field) => isFilled(details[field.key]));
   if (!visible.length) return null;
 
@@ -201,19 +208,21 @@ export default function DetailsRenderer({ fields = [], details = {} }) {
 
   return (
     <section className="mb-12">
-      <h2 className="mb-6 text-center text-xl font-bold">Informations</h2>
+      <h2 className="mb-6 text-center font-heading text-2xl font-bold text-ink sm:text-3xl">
+        {t('publicPage.detailsTitle')}
+      </h2>
 
       {scalar.length > 0 && (
         <dl className="mb-6 grid gap-4 sm:grid-cols-2">
           {scalar.map((field) => (
-            <div key={field.key} className="card p-4">
-              <dt className="text-xs uppercase tracking-wide text-celebra-dark/70">
+            <GlassCard as="div" key={field.key} className="p-5">
+              <dt className="font-ui text-label font-semibold uppercase tracking-label text-muted">
                 {field.label}
               </dt>
-              <dd className="mt-1 text-celebra-dark/90">
-                <ScalarValue field={field} value={details[field.key]} />
+              <dd className="mt-2 text-body text-ink">
+                <ScalarValue field={field} value={details[field.key]} locale={locale} />
               </dd>
-            </div>
+            </GlassCard>
           ))}
         </dl>
       )}
@@ -221,8 +230,8 @@ export default function DetailsRenderer({ fields = [], details = {} }) {
       <div className="space-y-6">
         {wide.map((field) => (
           <div key={field.key}>
-            <h3 className="mb-3 font-semibold">{field.label}</h3>
-            <FieldValue field={field} value={details[field.key]} />
+            <h3 className="mb-3 font-heading text-xl font-bold text-ink">{field.label}</h3>
+            <FieldValue field={field} value={details[field.key]} locale={locale} />
           </div>
         ))}
       </div>

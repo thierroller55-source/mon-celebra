@@ -1,0 +1,37 @@
+{
+  "source": {
+    "path": "couverure-arrier-plan.jpeg",
+    "width": 700,
+    "height": 467,
+    "bytes": 57225,
+    "label": "56 Ko"
+  },
+  "dominant": {
+    "hex": "#c8a8a8",
+    "rgb": "200 168 168"
+  },
+  "tiny": {
+    "bytes": 128,
+    "label": "0 Ko"
+  },
+  "variants": [
+    {
+      "name": "cover-bg-640.webp",
+      "width": 640,
+      "format": "webp",
+      "bytes": 26254,
+      "label": "26 Ko"
+    },
+    {
+      "name": "cover-bg-640.jpeg",
+      "width": 640,
+      "format": "jpeg",
+      "bytes": 33144,
+      "label": "32 Ko"
+    }
+  ],
+  "notes": [
+    "largest generated width is 700px source-limited (requested up to 2400px)",
+    "AVIF not generated because local sharp reports no AVIF output support"
+  ]
+}

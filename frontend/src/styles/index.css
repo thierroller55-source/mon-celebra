@@ -3,20 +3,6 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --c-ink: 31 41 55;
-    --c-surface: 250 247 242;
-    --c-paper: 255 255 255;
-    color-scheme: light;
-  }
-
-  .dark {
-    --c-ink: 229 231 235;
-    --c-surface: 17 24 39;
-    --c-paper: 31 41 55;
-    color-scheme: dark;
-  }
-
   *,
   *::before,
   *::after {
@@ -26,15 +12,37 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    background-color: rgb(var(--c-surface));
+    background-color: rgb(var(--bg-rgb));
     width: 100%;
   }
 
   body {
-    @apply bg-celebra-cream text-celebra-dark font-body antialiased;
+    @apply font-body text-ink antialiased;
     min-height: 100dvh;
     width: 100%;
     overflow-wrap: anywhere;
+    font-size: var(--fs-body);
+    font-weight: 500;
+    line-height: 1.55;
+    background-color: rgb(var(--bg-fallback-rgb));
+    background-image: var(--scrim), url("/images/cover-bg-640.jpeg");
+    background-image:
+      var(--scrim),
+      image-set(
+        url("/images/cover-bg-640.webp") type("image/webp"),
+        url("/images/cover-bg-640.jpeg") type("image/jpeg")
+      );
+    background-position: var(--cover-pos);
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+
+  @supports (background-attachment: fixed) {
+    @media (pointer: fine) {
+      body {
+        background-attachment: fixed;
+      }
+    }
   }
 
   #root {
@@ -56,8 +64,10 @@
 
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
     @apply font-heading;
+    font-weight: 700;
     overflow-wrap: break-word;
   }
 
@@ -79,11 +89,20 @@
     font: inherit;
   }
 
-  /* 16px min: évite le zoom automatique iOS au focus */
   input,
   select,
   textarea {
-    font-size: 1rem;
+    font-size: max(1rem, var(--fs-button));
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  .numeric {
+    font-family: var(--font-ui);
+    font-variant-numeric: lining-nums tabular-nums;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -96,50 +115,134 @@
       scroll-behavior: auto !important;
     }
   }
-
-  :focus-visible {
-    @apply outline-none ring-2 ring-celebra-gold ring-offset-2;
-  }
 }
 
 @layer components {
+  .glass-card {
+    @apply rounded-card border border-line bg-glass shadow-glass;
+    backdrop-filter: blur(var(--blur-card));
+    -webkit-backdrop-filter: blur(var(--blur-card));
+  }
+
   .btn {
-    @apply inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-lg px-4 py-2.5
-      text-sm font-medium transition-colors disabled:cursor-not-allowed
-      disabled:opacity-60;
+    @apply inline-flex min-h-[48px] min-w-[48px] items-center justify-center gap-2 rounded-pill px-6 py-3;
+    font-family: var(--font-body);
+    font-size: var(--fs-button);
+    font-weight: 600;
+    line-height: 1.2;
+    transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.72;
   }
 
   .btn-primary {
-    @apply btn bg-celebra-gold text-white hover:bg-celebra-gold/90;
+    @apply btn bg-gold-grad text-on-gold shadow-gold;
   }
 
   .btn-outline {
-    @apply btn border border-celebra-dark/25 bg-celebra-paper text-celebra-dark
-      hover:bg-celebra-dark/5;
+    @apply btn border border-line bg-glass text-ink;
+  }
+
+  .btn-quiet {
+    @apply btn border border-transparent bg-transparent text-ink;
+  }
+
+  .btn-danger {
+    @apply btn border border-danger/60 bg-danger/10 text-danger;
   }
 
   .input {
-    @apply min-h-[44px] w-full max-w-full min-w-0 rounded-lg border border-celebra-dark/20 bg-celebra-paper px-3 py-2.5
-      text-base text-celebra-dark placeholder:text-celebra-dark/70
-      focus:border-celebra-gold focus:outline-none focus:ring-1
-      focus:ring-celebra-gold sm:text-sm;
+    @apply min-h-[48px] w-full max-w-full min-w-0 rounded-2xl border border-line bg-glass px-4 py-3 text-ink;
+    font-size: max(1rem, var(--fs-button));
+    font-weight: 500;
+  }
+
+  .input::placeholder {
+    color: rgb(var(--text-muted-rgb));
+    opacity: 1;
+  }
+
+  .input:focus {
+    @apply border-focus outline-none;
+    box-shadow: 0 0 0 3px rgb(var(--focus-rgb) / 0.28);
+  }
+
+  .input-error {
+    @apply border-danger;
   }
 
   .label {
-    @apply mb-1 block text-sm font-medium text-celebra-dark;
+    @apply mb-2 block font-ui text-label font-semibold uppercase tracking-label text-muted;
   }
 
   .card {
-    @apply min-w-0 rounded-xl border border-celebra-dark/15 bg-celebra-paper shadow-sm;
+    @apply glass-card min-w-0;
+  }
+
+  .badge {
+    @apply inline-flex min-h-[32px] items-center gap-1 rounded-pill border border-line px-3 font-ui text-label font-semibold uppercase tracking-label;
+  }
+
+  .event-page {
+    --surface: var(--surface-solid);
+  }
+
+  .event-hero {
+    background-color: rgb(var(--bg-rgb));
+    background-image: linear-gradient(var(--overlay), var(--overlay)),
+      linear-gradient(135deg, var(--event-primary), var(--event-secondary));
+  }
+
+  .event-accent-text {
+    color: var(--event-accent);
+  }
+
+  .event-accent-border {
+    border-color: var(--event-accent);
+  }
+
+  .skeleton {
+    @apply rounded-2xl bg-glass;
+    animation: skeleton-pulse 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) {
+  .btn-primary:not(:disabled):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 22px 46px -22px rgb(var(--gold-rgb) / 0.85);
+  }
+
+  .btn-outline:not(:disabled):hover,
+  .btn-quiet:not(:disabled):hover {
+    background-color: rgb(var(--surface-rgb) / 0.72);
+  }
+
+  .btn-danger:not(:disabled):hover {
+    background-color: rgb(var(--danger-rgb) / 0.2);
   }
 }
 
 .leaflet-container {
-  background: #ddd;
+  background: rgb(var(--bg-rgb));
 }
 
 .dark .leaflet-container {
-  background: #1f2937;
+  background: rgb(var(--surface-rgb));
 }
 
 .leaflet-control-zoom a {
@@ -148,7 +251,14 @@
   line-height: 44px !important;
 }
 
+.leaflet-marker-icon {
+  width: 44px !important;
+  height: 44px !important;
+}
+
 .leaflet-control-attribution {
+  background: rgb(var(--surface-rgb));
+  color: rgb(var(--text-rgb));
   font-size: 14px;
 }
 
@@ -156,4 +266,5 @@
   display: inline-flex;
   min-height: 44px;
   align-items: center;
+  color: rgb(var(--gold-rgb));
 }

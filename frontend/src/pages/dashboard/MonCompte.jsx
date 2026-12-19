@@ -148,30 +148,30 @@ export default function MonCompte() {
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-8">
-      <h1 className="mb-6 text-2xl font-bold">{t('account.title')}</h1>
+      <h1 className="mb-6 font-display text-4xl font-bold text-ink">{t('account.title')}</h1>
 
-      <div className="card mb-6 p-4 sm:p-6">
+      <div className="mb-6 rounded-card border border-line bg-surface/85 p-4 shadow-card backdrop-blur-glass sm:p-6">
         <div className="flex flex-wrap items-center gap-2">
           <Crown
             size={20}
-            className={isPro ? 'text-celebra-gold' : 'text-celebra-dark/65'}
+            className={isPro ? 'text-gold' : 'text-muted'}
           />
-          <h2 className="text-lg font-semibold">{t('account.planTitle')}</h2>
+          <h2 className="text-xl font-semibold text-ink">{t('account.planTitle')}</h2>
           <span
-            className={`rounded-full px-2 py-0.5 text-xs ${
+            className={`rounded-full border border-line px-2.5 py-1 text-label font-semibold ${
               isPro
-                ? 'bg-celebra-gold/15 text-celebra-gold'
-                : 'bg-celebra-dark/5 text-celebra-dark/75'
+                ? 'bg-gold/10 text-gold'
+                : 'bg-surface-solid/70 text-muted'
             }`}
           >
             {isPro ? t('account.planPremium') : t('account.planFree')}
           </span>
         </div>
-        <p className="mt-2 text-sm text-celebra-dark/70">
+        <p className="mt-3 text-base text-muted">
           {isPro ? t('account.planPremiumHint') : t('account.planFreeHint')}
         </p>
         {isPro ? (
-          <p className="mt-1 text-xs text-celebra-dark/75">
+          <p className="mt-2 text-sm text-muted">
             {user.proUntil
               ? t('account.planUntil', {
                   date: new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(
@@ -181,23 +181,23 @@ export default function MonCompte() {
               : t('account.planLifetime')}
           </p>
         ) : (
-          <p className="mt-1 text-xs text-celebra-dark/75">{t('account.planUpgradeHint')}</p>
+          <p className="mt-2 text-sm text-muted">{t('account.planUpgradeHint')}</p>
         )}
       </div>
 
       {error && (
-        <p role="alert" className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p role="alert" className="mb-4 rounded-card border border-danger/30 bg-danger/10 px-4 py-3 text-base text-danger">
           {error}
         </p>
       )}
       {success && (
-        <div className="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">
+        <div className="mb-4 rounded-card border border-success/30 bg-success/10 px-4 py-3 text-base text-success">
           <p>{success}</p>
-          <p className="mt-1 text-xs text-green-700/80">{t('account.checkSpam')}</p>
+          <p className="mt-1 text-sm opacity-90">{t('account.checkSpam')}</p>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="card space-y-4 p-4 sm:p-6">
+      <form onSubmit={handleSubmit} className="space-y-4 rounded-card border border-line bg-surface/85 p-4 shadow-card backdrop-blur-glass sm:p-6">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="firstName" className="label">
@@ -240,7 +240,7 @@ export default function MonCompte() {
             onChange={handleChange}
           />
           <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
-            <p className="text-xs text-celebra-dark/75">
+            <p className="text-sm text-muted">
               {user?.emailVerified ? t('account.emailVerified') : t('account.emailNotVerified')}
             </p>
             {!user?.emailVerified && (
@@ -259,7 +259,7 @@ export default function MonCompte() {
             )}
           </div>
           {user?.pendingEmail && (
-            <p className="mt-1 text-xs text-amber-700">
+            <p className="mt-2 text-sm text-gold">
               {t('account.emailPending', { email: user.pendingEmail })}
             </p>
           )}
@@ -295,7 +295,7 @@ export default function MonCompte() {
               </option>
             ))}
           </select>
-          <p className="mt-1 text-xs text-celebra-dark/75">{t('account.languageHint')}</p>
+          <p className="mt-1 text-sm text-muted">{t('account.languageHint')}</p>
         </div>
 
         <button type="submit" className="btn-primary" disabled={saving}>
@@ -303,22 +303,22 @@ export default function MonCompte() {
         </button>
       </form>
 
-      <form onSubmit={handlePasswordSubmit} className="card mt-6 space-y-4 p-4 sm:p-6">
-        <h2 className="text-lg font-semibold">{t('account.passwordTitle')}</h2>
+      <form onSubmit={handlePasswordSubmit} className="mt-6 space-y-4 rounded-card border border-line bg-surface/85 p-4 shadow-card backdrop-blur-glass sm:p-6">
+        <h2 className="text-xl font-semibold text-ink">{t('account.passwordTitle')}</h2>
 
         {passwordError && (
-          <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+          <p role="alert" className="rounded-card border border-danger/30 bg-danger/10 px-4 py-3 text-base text-danger">
             {passwordError}
           </p>
         )}
         {passwordSuccess && (
-          <p role="alert" className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">
+          <p role="alert" className="rounded-card border border-success/30 bg-success/10 px-4 py-3 text-base text-success">
             {passwordSuccess}
           </p>
         )}
 
         {user?.isGuest ? (
-          <p className="text-sm text-celebra-dark/75">{t('account.setPasswordHint')}</p>
+          <p className="text-base text-muted">{t('account.setPasswordHint')}</p>
         ) : (
           <PasswordField
             id="currentPassword"

@@ -40,7 +40,7 @@ function toPayload(form) {
 function TemplateFields({ form, setForm, categories }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <label className="block text-xs font-medium text-celebra-dark/70">
+      <label className="block text-sm font-medium text-muted">
         Nom
         <input
           className="input mt-1"
@@ -50,7 +50,7 @@ function TemplateFields({ form, setForm, categories }) {
           required
         />
       </label>
-      <label className="block text-xs font-medium text-celebra-dark/70">
+      <label className="block text-sm font-medium text-muted">
         Catégorie
         <select
           className="input mt-1"
@@ -64,7 +64,7 @@ function TemplateFields({ form, setForm, categories }) {
           ))}
         </select>
       </label>
-      <label className="block text-xs font-medium text-celebra-dark/70">
+      <label className="block text-sm font-medium text-muted">
         Clé de composant
         <input
           className="input mt-1"
@@ -74,7 +74,7 @@ function TemplateFields({ form, setForm, categories }) {
           required
         />
       </label>
-      <label className="block text-xs font-medium text-celebra-dark/70">
+      <label className="block text-sm font-medium text-muted">
         Ordre
         <input
           className="input mt-1"
@@ -85,7 +85,7 @@ function TemplateFields({ form, setForm, categories }) {
           onChange={(e) => setForm((f) => ({ ...f, order: e.target.value }))}
         />
       </label>
-      <label className="block text-xs font-medium text-celebra-dark/70 sm:col-span-2">
+      <label className="block text-sm font-medium text-muted sm:col-span-2">
         Image d’aperçu (URL ou chemin /...)
         <input
           className="input mt-1"
@@ -94,7 +94,7 @@ function TemplateFields({ form, setForm, categories }) {
           onChange={(e) => setForm((f) => ({ ...f, thumbnail: e.target.value }))}
         />
       </label>
-      <label className="block text-xs font-medium text-celebra-dark/70 sm:col-span-2">
+      <label className="block text-sm font-medium text-muted sm:col-span-2">
         Lien Canva (édition)
         <input
           className="input mt-1"
@@ -103,17 +103,19 @@ function TemplateFields({ form, setForm, categories }) {
           onChange={(e) => setForm((f) => ({ ...f, canvaUrl: e.target.value }))}
         />
       </label>
-      <label className="flex items-center gap-2 text-xs font-medium text-celebra-dark/75">
+      <label className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-muted">
         <input
           type="checkbox"
+          className="h-11 w-11 shrink-0 cursor-pointer accent-[var(--gold)]"
           checked={form.isActive}
           onChange={(e) => setForm((f) => ({ ...f, isActive: e.target.checked }))}
         />
         Visible
       </label>
-      <label className="flex items-center gap-2 text-xs font-medium text-celebra-dark/75">
+      <label className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-muted">
         <input
           type="checkbox"
+          className="h-11 w-11 shrink-0 cursor-pointer accent-[var(--gold)]"
           checked={form.isPremium}
           onChange={(e) => setForm((f) => ({ ...f, isPremium: e.target.checked }))}
         />
@@ -234,17 +236,17 @@ export default function AdminTemplates() {
     <div className="mx-auto w-full max-w-6xl">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Templates</h1>
-          <p className="mt-1 text-sm text-celebra-dark/70">
+          <h1 className="font-display text-4xl font-bold text-ink">Templates</h1>
+          <p className="mt-1 text-base text-muted">
             Gérez les affiches gratuites et Premium, leurs aperçus et leurs liens Canva.
           </p>
         </div>
-        <span className="rounded-full bg-celebra-dark/5 px-3 py-1 text-xs font-medium text-celebra-dark/70">
+        <span className="rounded-full bg-surface-solid/60 px-3 py-1 text-sm font-medium text-muted">
           {templates.length} modèles
         </span>
       </div>
 
-      <form onSubmit={handleCreate} className="card mb-6 space-y-4 p-4">
+      <form onSubmit={handleCreate} className="mb-6 space-y-4 rounded-card border border-line bg-surface/85 p-4 shadow-card backdrop-blur-glass">
         <div className="flex items-center gap-2 font-semibold">
           <Plus size={16} /> Ajouter un modèle
         </div>
@@ -258,7 +260,7 @@ export default function AdminTemplates() {
       </form>
 
       {editing && (
-        <form onSubmit={handleEditSave} className="card mb-6 space-y-4 border-celebra-gold/40 p-4">
+        <form onSubmit={handleEditSave} className="mb-6 space-y-4 rounded-card border border-gold/35 bg-surface/85 p-4 shadow-card backdrop-blur-glass">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 font-semibold">
               <Pencil size={16} /> Modifier « {editing.name} »
@@ -286,14 +288,14 @@ export default function AdminTemplates() {
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center gap-2 py-16 text-celebra-dark/75">
+        <div className="flex items-center justify-center gap-2 py-16 text-muted">
           <Loader2 className="animate-spin" size={20} /> Chargement...
         </div>
       ) : (
         <ul className="space-y-2">
           {templates.map((template) => (
-            <li key={template._id} className="card flex flex-wrap items-center gap-3 p-3">
-              <div className="flex h-20 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-celebra-dark/5">
+            <li key={template._id} className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface/85 p-3 shadow-card backdrop-blur-glass">
+              <div className="flex h-20 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-solid/60">
                 {template.thumbnail ? (
                   <img
                     src={template.thumbnail}
@@ -302,7 +304,7 @@ export default function AdminTemplates() {
                     loading="lazy"
                   />
                 ) : (
-                  <ImageIcon size={20} className="text-celebra-dark/30" />
+                  <ImageIcon size={20} className="text-muted" />
                 )}
               </div>
 
@@ -310,21 +312,21 @@ export default function AdminTemplates() {
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="truncate font-medium">{template.name}</p>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                    className={`rounded-full px-2.5 py-1 text-label font-semibold uppercase ${
                       template.isPremium
-                        ? 'bg-celebra-night text-celebra-gold'
-                        : 'bg-celebra-dark/5 text-celebra-dark/70'
+                        ? 'bg-surface-solid text-gold'
+                        : 'bg-surface-solid/60 text-muted'
                     }`}
                   >
                     {template.isPremium ? 'Premium' : 'Gratuit'}
                   </span>
                   {!template.isActive && (
-                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-800">
+                    <span className="rounded-full bg-gold/10 px-2.5 py-1 text-label font-semibold uppercase text-gold">
                       Masqué
                     </span>
                   )}
                 </div>
-                <p className="mt-0.5 text-xs text-celebra-dark/65">
+                <p className="mt-0.5 text-sm text-muted">
                   {template.categorySlug} · {template.componentKey} · ordre {template.order}
                 </p>
                 {template.canvaUrl && (
@@ -332,24 +334,26 @@ export default function AdminTemplates() {
                     href={template.canvaUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-celebra-gold hover:underline"
+                    className="mt-1 inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-gold hover:underline"
                   >
                     <ExternalLink size={12} /> Lien Canva
                   </a>
                 )}
               </div>
 
-              <label className="flex items-center gap-1 text-xs text-celebra-dark/75">
+              <label className="inline-flex min-h-[44px] items-center gap-2 text-sm text-muted">
                 <input
                   type="checkbox"
+                  className="h-11 w-11 shrink-0 cursor-pointer accent-[var(--gold)]"
                   checked={template.isActive}
                   onChange={(e) => handleUpdate(template, { isActive: e.target.checked })}
                 />
                 Visible
               </label>
-              <label className="flex items-center gap-1 text-xs text-celebra-dark/75">
+              <label className="inline-flex min-h-[44px] items-center gap-2 text-sm text-muted">
                 <input
                   type="checkbox"
+                  className="h-11 w-11 shrink-0 cursor-pointer accent-[var(--gold)]"
                   checked={template.isPremium}
                   onChange={(e) => handleUpdate(template, { isPremium: e.target.checked })}
                 />
@@ -365,7 +369,7 @@ export default function AdminTemplates() {
               </button>
               <button
                 type="button"
-                className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0 text-red-600"
+                className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0 text-danger"
                 title="Supprimer"
                 onClick={() => handleDelete(template)}
               >

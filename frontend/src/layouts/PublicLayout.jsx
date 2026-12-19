@@ -12,14 +12,10 @@ import { buildContactMessage, buildWhatsAppUrl } from '../lib/whatsapp.js';
 const WHATSAPP_CONTACT_URL = buildWhatsAppUrl(buildContactMessage());
 
 const secondaryNavClass = ({ isActive }) =>
-  `btn-outline min-h-[44px] px-3 ${
-    isActive ? 'border-celebra-gold bg-celebra-gold/15 text-celebra-gold' : ''
-  }`;
+  `btn-outline min-h-[44px] px-3 ${isActive ? 'border-gold bg-gold/10 text-gold' : ''}`;
 
 const primaryNavClass = ({ isActive }) =>
-  `btn-primary min-h-[44px] px-3 ${
-    isActive ? 'ring-2 ring-celebra-gold ring-offset-2 ring-offset-celebra-paper' : ''
-  }`;
+  `btn-primary min-h-[44px] px-3 ${isActive ? 'ring-2 ring-gold ring-offset-2 ring-offset-background' : ''}`;
 
 export default function PublicLayout() {
   const { user, logout } = useAuth();
@@ -42,9 +38,9 @@ export default function PublicLayout() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-40 border-b border-celebra-dark/10 bg-celebra-paper/95 backdrop-blur supports-[backdrop-filter]:bg-celebra-paper/90">
+      <header className="sticky top-0 z-40 border-b border-line bg-glass backdrop-blur-card">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-3 py-2 sm:flex-nowrap sm:px-4 sm:py-3">
-          <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-0 shrink-0 items-center font-heading text-lg font-bold text-celebra-gold">
+          <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-0 shrink-0 items-center font-heading text-lg font-bold text-gold">
             <span className="break-words">{t('common.appName')}</span>
           </Link>
 
@@ -78,7 +74,7 @@ export default function PublicLayout() {
               href={WHATSAPP_CONTACT_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-celebra-dark/10 text-green-600 hover:bg-celebra-gold/10"
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-pill border border-line bg-glass text-success hover:bg-success/10"
               aria-label="Contacter sur WhatsApp"
               title="Contacter sur WhatsApp"
             >
@@ -96,7 +92,7 @@ export default function PublicLayout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-celebra-dark/10 bg-celebra-paper py-6 text-center text-sm text-celebra-dark/75">
+      <footer className="border-t border-line bg-glass py-6 text-center text-sm text-muted backdrop-blur-card">
         <div className="mx-auto flex max-w-5xl flex-col items-center gap-3 px-4 sm:flex-row sm:justify-between">
           <div className="flex items-center gap-3">
             <p>&copy; {new Date().getFullYear()} {t('common.appName')} — {t('common.footerTagline')}</p>
@@ -106,7 +102,7 @@ export default function PublicLayout() {
               href={WHATSAPP_CONTACT_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-1.5 text-celebra-gold hover:underline"
+              className="inline-flex min-h-[44px] items-center gap-1.5 text-gold hover:underline"
               aria-label="Contacter via WhatsApp"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

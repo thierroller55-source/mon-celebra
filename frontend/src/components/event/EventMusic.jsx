@@ -361,7 +361,7 @@ export default function EventMusic({ src, slug, title }) {
 
       {unavailable && (
         <p
-          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 z-30 w-[calc(100%-1.5rem)] max-w-sm -translate-x-1/2 rounded-full bg-celebra-night/90 px-4 py-2 text-center text-sm text-white shadow-lg"
+          className="glass-card fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 z-30 w-[calc(100%-1.5rem)] max-w-sm -translate-x-1/2 rounded-pill px-4 py-3 text-center font-ui text-label text-ink"
           role="status"
         >
           {t('music.unavailable')}
@@ -369,30 +369,30 @@ export default function EventMusic({ src, slug, title }) {
       )}
 
       {showOpening && !unavailable && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-celebra-night/85 px-6 backdrop-blur-sm">
-          <div className="w-full max-w-sm rounded-3xl bg-celebra-paper p-6 text-center shadow-2xl sm:p-7">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-celebra-gold/15 text-celebra-gold">
-              <Music size={26} />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay px-5 backdrop-blur-card sm:px-6">
+          <div className="glass-card w-full max-w-md p-6 text-center sm:p-8">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-pill border border-gold/40 bg-gold/10 text-gold">
+              <Music size={28} />
             </span>
-            <h2 className="mt-4 font-heading text-2xl font-semibold text-celebra-night">
+            <h2 className="mt-5 font-heading text-3xl font-bold text-ink">
               {t('music.openingTitle')}
             </h2>
-            <p className="mt-2 text-sm text-celebra-dark/75">
+            <p className="mt-3 text-body text-muted">
               {t('music.openingText', { title: title || '' })}
             </p>
             <button
               type="button"
-              className="btn-primary mt-6 w-full"
+              className="btn-primary mt-7 w-full"
               data-music-play
               onPointerDown={(event) => event.stopPropagation()}
               onTouchStart={(event) => event.stopPropagation()}
               onClick={handleOpen}
             >
-              <Music size={16} /> {t('music.openInvitation')}
+              <Music size={18} /> {t('music.openInvitation')}
             </button>
             <button
               type="button"
-              className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center px-3 text-sm text-celebra-dark/75 hover:text-celebra-dark"
+              className="btn-quiet mt-3 w-full text-muted"
               data-music-skip
               onPointerDown={(event) => {
                 event.stopPropagation();
@@ -421,7 +421,7 @@ export default function EventMusic({ src, slug, title }) {
                 : t('music.mute')
               : t('music.play')
           }
-          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-[calc(1rem+env(safe-area-inset-right))] z-40 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-celebra-night/90 text-white shadow-lg backdrop-blur transition hover:bg-celebra-night"
+          className="glass-card fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-[calc(1rem+env(safe-area-inset-right))] z-40 flex h-12 w-12 items-center justify-center rounded-pill text-gold transition"
         >
           {playing ? (
             soundOff ? (

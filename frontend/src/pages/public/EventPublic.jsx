@@ -8,6 +8,7 @@ import { getErrorMessage } from '../../services/api.js';
 import { resolveVariant } from '../../templates/registry.js';
 import EventTemplate from '../../templates/EventTemplate.jsx';
 import EventMusic from '../../components/event/EventMusic.jsx';
+import GlassCard from '../../components/design-system/GlassCard.jsx';
 import { applyEventSeo } from '../../lib/seo.js';
 import { APP_NAME } from '../../lib/brand.js';
 import { DEFAULT_LOCALE } from '../../i18n/config.js';
@@ -93,22 +94,24 @@ export default function EventPublic() {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center gap-3 py-24 text-celebra-dark/75">
-        <Loader2 className="animate-spin" size={28} />
-        <p className="text-sm">{t('publicPage.loading')}</p>
-      </div>
+      <GlassCard className="mx-auto flex w-full max-w-sm flex-col items-center gap-4 px-6 py-12 text-center">
+        <Loader2 className="text-gold" size={32} />
+        <p className="text-body text-muted">{t('publicPage.loading')}</p>
+      </GlassCard>
     );
   }
 
   if (errorCode === 'ACCESS_CODE_REQUIRED') {
     return (
-      <div className="mx-auto w-full max-w-sm px-4 py-24">
-        <div className="card flex flex-col items-center gap-4 p-8 text-center">
-          <Lock className="text-celebra-gold" size={26} />
-          <h1 className="text-lg font-semibold">{t('publicPage.protectedTitle')}</h1>
-          <p className="text-sm text-celebra-dark/70">{t('publicPage.protectedText')}</p>
+      <GlassCard tone="solid" className="mx-auto w-full max-w-md p-6 sm:p-8">
+        <div className="flex flex-col items-center gap-4 text-center">
+          <Lock className="text-gold" size={28} />
+          <h1 className="font-heading text-3xl font-bold text-ink">
+            {t('publicPage.protectedTitle')}
+          </h1>
+          <p className="text-body text-muted">{t('publicPage.protectedText')}</p>
           <form
-            className="w-full space-y-3"
+            className="w-full space-y-4"
             onSubmit={(e) => {
               e.preventDefault();
               setSearchParams({ code: codeInput.trim() });
@@ -126,7 +129,7 @@ export default function EventPublic() {
             </button>
           </form>
         </div>
-      </div>
+      </GlassCard>
     );
   }
 
@@ -141,10 +144,10 @@ export default function EventPublic() {
           : error || t('publicPage.notFound');
 
     return (
-      <div className="mx-auto flex w-full max-w-md flex-col items-center gap-4 px-4 py-24 text-center">
-        <p className="font-heading text-5xl font-bold text-celebra-gold">Oups</p>
-        <p className="text-sm text-celebra-dark/70">{message}</p>
-        <div className="flex flex-wrap items-center justify-center gap-3">
+      <GlassCard tone="solid" className="mx-auto w-full max-w-xl p-6 text-center sm:p-10">
+        <p className="font-heading text-6xl font-bold text-gold">{t('publicPage.errorTitle')}</p>
+        <p className="mt-4 text-body text-muted">{message}</p>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <a href="/" className="btn-primary">
             {t('common.backHome')}
           </a>
@@ -153,13 +156,15 @@ export default function EventPublic() {
             className="btn-outline"
             onClick={() => setReloadKey((k) => k + 1)}
           >
-            <RefreshCw size={15} /> {t('common.retry')}
+            <RefreshCw size={16} /> {t('common.retry')}
           </button>
         </div>
         {isNetwork && (
-          <p className="text-xs text-celebra-dark/70">{t('publicPage.connectionHelp')}</p>
+          <p className="mt-6 font-ui text-label text-muted">
+            {t('publicPage.connectionHelp')}
+          </p>
         )}
-      </div>
+      </GlassCard>
     );
   }
 

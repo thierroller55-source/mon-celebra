@@ -5,6 +5,8 @@ import {
   useMemo,
   useState,
 } from 'react';
+import { useTranslation } from 'react-i18next';
+import Toast from '../components/design-system/Toast.jsx';
 
 const ToastContext = createContext(null);
 
@@ -12,9 +14,10 @@ let idCounter = 0;
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
+  const { t } = useTranslation();
 
   const remove = useCallback((id) => {
-    setToasts((list) => list.filter((t) => t.id !== id));
+    setToasts((list) => list.filter((item) => item.id !== id));
   }, []);
 
   const push = useCallback(
@@ -40,22 +43,16 @@ export function ToastProvider({ children }) {
       {children}
       <div
         className="pointer-events-none fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4"
-        role="status"
         aria-live="polite"
       >
         {toasts.map((toast) => (
-          <div
+          <Toast
             key={toast.id}
-            className={`pointer-events-auto w-full max-w-sm break-words rounded-lg px-4 py-3 text-sm text-white shadow-lg ${
-              toast.type === 'error'
-                ? 'bg-red-600'
-                : toast.type === 'success'
-                  ? 'bg-green-600'
-                  : 'bg-celebra-night'
-            }`}
-          >
-            {toast.message}
-          </div>
+            message={toast.message}
+            tone={toast.type}
+            closeLabel={t('common.close')}
+            onClose={() => remove(toast.id)}
+          />
         ))}
       </div>
     </ToastContext.Provider>

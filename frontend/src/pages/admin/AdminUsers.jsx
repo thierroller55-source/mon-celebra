@@ -84,7 +84,7 @@ export default function AdminUsers() {
 
   return (
     <div className="mx-auto w-full max-w-5xl">
-      <h1 className="mb-6 text-2xl font-bold">Utilisateurs</h1>
+      <h1 className="mb-6 font-display text-4xl font-bold text-ink">Utilisateurs</h1>
 
       <form
         className="mb-4 flex gap-2"
@@ -106,13 +106,13 @@ export default function AdminUsers() {
       </form>
 
       {loading ? (
-        <div className="flex items-center justify-center gap-2 py-16 text-celebra-dark/75">
+        <div className="flex items-center justify-center gap-2 py-16 text-muted">
           <Loader2 className="animate-spin" size={20} /> Chargement...
         </div>
       ) : (
-        <div className="card overflow-x-auto">
+        <div className="rounded-card border border-line bg-surface/85 shadow-card backdrop-blur-glass overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-celebra-dark/10 text-xs uppercase text-celebra-dark/70">
+            <thead className="border-b border-line text-sm font-semibold uppercase tracking-[0.12em] text-muted">
               <tr>
                 <th className="px-4 py-3">Nom</th>
                 <th className="px-4 py-3">Email</th>
@@ -124,17 +124,17 @@ export default function AdminUsers() {
             </thead>
             <tbody>
               {users.map((u) => (
-                <tr key={u._id} className="border-b border-celebra-dark/5 last:border-0">
-                  <td className="px-4 py-3 font-medium">
+                <tr key={u._id} className="border-b border-line/60 last:border-0">
+                  <td className="px-4 py-3 font-medium text-ink">
                     {u.firstName} {u.lastName}
                   </td>
-                  <td className="px-4 py-3 text-celebra-dark/70">{u.email}</td>
+                  <td className="px-4 py-3 text-muted">{u.email}</td>
                   <td className="px-4 py-3">
                     <span
-                      className={`rounded-full px-2 py-0.5 text-xs ${
+                      className={`rounded-full px-2.5 py-1 text-label ${
                         u.role === 'admin'
-                          ? 'bg-celebra-gold/15 text-celebra-gold'
-                          : 'bg-celebra-dark/5 text-celebra-dark/75'
+                          ? 'bg-gold/10 text-gold'
+                          : 'bg-surface-solid/60 text-muted'
                       }`}
                     >
                       {u.role}
@@ -142,10 +142,10 @@ export default function AdminUsers() {
                   </td>
                   <td className="px-4 py-3">
                     <span
-                      className={`rounded-full px-2 py-0.5 text-xs ${
+                      className={`rounded-full px-2.5 py-1 text-label ${
                         isProActive(u)
-                          ? 'bg-celebra-gold/15 text-celebra-gold'
-                          : 'bg-celebra-dark/5 text-celebra-dark/75'
+                          ? 'bg-gold/10 text-gold'
+                          : 'bg-surface-solid/60 text-muted'
                       }`}
                     >
                       {isProActive(u) ? 'Pro' : 'Gratuit'}
@@ -153,8 +153,8 @@ export default function AdminUsers() {
                   </td>
                   <td className="px-4 py-3">
                     <span
-                      className={`rounded-full px-2 py-0.5 text-xs ${
-                        u.isActive ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'
+                      className={`rounded-full px-2.5 py-1 text-label ${
+                        u.isActive ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'
                       }`}
                     >
                       {u.isActive ? 'actif' : 'bloque'}
@@ -164,8 +164,8 @@ export default function AdminUsers() {
                     <div className="flex justify-end gap-1">
                       <button
                         type="button"
-                        className={`btn-outline inline-flex h-11 w-11 items-center justify-center p-0 ${
-                          isProActive(u) ? 'text-celebra-dark/75' : 'text-celebra-gold'
+                        className={`btn-outline inline-flex min-h-[44px] min-w-[44px] items-center justify-center p-0 ${
+                          isProActive(u) ? 'text-muted' : 'text-gold'
                         }`}
                         title={isProActive(u) ? 'Repasser en gratuit' : 'Passer en Pro'}
                         disabled={busyId === u._id}
@@ -175,7 +175,7 @@ export default function AdminUsers() {
                       </button>
                       <button
                         type="button"
-                        className={`btn-outline inline-flex h-11 w-11 items-center justify-center p-0 ${u.isActive ? 'text-amber-700' : 'text-green-700'}`}
+                        className={`btn-outline inline-flex min-h-[44px] min-w-[44px] items-center justify-center p-0 ${u.isActive ? 'text-gold' : 'text-success'}`}
                         title={u.isActive ? 'Bloquer' : 'Reactiver'}
                         disabled={busyId === u._id || u._id === current?._id}
                         onClick={() => handleToggle(u)}
@@ -184,7 +184,7 @@ export default function AdminUsers() {
                       </button>
                       <button
                         type="button"
-                        className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0 text-red-600"
+                        className="btn-outline inline-flex min-h-[44px] min-w-[44px] items-center justify-center p-0 text-danger"
                         title="Supprimer"
                         disabled={busyId === u._id || u._id === current?._id}
                         onClick={() => handleDelete(u)}
@@ -210,7 +210,7 @@ export default function AdminUsers() {
           >
             Precedent
           </button>
-          <span className="text-celebra-dark/75">
+          <span className="text-muted">
             Page {pagination.page} / {pagination.pages}
           </span>
           <button

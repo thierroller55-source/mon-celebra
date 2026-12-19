@@ -14,12 +14,12 @@ export default function LanguageSwitcher({ className = '', variant = 'light' }) 
 
   const base =
     variant === 'dark'
-      ? 'border-white/25 bg-white/10 text-white'
-      : 'border-celebra-dark/15 bg-celebra-paper text-celebra-dark/70';
+      ? 'border-line bg-glass text-ink'
+      : 'border-line bg-glass text-ink';
 
   return (
     <label
-      className={`inline-flex h-11 min-w-[44px] shrink-0 items-center gap-1 rounded-lg border px-2 ${base} ${className}`}
+      className={`inline-flex h-11 min-w-[44px] shrink-0 items-center gap-1 rounded-pill border px-2 ${base} ${className}`}
     >
       <Globe size={16} aria-hidden="true" className="shrink-0" />
       <span className="sr-only">{t('common.chooseLanguage')}</span>
@@ -27,7 +27,7 @@ export default function LanguageSwitcher({ className = '', variant = 'light' }) 
         value={locale}
         onChange={(event) => setLocale(event.target.value)}
         aria-label={t('common.chooseLanguage')}
-        className="min-h-[44px] min-w-[44px] max-w-[4.5rem] cursor-pointer bg-transparent text-sm focus:outline-none sm:max-w-none"
+        className="min-h-[44px] min-w-[44px] max-w-[4.5rem] cursor-pointer bg-transparent text-sm font-ui focus:outline-none sm:max-w-none"
       >
         {locales.map((code) => (
           <option key={code} value={code} lang={code}>

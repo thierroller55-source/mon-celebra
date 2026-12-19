@@ -29,6 +29,10 @@
     "markAllRead": "Merkee ñépp jàng nañu",
     "noNotifications": "Amul xibaar",
     "toggleTheme": "Soppi melo",
+    "chooseTheme": "Tannal melo bi",
+    "themeLight": "Melo bu weex",
+    "themeDark": "Melo bu ñuul",
+    "themeSystem": "Melo bu sistem bi",
     "actions": "Jëf yi",
     "language": "Làkk",
     "chooseLanguage": "Tannal làkk",
@@ -235,7 +239,9 @@
     "posterAlt": "Afiis bu evenman bi",
     "notFound": "Ñu koo fekkul evenman bi.",
     "notPublished": "Feeñuloo evenman bii. Jéemaat bu ñu koo feeñal.",
-    "connectionHelp": "Su xët bii ubbeeku, jéemaat ak beneen navigatër walla beneen koneksiyoŋ."
+    "connectionHelp": "Su xët bii ubbeeku, jéemaat ak beneen navigatër walla beneen koneksiyoŋ.",
+    "errorTitle": "Way",
+    "detailsTitle": "Xibaar yi"
   },
   "poster": {
     "caption": "Ngir xam lu ëpp ak gis xibaar yi lépp, skane kodu QR bi.",
@@ -299,7 +305,36 @@
     "placeholder": "Sa bataaxal",
     "submit": "Feeñal",
     "empty": "Amul bataaxal ba tey.",
-    "thanks": "Jërëjëf ci sa bataaxal !"
+    "thanks": "Jërëjëf ci sa bataaxal !",
+    "leave": "Bataaxal",
+    "emptyFirst": "Yaw la njëkk a bataaxal.",
+    "name": "Sa tur *",
+    "message": "Bataaxal *",
+    "photoOptional": "Nataal (du wareef)",
+    "publish": "Feeñal sam bataaxal",
+    "sending": "Mungi yónnee...",
+    "sentPending": "Jërëjëf ! Sa bataaxal dinañu ko feeñal gannaaw ñu ko seetal.",
+    "sentPublished": "Jërëjëf ci sa bataaxal !",
+    "sentDone": "Jërëjëf ! Sa bataaxal yónnee nañu ko.",
+    "validation": "Bindal sa tur ak ab bataaxal."
+  },
+  "countdown": {
+    "started": "Evenman bi jot na. Mbégte mu baax!",
+    "days": "Fan yi",
+    "hours": "Waxtu yi",
+    "minutes": "Simin yi",
+    "seconds": "Sekond yi"
+  },
+  "report": {
+    "trigger": "Seetal evenman bi",
+    "title": "Seetal evenman bi",
+    "reason": "Sabab *",
+    "email": "Sa email (du wareef)",
+    "cancel": "Bayi",
+    "send": "Yónnee",
+    "sending": "Mungi yónnee...",
+    "success": "Jërëjëf, sa seetal bi jot na.",
+    "validation": "Bindal sabab bu gën a ëpp."
   },
   "auth": {
     "login": "Dugg",
@@ -345,5 +380,182 @@
       "imagePayload": "Nataal bi manul a jot, dégg na walla baaxul.",
       "twitterCard": "Carte Twitter bi du grand format."
     }
+  },
+  "marketing": {
+    "badge": "Ñanaal yu dijital yi di dox",
+    "heroTitle": "Bépp saa war nañu ko defeel",
+    "heroText": "Defal sa bopp xët bu mel sax ci sa tawriga, jamono walla yap. Partaas ko ci lien walla QR code te jox sa gan yi faramfacce bu fàggu.",
+    "adminSpace": "Barabu ndimbal",
+    "chooseEvent": "Tannal sa evenman",
+    "start": "Njëkk",
+    "featuresTitle": "Li lépp nga war am ngir sa evenman",
+    "features": [
+      { "title": "QR code ak lien bu sax", "text": "Bépp evenman am na adress bu sax ak QR code bu nga war feeñal." },
+      { "title": "Barab ak yoon", "text": "Barab bi nékk, karte bi ak butoŋ bu nga war nyëkk ci yoon." },
+      { "title": "RSVP ak téereb bataaxal", "text": "Sa gan yi dinañu denc seen teew ak bataaxal." },
+      { "title": "Galerie ak xarala", "text": "Dencal nataal yi netbéël saa yi gën a am solo." }
+    ]
+  },
+  "chooseCategory": {
+    "title": "Tannal xeet",
+    "subtitle": "Bépp xeet dina soppi formulaire ak wone sa xët.",
+    "defaultDescription": "Defal sa evenman ci ñaari simin."
+  },
+  "pricing": {
+    "badge": "Prix yi",
+    "title": "Prix yu yomb ci bépp evenman",
+    "subtitle": "Njëkk ci lu amul prix. Jullu ci Premium bu nga bëggee.",
+    "redirectNotice": "Dinañu la jële ci WhatsApp ngir jeexal sa abonnement.",
+    "planNames": {
+      "free": "Mu amul prix",
+      "event_pass": "Pass Evenman",
+      "pro": "Pro"
+    },
+    "planSubtitles": {
+      "free": "Xoolal Mon Celebra",
+      "event_pass": "Ci sa tawriga, yap walla jamono",
+      "pro": "Ci jëfandikukat yi, fotogref yi ak kër yi am evenman"
+    },
+    "cta": {
+      "startFree": "Njëkk ci lu amul prix",
+      "choosePass": "Tannal pass bi",
+      "contact": "Jules nanu"
+    },
+    "features": {
+      "freeEvents": "1 evenman bu di dox",
+      "passEvents": "1 evenman ci bépp pass",
+      "proEvents": "50 evenman yu di dox (jëfandikoo bu baax)",
+      "photos": "{count} nataal ci evenman",
+      "rsvpAdvanced": "RSVP bu gën",
+      "rsvpSimple": "RSVP bu yomb",
+      "guestbookUnlimited": "Téereb bataaxal bu amul jeex",
+      "guestbookCount": "Téereb bataaxal {count} bataaxal",
+      "noBranding": "Amul “Defe ci Mon Celebra”",
+      "branding": "“Defe ci Mon Celebra” feeñ na",
+      "customQr": "QR code bu sax",
+      "plainQr": "QR code bu bees"
+    },
+    "comparison": {
+      "title": "Taabal bu ñu méngale",
+      "feature": "Jëf",
+      "rows": [
+        ["Wër", "Kont", "Evenman bu sax", "Kont"],
+        ["Evenman yu di dox", "1", "1 ci pass", "50 (jëfandikoo bu baax)"],
+        ["Modèl yi", "Yu njëkk", "Yépp", "Yépp + yu ñu def"],
+        ["Nataal ci evenman", "5", "20", "20"],
+        ["RSVP", "Bu yomb (lim + total)", "Bu gën (CSV, xibaar, lim)", "Ni mel"],
+        ["Téereb bataaxal", "10 bataaxal", "Amul jeex", "Amul jeex"],
+        ["“Defe ci Mon Celebra”", "Feeñ na", "Ñu denc ko", "Ñu denc ko + logo klijan"],
+        ["QR code bu sax", "Déedéet", "Waaw", "Waaw"],
+        ["Dëggu ci ligne", "3 weer gannaaw tarikh", "12 weer", "Fekki abonnement bi di dox"]
+      ]
+    },
+    "payment": {
+      "title": "Paiement",
+      "text": "Wave ak Orange Money. Dinañu ko jël gannaaw ñu seetal sa paiement."
+    },
+    "faq": {
+      "title": "FAQ",
+      "items": [
+        {
+          "q": "Lan di am bu sa Pass jeexee?",
+          "a": "Bu jeexee, am na 30 fanu ndimbal, gannaaw loolu limit yu amul prix yi dinañu dellu. Dara du ñu denc, waaye jëf yi am prix dinañu tëj."
+        },
+        {
+          "q": "Sa gan yi war nañu fay?",
+          "a": "Déedéet. Gan yi duñu ñu tëj: teew gi dinañu denc te badel ko."
+        },
+        {
+          "q": "Man naa soppi abonnement?",
+          "a": "Waaw. Mën nga jëlewaat beneen abonnement bépp waxtu. Dinañu ko jël gannaaw ndimbal bi seetal paiement bi."
+        },
+        {
+          "q": "Naka lañu fay?",
+          "a": "Fayal ci Wave walla Orange Money. Dinañu la jox kode bu ñu méngale ci demande bi, te war nga ko jox bu nga fayee. Dinañu ko jël gannaaw seetal."
+        },
+        {
+          "q": "Dinañu denc sa xibaar yi?",
+          "a": "Déedéet. Dara du ñu denc bu abonnement jeexee. Jëf yi am prix rekk lañu tëj ba nga dellu ciabonnement."
+        }
+      ]
+    },
+    "ready": {
+      "title": "Nga ngi waaj?",
+      "text": "Njëkk ci lu amul prix. Jullu ci Premium bu nga bëggee.",
+      "create": "Defal evenman",
+      "contact": "Jules"
+    }
+  },
+  "templateDetail": {
+    "loading": "Yaram modèl bi...",
+    "oops": "Way",
+    "notFound": "Modèl bi amul walla denc nañu ko.",
+    "backTemplates": "Dellu ci modèl yi",
+    "description": "Xool bi dina dox. Defal sa evenman ngir soppi xibaar yu njëkk yi ak sa bopp.",
+    "premium": "Premium",
+    "free": "Mu amul prix",
+    "canUseTitle": "Jëfandikool modèl bi ci sa evenman",
+    "cannotUseTitle": "Modèl bi ñu jël na ko ci abonnement Pro",
+    "canUseText": "Ci tarball bi, dinga soppi tur bi, tarikh, barab, programme ak lépp.",
+    "cannotUseText": "Jullu ci abonnement Pro ngir jëfandikoo modèl bi ak lépp styles Premium.",
+    "useTemplate": "Jëfandikoo modèl bi",
+    "createAccount": "Defal sa kont",
+    "seeProPlans": "Xool abonnement Pro yi",
+    "previewTitle": "Xool modèl bi",
+    "sample": "Misaal"
+  },
+  "showcase": {
+    "eyebrow": "Xool modèl yi",
+    "title": "Bépp evenman am na melokaan",
+    "viewTemplate": "Xool modèl {name}",
+    "premium": "Premium",
+    "free": "Mu amul prix",
+    "view": "Xool modèl bi",
+    "count": "{count} modèl",
+    "previous": "Wone modèl yu njëkk",
+    "next": "Wone modèl yu mujj",
+    "horizontal": "Xool modèl ñanaal yi ci yoon",
+    "hint": "Rëccal ngir gis. Dox bi dina taxaw bu nga teg ci kaw."
+  },
+  "planCard": {
+    "popular": "Li ñu gën a tànn",
+    "soon": "Ci njëkk la"
+  },
+  "dev": {
+    "designSystem": "Design system",
+    "previewTitle": "Xool design system bi",
+    "previewText": "Jëfandikuk ay mbir ak jeton yi ci tarball bi njëkk.",
+    "tokens": "Jeton melo yi",
+    "typography": "Xarala xët",
+    "buttons": "Butoŋ yi",
+    "fields": "Digg yi",
+    "cards": "Kaatu yi",
+    "badges": "Tegtal yi",
+    "feedback": "Xibaar yi ñu jox",
+    "table": "Taablo bi",
+    "empty": "Barab bu amul dara",
+    "skeleton": "Xool bu dox",
+    "default": "Ci njëkk",
+    "hover": "Ci kaw",
+    "focus": "Focus",
+    "disabled": "Tëj",
+    "loading": "Dox",
+    "error": "Jum",
+    "success": "Baax",
+    "info": "Xibaar",
+    "openModal": "Ubbi xët bi",
+    "modalTitle": "Xët bu ubbiku",
+    "modalText": "Seetal focus, Escape ak xët bi ci suufu ci téléfon.",
+    "choice": "Tann",
+    "name": "Tur",
+    "eventType": "Xeetu evenman",
+    "notes": "Xet yi",
+    "notifications": "Xibaar yi",
+    "notificationsText": "Jogal xibaar yu evenman.",
+    "showToast": "Wone xibaar",
+    "firstName": "Tur bu njëkk",
+    "lastName": "Tur bu mujj",
+    "status": "Situasion",
+    "date": "Tarikh"
   }
 }

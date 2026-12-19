@@ -20,7 +20,7 @@ export default function ListField({ value = [], onChange, placeholder = '', addL
           <button
             type="button"
             onClick={() => onChange(items.filter((_, i) => i !== index))}
-            className="rounded-lg p-2 text-red-600 hover:bg-red-50"
+            className="rounded-lg p-2 text-danger hover:bg-danger/10"
             aria-label="Supprimer"
           >
             <Trash2 size={15} />

@@ -107,7 +107,7 @@ export default function CreateEvent({ categorySlug: categorySlugProp }) {
 
   if (loadingCategory) {
     return (
-      <div className="flex justify-center py-16 text-celebra-dark/65">
+      <div className="flex justify-center py-16 text-muted">
         <Loader2 className="animate-spin" />
       </div>
     );
@@ -116,7 +116,7 @@ export default function CreateEvent({ categorySlug: categorySlugProp }) {
   if (!category) {
     return (
       <div className="mx-auto w-full max-w-3xl">
-        <p role="alert" className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p role="alert" className="mb-4 rounded-card border border-danger/30 bg-danger/10 px-4 py-3 text-base text-danger">
           {error || 'Categorie introuvable.'}
         </p>
         <Link to="/dashboard/creer" className="btn-primary">
@@ -128,14 +128,14 @@ export default function CreateEvent({ categorySlug: categorySlugProp }) {
 
   return (
     <div className="mx-auto w-full max-w-3xl">
-      <h1 className="mb-2 text-2xl font-bold">Creer un evenement</h1>
-      <p className="mb-6 text-sm text-celebra-dark/75">
+      <h1 className="mb-2 font-display text-4xl font-bold text-ink">Creer un evenement</h1>
+      <p className="mb-6 text-base text-muted">
         Categorie :{' '}
-        <span className="font-medium text-celebra-dark">
+        <span className="font-medium text-ink">
           {category.emoji ? `${category.emoji} ` : ''}
           {category.name}
         </span>{' '}
-        <Link to="/dashboard/creer" className="text-celebra-gold">
+        <Link to="/dashboard/creer" className="inline-flex min-h-[44px] items-center font-semibold text-gold hover:text-gold-light">
           (changer)
         </Link>
       </p>
@@ -143,12 +143,12 @@ export default function CreateEvent({ categorySlug: categorySlugProp }) {
       {needsVerification && (
         <div
           role="alert"
-          className="mb-4 rounded-lg bg-celebra-gold/10 px-4 py-3 text-sm text-celebra-dark"
+          className="mb-4 rounded-card border border-gold/25 bg-gold/10 px-4 py-3 text-base text-ink"
         >
           <p>{error}</p>
           <Link
             to="/dashboard/compte"
-            className="mt-2 inline-block font-medium text-celebra-gold"
+            className="mt-2 inline-block font-semibold text-gold hover:text-gold-light"
           >
             Aller a Mon compte pour renvoyer l&apos;email de confirmation
           </Link>

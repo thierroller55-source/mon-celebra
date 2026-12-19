@@ -65,7 +65,7 @@ export default function AddressSearch({ onSelect, country = 'sn', className = ''
   return (
     <div className={`relative ${className}`}>
       <div className="relative">
-        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-celebra-dark/65" />
+        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
         <input
           className="input pl-9"
           value={q}
@@ -74,17 +74,17 @@ export default function AddressSearch({ onSelect, country = 'sn', className = ''
           placeholder="Rechercher une adresse (ville, quartier, rue)"
         />
         {loading && (
-          <Loader2 size={16} className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-celebra-dark/65" />
+          <Loader2 size={16} className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-muted" />
         )}
       </div>
 
       {open && results.length > 0 && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-64 overflow-auto rounded-xl border border-celebra-dark/10 bg-celebra-paper shadow-lg">
+        <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-64 overflow-auto rounded-xl border border-line bg-surface shadow-lg">
           {results.map((r, idx) => (
             <button
               key={idx}
               type="button"
-              className="block w-full border-b border-celebra-dark/5 px-3 py-2 text-left text-sm last:border-0 hover:bg-celebra-cream/60"
+              className="block w-full border-b border-line/60 px-3 py-2 text-left text-sm last:border-0 hover:bg-surface-solid/60"
               onClick={() => handleSelect(r)}
             >
               {r.displayName}
@@ -93,7 +93,7 @@ export default function AddressSearch({ onSelect, country = 'sn', className = ''
         </div>
       )}
 
-      <label className="mt-1 flex items-center gap-1.5 text-xs text-celebra-dark/70">
+      <label className="mt-1 flex items-center gap-1.5 text-xs text-muted">
         <input
           type="checkbox"
           checked={worldwide}

@@ -1,27 +1,28 @@
-import { Moon, Sun } from 'lucide-react';
+import { Monitor, Moon, Sun } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext.jsx';
+import Menu from './design-system/Menu.jsx';
 
-/** Bascule clair / sombre. `variant="dark"` pour un fond sombre. */
-export default function ThemeToggle({ className = '', variant = 'light' }) {
-  const { isDark, toggleTheme } = useTheme();
+export default function ThemeToggle({ className = '' }) {
+  const { theme, isDark, setTheme } = useTheme();
   const { t } = useTranslation();
 
-  const base =
-    variant === 'dark'
-      ? 'border-white/25 bg-white/10 text-white'
-      : 'border-celebra-dark/15 bg-celebra-paper text-celebra-dark/70';
+  const Icon = theme === 'system' ? Monitor : isDark ? Moon : Sun;
+  const base = 'border-line bg-glass text-ink';
+
+  const items = [
+    { id: 'light', label: t('common.themeLight'), icon: Sun, selected: theme === 'light', onSelect: () => setTheme('light') },
+    { id: 'dark', label: t('common.themeDark'), icon: Moon, selected: theme === 'dark', onSelect: () => setTheme('dark') },
+    { id: 'system', label: t('common.themeSystem'), icon: Monitor, selected: theme === 'system', onSelect: () => setTheme('system') },
+  ];
 
   return (
-    <button
-      type="button"
-      onClick={toggleTheme}
-      aria-label={t('common.toggleTheme')}
-      aria-pressed={isDark}
-      title={t('common.toggleTheme')}
-      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border ${base} ${className}`}
-    >
-      {isDark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
-    </button>
+    <Menu
+      label={t('common.chooseTheme')}
+      items={items}
+      className={className}
+      buttonClassName={`inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-pill border ${base}`}
+      trigger={<Icon size={20} aria-hidden="true" />}
+    />
   );
 }

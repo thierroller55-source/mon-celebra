@@ -10,6 +10,7 @@ import { useAuth } from '../../hooks/useAuth.js';
 import { authService } from '../../services/auth.service.js';
 import { getErrorMessage } from '../../services/api.js';
 import ConfirmDialog from '../../components/ConfirmDialog.jsx';
+import GlassCard from '../../components/design-system/GlassCard.jsx';
 
 export default function VerifyEmailPending() {
   const { user, loading, refresh, logout } = useAuth();
@@ -39,7 +40,7 @@ export default function VerifyEmailPending() {
 
   if (loading) {
     return (
-      <div className="flex min-h-dvh items-center justify-center gap-2 text-celebra-dark/75">
+      <div className="flex min-h-dvh items-center justify-center gap-2 text-muted">
         <Loader2 className="animate-spin" size={20} />
         Chargement...
       </div>
@@ -111,82 +112,84 @@ export default function VerifyEmailPending() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-md px-4 py-12">
-      <div className="card space-y-4 p-6 text-center">
-        <MailWarning size={48} className="mx-auto text-celebra-gold" />
-        <h1 className="text-2xl font-bold">Confirmez votre email</h1>
-        <p className="text-sm text-celebra-dark/75">
-          Pour acceder a votre espace, vous devez d&apos;abord confirmer votre
-          adresse email. Ouvrez l&apos;email envoye a{' '}
-          <span className="font-medium text-celebra-dark">{user.email}</span> et
-          cliquez sur le lien de confirmation.
+    <div className="min-h-[calc(100dvh-5rem)] px-4 py-10 sm:py-16">
+      <div className="mx-auto w-full max-w-md">
+        <GlassCard className="space-y-4 p-6 text-center sm:p-8">
+          <MailWarning size={48} className="mx-auto text-gold" />
+          <h1 className="text-4xl font-bold">Confirmez votre email</h1>
+          <p className="text-body-sm text-muted">
+            Pour acceder a votre espace, vous devez d&apos;abord confirmer votre
+            adresse email. Ouvrez l&apos;email envoye a{' '}
+            <span className="font-medium text-ink">{user.email}</span> et
+            cliquez sur le lien de confirmation.
+          </p>
+
+          <p className="rounded-card border border-gold/25 bg-gold/10 px-4 py-3 text-body-sm text-ink">
+            Pensez a verifier vos courriers indesirables si vous ne trouvez pas
+            l&apos;email.
+          </p>
+
+          {sent && (
+            <p className="flex items-center justify-center gap-2 text-body-sm text-success">
+              <CheckCircle2 size={16} />
+              Email de confirmation renvoye.
+            </p>
+          )}
+
+          {error && (
+            <p role="alert" className="rounded-card border border-danger/30 bg-danger/10 px-4 py-3 text-body-sm text-danger">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="button"
+            onClick={handleResend}
+            disabled={sending || cooldown > 0}
+            className="btn-outline w-full"
+          >
+            {sending
+              ? 'Envoi...'
+              : cooldown > 0
+                ? `Renvoyer dans ${cooldown} s`
+                : "Renvoyer l'email de confirmation"}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleCheck}
+            disabled={checking}
+            className="btn-primary w-full"
+          >
+            {checking ? 'Verification...' : "J'ai confirme mon email"}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setConfirmingLogout(true)}
+            className="min-h-[44px] text-body-sm font-semibold text-muted transition hover:text-ink hover:underline"
+          >
+            Se deconnecter
+          </button>
+        </GlassCard>
+
+        <p className="mt-4 text-center text-body-sm text-muted">
+          <Link to="/" className="inline-flex min-h-[44px] items-center font-semibold text-gold hover:underline">
+            Retour a l&apos;accueil
+          </Link>
         </p>
 
-        <p className="rounded-lg bg-celebra-gold/10 px-4 py-3 text-sm text-celebra-dark">
-          Pensez a verifier vos courriers indesirables si vous ne trouvez pas
-          l&apos;email.
-        </p>
-
-        {sent && (
-          <p className="flex items-center justify-center gap-2 text-sm text-green-700">
-            <CheckCircle2 size={16} />
-            Email de confirmation renvoye.
-          </p>
-        )}
-
-        {error && (
-          <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-            {error}
-          </p>
-        )}
-
-        <button
-          type="button"
-          onClick={handleResend}
-          disabled={sending || cooldown > 0}
-          className="btn-outline w-full disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {sending
-            ? 'Envoi...'
-            : cooldown > 0
-              ? `Renvoyer dans ${cooldown} s`
-              : "Renvoyer l'email de confirmation"}
-        </button>
-
-        <button
-          type="button"
-          onClick={handleCheck}
-          disabled={checking}
-          className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {checking ? 'Verification...' : "J'ai confirme mon email"}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setConfirmingLogout(true)}
-          className="text-sm font-medium text-celebra-dark/70 hover:underline"
-        >
-          Se deconnecter
-        </button>
+        <ConfirmDialog
+          open={confirmingLogout}
+          title="Se deconnecter ?"
+          message="Voulez-vous vraiment vous deconnecter ?"
+          confirmLabel="Oui, me deconnecter"
+          cancelLabel="Non, rester connecte"
+          busy={loggingOut}
+          onConfirm={handleLogout}
+          onCancel={() => setConfirmingLogout(false)}
+        />
       </div>
-
-      <p className="mt-4 text-center text-sm text-celebra-dark/70">
-        <Link to="/" className="font-medium text-celebra-gold">
-          Retour a l&apos;accueil
-        </Link>
-      </p>
-
-      <ConfirmDialog
-        open={confirmingLogout}
-        title="Se deconnecter ?"
-        message="Voulez-vous vraiment vous deconnecter ?"
-        confirmLabel="Oui, me deconnecter"
-        cancelLabel="Non, rester connecte"
-        busy={loggingOut}
-        onConfirm={handleLogout}
-        onCancel={() => setConfirmingLogout(false)}
-      />
     </div>
   );
 }

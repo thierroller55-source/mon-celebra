@@ -28,7 +28,7 @@ export default function MapView({ latitude, longitude, label, zoom = 16, classNa
 
   return (
     <div
-      className={`relative z-0 h-56 overflow-hidden rounded-xl sm:h-64 ${className}`.trim()}
+      className={`relative z-0 h-64 overflow-hidden rounded-card ${className}`.trim()}
     >
       <MapContainer center={position} zoom={zoom} scrollWheelZoom={false} className="h-full w-full">
         <MapTiles />

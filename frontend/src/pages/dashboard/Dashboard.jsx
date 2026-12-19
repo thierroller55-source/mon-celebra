@@ -23,9 +23,9 @@ import { copyText } from '../../lib/clipboard.js';
 import { publicEventUrl, downloadBlob, posterFileName } from '../../lib/poster.js';
 
 const STATUS_CLASS = {
-  published: 'bg-green-50 text-green-700',
-  archived: 'bg-amber-50 text-amber-700',
-  draft: 'bg-celebra-dark/10 text-celebra-dark/75',
+  published: 'bg-success/10 text-success',
+  archived: 'bg-gold/10 text-gold',
+  draft: 'bg-surface-solid/70 text-muted',
 };
 
 export default function Dashboard() {
@@ -164,8 +164,8 @@ export default function Dashboard() {
     <div className="mx-auto w-full max-w-5xl">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">{t('dashboard.title')}</h1>
-          <p className="text-sm text-celebra-dark/75">
+          <h1 className="font-display text-4xl font-bold text-ink">{t('dashboard.title')}</h1>
+          <p className="mt-2 text-base text-muted">
             {user?.firstName
               ? t('dashboard.subtitle', { name: user.firstName })
               : t('dashboard.subtitleNoName')}
@@ -178,29 +178,29 @@ export default function Dashboard() {
       </div>
 
       {error && (
-        <p role="alert" className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p role="alert" className="mb-4 rounded-card border border-danger/30 bg-danger/10 px-4 py-3 text-base text-danger">
           {error}
         </p>
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center gap-2 py-16 text-celebra-dark/75">
+        <div className="flex items-center justify-center gap-2 py-16 text-muted">
           <Loader2 className="animate-spin" size={20} />
           {t('common.loading')}
         </div>
       ) : events.length === 0 ? (
-        <div className="card flex flex-col items-center gap-3 p-10 text-center">
-          <p className="text-celebra-dark/70">{t('dashboard.empty')}</p>
-          <Link to={lp('/dashboard/creer')} className="btn-primary">
+        <div className="rounded-card border border-line bg-surface/85 p-10 text-center shadow-card backdrop-blur-glass">
+          <p className="text-base text-muted">{t('dashboard.empty')}</p>
+          <Link to={lp('/dashboard/creer')} className="btn-primary mt-4">
             {t('dashboard.emptyCta')}
           </Link>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {events.map((event) => (
-            <article key={event._id} className="card flex flex-col overflow-hidden">
+            <article key={event._id} className="flex flex-col overflow-hidden rounded-card border border-line bg-surface/85 shadow-card backdrop-blur-glass">
               <div className="p-4">
-                <div className="flex h-40 items-center justify-center overflow-hidden rounded-lg text-sm text-white">
+                <div className="flex h-40 items-center justify-center overflow-hidden rounded-2xl border border-line bg-paper/50 text-sm text-paper">
                   {event.mainImage?.url ? (
                     <img
                       src={event.mainImage.url}
@@ -212,8 +212,8 @@ export default function Dashboard() {
                       className="flex h-full w-full items-center justify-center px-3 text-center"
                       style={{
                         background: `linear-gradient(135deg, ${
-                          event.design?.primaryColor || '#B08D57'
-                        }, ${event.design?.secondaryColor || '#1F2937'})`,
+                          event.design?.primaryColor || 'var(--gold)'
+                        }, ${event.design?.secondaryColor || 'var(--ink)'})`,
                       }}
                     >
                       {t('dashboard.noPoster')}
@@ -225,13 +225,13 @@ export default function Dashboard() {
               <div className="flex flex-1 flex-col gap-3 px-4 pb-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h2 className="break-words font-semibold leading-tight">{event.title}</h2>
-                    <p className="text-xs uppercase tracking-wide text-celebra-dark/70">
+                    <h2 className="break-words text-2xl font-bold leading-tight text-ink">{event.title}</h2>
+                    <p className="mt-1 text-label font-semibold uppercase tracking-label text-muted">
                       {event.category}
                     </p>
                   </div>
                   <span
-                    className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${
+                    className={`shrink-0 rounded-full border border-line px-2.5 py-1 text-label font-semibold ${
                       STATUS_CLASS[event.status] || STATUS_CLASS.draft
                     }`}
                   >
@@ -239,7 +239,7 @@ export default function Dashboard() {
                   </span>
                 </div>
 
-                <p className="text-sm text-celebra-dark/75">{formatDate(event.date, { locale })}</p>
+                <p className="text-base text-muted">{formatDate(event.date, { locale })}</p>
 
                 <div className="mt-auto grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
                   <Link to={lp(`/dashboard/evenements/${event._id}`)} className="btn-outline w-full justify-center sm:w-auto">
@@ -321,7 +321,7 @@ export default function Dashboard() {
                   )}
                   <button
                     type="button"
-                    className="btn-outline w-full justify-center text-red-600 sm:w-auto"
+                    className="btn-outline w-full justify-center text-danger sm:w-auto"
                     disabled={busyId === event._id}
                     onClick={() => handleDelete(event)}
                     title={t('common.delete')}

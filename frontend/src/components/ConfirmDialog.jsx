@@ -40,7 +40,7 @@ export default function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-celebra-night/60 p-3 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-overlay p-3 sm:items-center sm:p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !busy) onCancel?.();
       }}
@@ -51,12 +51,12 @@ export default function ConfirmDialog({
         aria-labelledby="confirm-dialog-title"
         className="card max-h-[90dvh] w-full max-w-sm space-y-4 overflow-y-auto p-5 text-center sm:p-6"
       >
-        <HelpCircle size={40} className="mx-auto text-celebra-gold" />
-        <h2 id="confirm-dialog-title" className="text-lg font-bold">
+        <HelpCircle size={40} className="mx-auto text-gold" />
+        <h2 id="confirm-dialog-title" className="text-2xl font-bold">
           {title}
         </h2>
         {message && (
-          <p className="text-sm text-celebra-dark/75">{message}</p>
+          <p className="text-muted">{message}</p>
         )}
         <div className="flex flex-col gap-2 sm:flex-row">
           <button

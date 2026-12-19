@@ -54,7 +54,7 @@ export default function AdminEvents() {
 
   return (
     <div className="mx-auto w-full max-w-5xl">
-      <h1 className="mb-6 text-2xl font-bold">Evenements</h1>
+      <h1 className="mb-6 font-display text-4xl font-bold text-ink">Evenements</h1>
 
       <form
         className="mb-4 flex flex-wrap gap-2"
@@ -91,13 +91,13 @@ export default function AdminEvents() {
       </form>
 
       {loading ? (
-        <div className="flex items-center justify-center gap-2 py-16 text-celebra-dark/75">
+        <div className="flex items-center justify-center gap-2 py-16 text-muted">
           <Loader2 className="animate-spin" size={20} /> Chargement...
         </div>
       ) : (
-        <div className="card overflow-x-auto">
+        <div className="rounded-card border border-line bg-surface/85 shadow-card backdrop-blur-glass overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-celebra-dark/10 text-xs uppercase text-celebra-dark/70">
+            <thead className="border-b border-line text-sm font-semibold uppercase tracking-[0.12em] text-muted">
               <tr>
                 <th className="px-4 py-3">Titre</th>
                 <th className="px-4 py-3">Organisateur</th>
@@ -109,26 +109,26 @@ export default function AdminEvents() {
             </thead>
             <tbody>
               {events.map((event) => (
-                <tr key={event._id} className="border-b border-celebra-dark/5 last:border-0">
-                  <td className="px-4 py-3 font-medium">{event.title}</td>
-                  <td className="px-4 py-3 text-celebra-dark/70">
+                <tr key={event._id} className="border-b border-line/60 last:border-0">
+                  <td className="px-4 py-3 font-medium text-ink">{event.title}</td>
+                  <td className="px-4 py-3 text-muted">
                     {event.ownerId
                       ? `${event.ownerId.firstName} ${event.ownerId.lastName}`
                       : '-'}
                   </td>
-                  <td className="px-4 py-3 capitalize text-celebra-dark/75">{event.category}</td>
+                  <td className="px-4 py-3 capitalize text-muted">{event.category}</td>
                   <td className="px-4 py-3">
                     <span
-                      className={`rounded-full px-2 py-0.5 text-xs ${
+                      className={`rounded-full px-2.5 py-1 text-label ${
                         event.status === 'published'
-                          ? 'bg-green-50 text-green-700'
-                          : 'bg-celebra-dark/5 text-celebra-dark/75'
+                          ? 'bg-success/10 text-success'
+                          : 'bg-surface-solid/60 text-muted'
                       }`}
                     >
                       {EVENT_STATUS_LABELS[event.status] || event.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-celebra-dark/75">
+                  <td className="px-4 py-3 text-muted">
                     {event.stats?.rsvpYes ?? 0} oui / {event.stats?.rsvpMaybe ?? 0} ?
                   </td>
                   <td className="px-4 py-3">
@@ -137,7 +137,7 @@ export default function AdminEvents() {
                         <Link
                           to={`/e/${event.slug}`}
                           target="_blank"
-                          className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0"
+                          className="btn-outline inline-flex min-h-[44px] min-w-[44px] items-center justify-center p-0"
                           title="Voir"
                         >
                           <ExternalLink size={15} />
@@ -145,7 +145,7 @@ export default function AdminEvents() {
                       )}
                       <button
                         type="button"
-                        className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0 text-red-600"
+                        className="btn-outline inline-flex min-h-[44px] min-w-[44px] items-center justify-center p-0 text-danger"
                         title="Supprimer"
                         disabled={busyId === event._id}
                         onClick={() => handleDelete(event)}
@@ -166,7 +166,7 @@ export default function AdminEvents() {
           <button type="button" className="btn-outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
             Precedent
           </button>
-          <span className="text-celebra-dark/75">
+          <span className="text-muted">
             Page {pagination.page} / {pagination.pages}
           </span>
           <button type="button" className="btn-outline" disabled={page >= pagination.pages} onClick={() => setPage((p) => p + 1)}>

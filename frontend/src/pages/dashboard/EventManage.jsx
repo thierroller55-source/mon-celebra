@@ -28,9 +28,9 @@ import { publicEventUrl } from '../../lib/poster.js';
 const RESPONSE_LABELS = { yes: 'Oui', no: 'Non', maybe: 'Peut-etre' };
 const HOST_RESPONSE_LABELS = { accepted: 'Accepte', declined: 'Refuse' };
 const STATUS_STYLES = {
-  approved: 'bg-green-50 text-green-700',
-  pending: 'bg-amber-50 text-amber-700',
-  rejected: 'bg-red-50 text-red-700',
+  approved: 'bg-success/10 text-success',
+  pending: 'bg-gold/10 text-gold',
+  rejected: 'bg-danger/10 text-danger',
 };
 
 function formatDate(value) {
@@ -182,7 +182,7 @@ export default function EventManage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center gap-2 py-24 text-celebra-dark/75">
+      <div className="flex items-center justify-center gap-2 py-24 text-muted">
         <Loader2 className="animate-spin" size={20} />
         Chargement...
       </div>
@@ -192,7 +192,7 @@ export default function EventManage() {
   if (error) {
     return (
       <div className="mx-auto w-full max-w-3xl">
-        <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p role="alert" className="rounded-card border border-danger/30 bg-danger/10 px-4 py-3 text-base text-danger">
           {error}
         </p>
         <Link to="/dashboard" className="btn-outline mt-4">
@@ -206,14 +206,14 @@ export default function EventManage() {
 
   return (
     <div className="mx-auto w-full max-w-4xl">
-      <Link to="/dashboard" className="mb-4 inline-flex items-center gap-1 text-sm text-celebra-dark/75 hover:text-celebra-dark">
+      <Link to="/dashboard" className="mb-4 inline-flex min-h-[44px] items-center gap-1 text-sm text-muted hover:text-ink">
         <ArrowLeft size={15} /> Mes evenements
       </Link>
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">{event?.title}</h1>
-          <p className="text-sm text-celebra-dark/75">
+          <h1 className="font-display text-4xl font-bold text-ink">{event?.title}</h1>
+          <p className="mt-1 text-base text-muted">
             Suivi des confirmations et du livre d&apos;or.
           </p>
         </div>
@@ -237,19 +237,19 @@ export default function EventManage() {
 
 
       {event?.settings?.music?.available === false && (
-        <p className="mb-6 flex items-start gap-2 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <p className="mb-6 flex items-start gap-2 rounded-card border border-gold/25 bg-gold/10 px-4 py-3 text-base text-ink">
           <AlertTriangle size={17} className="mt-0.5 shrink-0" />
           {t('dashboard.musicUnavailable')}
         </p>
       )}
 
-      <div className="card mb-6 p-4">
+      <div className="mb-6 rounded-card border border-line bg-surface/85 p-4 shadow-card backdrop-blur-glass">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-celebra-dark/70">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-muted">
               <ShieldCheck size={16} /> {t('preview.title')}
             </h2>
-            <p className="mt-1 text-xs text-celebra-dark/70">{t('preview.hint')}</p>
+            <p className="mt-1 text-sm text-muted">{t('preview.hint')}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button
@@ -282,13 +282,13 @@ export default function EventManage() {
         </div>
 
         {event?.status !== 'published' && (
-          <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">
+          <p className="mt-3 rounded-card border border-gold/25 bg-gold/10 px-3 py-2 text-sm text-ink">
             {t('preview.draftHint')}
           </p>
         )}
 
         {previewError && (
-          <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p role="alert" className="mt-3 rounded-card border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
             {previewError}
           </p>
         )}
@@ -296,8 +296,8 @@ export default function EventManage() {
         {preview && (
           <div className="mt-4 space-y-3">
             <p
-              className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${
-                preview.ok ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700'
+              className={`flex items-center gap-2 rounded-card px-3 py-2 text-sm font-medium ${
+                preview.ok ? 'bg-success/10 text-success' : 'bg-gold/10 text-gold'
               }`}
             >
               {preview.ok ? <Check size={16} /> : <AlertTriangle size={16} />}
@@ -306,19 +306,19 @@ export default function EventManage() {
             <div className="grid gap-3 sm:grid-cols-[1fr_220px]">
               <dl className="space-y-2 text-sm">
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-celebra-dark/70">
+                  <dt className="text-label font-semibold uppercase tracking-label text-muted">
                     {t('preview.fields.title')}
                   </dt>
                   <dd className="font-medium">{preview.tags['og:title'] || '—'}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-celebra-dark/70">
+                  <dt className="text-label font-semibold uppercase tracking-label text-muted">
                     {t('preview.fields.description')}
                   </dt>
                   <dd>{preview.tags['og:description'] || '—'}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-celebra-dark/70">
+                  <dt className="text-label font-semibold uppercase tracking-label text-muted">
                     {t('preview.fields.status')}
                   </dt>
                   <dd>
@@ -328,11 +328,11 @@ export default function EventManage() {
                 </div>
                 {!preview.ok && (
                   <div>
-                    <dt className="text-xs uppercase tracking-wide text-celebra-dark/70">
+                    <dt className="text-label font-semibold uppercase tracking-label text-muted">
                       {t('preview.fields.issues')}
                     </dt>
                     <dd>
-                      <ul className="mt-1 list-disc space-y-0.5 pl-5 text-xs text-amber-700">
+                      <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-gold">
                         {preview.checks
                           .filter((check) => !check.ok)
                           .map((check) => (
@@ -351,7 +351,7 @@ export default function EventManage() {
                 <img
                   src={preview.tags['og:image']}
                   alt={t('preview.fields.image')}
-                  className="aspect-[1200/630] w-full rounded-lg border border-celebra-dark/10 object-cover"
+                  className="aspect-[1200/630] w-full rounded-card border border-line object-cover"
                 />
               )}
             </div>
@@ -360,8 +360,8 @@ export default function EventManage() {
       </div>
 
       {event?.mainImage?.url && (
-        <div className="card mb-6 p-4">
-          <h2 className="mb-3 text-sm font-semibold text-celebra-dark/70">
+        <div className="mb-6 rounded-card border border-line bg-surface/85 p-4 shadow-card backdrop-blur-glass">
+          <h2 className="mb-3 text-sm font-semibold text-muted">
             Affiche avec QR code
           </h2>
           <div className="max-w-md">
@@ -370,14 +370,14 @@ export default function EventManage() {
         </div>
       )}
 
-      <div className="mb-6 flex flex-wrap gap-2 border-b border-celebra-dark/10">
+      <div className="mb-6 flex flex-wrap gap-2 border-b border-line">
         <button
           type="button"
           onClick={() => setTab('rsvp')}
           className={`-mb-px inline-flex min-h-[44px] items-center justify-center border-b-2 px-3 py-2.5 text-sm font-medium sm:px-4 ${
             tab === 'rsvp'
-              ? 'border-celebra-gold text-celebra-gold'
-              : 'border-transparent text-celebra-dark/75'
+              ? 'border-gold text-gold'
+              : 'border-transparent text-muted'
           }`}
         >
           <Users size={15} className="mr-1 inline" />
@@ -388,14 +388,14 @@ export default function EventManage() {
           onClick={() => setTab('guestbook')}
           className={`-mb-px inline-flex min-h-[44px] items-center justify-center border-b-2 px-3 py-2.5 text-sm font-medium sm:px-4 ${
             tab === 'guestbook'
-              ? 'border-celebra-gold text-celebra-gold'
-              : 'border-transparent text-celebra-dark/75'
+              ? 'border-gold text-gold'
+              : 'border-transparent text-muted'
           }`}
         >
           <MessageSquare size={15} className="mr-1 inline" />
           Livre d&apos;or ({messages.length})
           {pendingCount > 0 && (
-            <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-700">
+            <span className="ml-2 rounded-full bg-gold/10 px-2 py-0.5 text-xs font-semibold text-gold">
               {pendingCount}
             </span>
           )}
@@ -406,13 +406,13 @@ export default function EventManage() {
         <section>
           <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {[
-              { key: 'rsvpYes', label: 'Oui', color: 'text-green-700' },
-              { key: 'rsvpMaybe', label: 'Peut-etre', color: 'text-amber-700' },
-              { key: 'rsvpNo', label: 'Non', color: 'text-red-700' },
+              { key: 'rsvpYes', label: 'Oui', color: 'text-success' },
+              { key: 'rsvpMaybe', label: 'Peut-etre', color: 'text-gold' },
+              { key: 'rsvpNo', label: 'Non', color: 'text-danger' },
             ].map((s) => (
-              <div key={s.key} className="card p-4 text-center">
+              <div key={s.key} className="rounded-card border border-line bg-surface/85 p-4 text-center shadow-card backdrop-blur-glass">
                 <p className={`text-2xl font-bold ${s.color}`}>{stats[s.key] ?? 0}</p>
-                <p className="text-xs text-celebra-dark/70">{s.label}</p>
+                <p className="text-sm text-muted">{s.label}</p>
               </div>
             ))}
           </div>
@@ -424,13 +424,13 @@ export default function EventManage() {
           </div>
 
           {rsvps.length === 0 ? (
-            <p className="card p-8 text-center text-sm text-celebra-dark/75">
+            <p className="rounded-card border border-line bg-surface/85 p-8 text-center text-base text-muted shadow-card backdrop-blur-glass">
               Aucune confirmation pour le moment.
             </p>
           ) : (
-            <div className="card overflow-x-auto">
+            <div className="overflow-x-auto rounded-card border border-line bg-surface/85 shadow-card backdrop-blur-glass">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-celebra-dark/10 text-xs uppercase text-celebra-dark/70">
+                <thead className="border-b border-line text-xs font-semibold uppercase tracking-[0.12em] text-muted">
                   <tr>
                     <th className="px-4 py-3">Nom</th>
                     <th className="px-4 py-3">Reponse</th>
@@ -443,25 +443,25 @@ export default function EventManage() {
                 </thead>
                 <tbody>
                   {rsvps.map((r) => (
-                    <tr key={r._id} className="border-b border-celebra-dark/5 last:border-0">
-                      <td className="px-4 py-3 font-medium">{r.name}</td>
+                    <tr key={r._id} className="border-b border-line/60 last:border-0">
+                      <td className="px-4 py-3 font-medium text-ink">{r.name}</td>
                       <td className="px-4 py-3">{RESPONSE_LABELS[r.response] || r.response}</td>
                       <td className="px-4 py-3">{r.guestsCount}</td>
-                      <td className="px-4 py-3 text-celebra-dark/75">
+                      <td className="px-4 py-3 text-muted">
                         <p>{r.email || '-'}</p>
                         {r.phone && <p className="text-xs">{r.phone}</p>}
                       </td>
-                      <td className="min-w-[200px] max-w-[260px] break-words px-4 py-3 text-celebra-dark/75">
+                      <td className="min-w-[200px] max-w-[260px] break-words px-4 py-3 text-muted">
                         {r.message || '-'}
                       </td>
-                      <td className="px-4 py-3 text-celebra-dark/70">{formatDate(r.createdAt)}</td>
+                      <td className="px-4 py-3 text-muted">{formatDate(r.createdAt)}</td>
                       <td className="px-4 py-3">
                         {r.hostResponse ? (
                           <span
-                            className={`rounded-full px-2 py-0.5 text-xs ${
+                            className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
                               r.hostResponse === 'accepted'
-                                ? 'bg-green-50 text-green-700'
-                                : 'bg-red-50 text-red-700'
+                                ? 'bg-success/10 text-success'
+                                : 'bg-danger/10 text-danger'
                             }`}
                           >
                             {HOST_RESPONSE_LABELS[r.hostResponse] || r.hostResponse}
@@ -470,7 +470,7 @@ export default function EventManage() {
                           <div className="flex gap-1">
                             <button
                               type="button"
-                              className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0 text-green-700"
+                              className="btn-outline inline-flex min-h-[44px] min-w-[44px] items-center justify-center p-0 text-success"
                               title="Accepter"
                               disabled={busyId === r._id}
                               onClick={() => handleRespond(r._id, 'accepted')}
@@ -479,7 +479,7 @@ export default function EventManage() {
                             </button>
                             <button
                               type="button"
-                              className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0 text-red-600"
+                              className="btn-outline inline-flex min-h-[44px] min-w-[44px] items-center justify-center p-0 text-danger"
                               title="Refuser"
                               disabled={busyId === r._id}
                               onClick={() => handleRespond(r._id, 'declined')}
@@ -501,12 +501,12 @@ export default function EventManage() {
       {tab === 'guestbook' && (
         <section className="space-y-3">
           {messages.length === 0 ? (
-            <p className="card p-8 text-center text-sm text-celebra-dark/75">
+            <p className="rounded-card border border-line bg-surface/85 p-8 text-center text-base text-muted shadow-card backdrop-blur-glass">
               Aucun message pour le moment.
             </p>
           ) : (
             messages.map((msg) => (
-              <article key={msg._id} className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-start">
+              <article key={msg._id} className="flex flex-col gap-3 rounded-card border border-line bg-surface/85 p-4 shadow-card backdrop-blur-glass sm:flex-row sm:items-start">
                 {msg.photo?.url && (
                   <img src={msg.photo.url} alt="" className="h-14 w-14 rounded-lg object-cover" />
                 )}
@@ -517,16 +517,16 @@ export default function EventManage() {
                       {msg.status}
                     </span>
                   </div>
-                  <p className="mt-1 whitespace-pre-line text-sm text-celebra-dark/80">
+                  <p className="mt-1 whitespace-pre-line text-base leading-relaxed text-ink/90">
                     {msg.message}
                   </p>
-                  <p className="mt-1 text-xs text-celebra-dark/65">{formatDate(msg.createdAt)}</p>
+                  <p className="mt-1 text-sm text-muted">{formatDate(msg.createdAt)}</p>
                 </div>
                 <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:shrink-0">
                   {msg.status !== 'approved' && (
                     <button
                       type="button"
-                      className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0 text-green-700"
+                      className="btn-outline inline-flex min-h-[44px] min-w-[44px] items-center justify-center p-0 text-success"
                       title="Approuver"
                       disabled={busyId === msg._id}
                       onClick={() => handleModerate(msg._id, 'approved')}
@@ -537,7 +537,7 @@ export default function EventManage() {
                   {msg.status !== 'rejected' && (
                     <button
                       type="button"
-                      className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0 text-amber-700"
+                      className="btn-outline inline-flex min-h-[44px] min-w-[44px] items-center justify-center p-0 text-gold"
                       title="Rejeter"
                       disabled={busyId === msg._id}
                       onClick={() => handleModerate(msg._id, 'rejected')}
@@ -547,7 +547,7 @@ export default function EventManage() {
                   )}
                   <button
                     type="button"
-                    className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0 text-red-600"
+                    className="btn-outline inline-flex min-h-[44px] min-w-[44px] items-center justify-center p-0 text-danger"
                     title="Supprimer"
                     disabled={busyId === msg._id}
                     onClick={() => handleDeleteMessage(msg._id)}

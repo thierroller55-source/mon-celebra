@@ -63,17 +63,17 @@ export default function NotificationBell() {
     <div className="relative shrink-0">
       <button
         type="button"
-        className="relative inline-flex h-11 min-w-[44px] items-center justify-center gap-2 rounded-lg border border-celebra-dark/10 px-2.5 text-sm"
+        className="relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-pill border border-line bg-glass px-2.5 text-sm"
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="true"
         aria-expanded={open}
       >
         <Bell size={18} />
-        <span className="hidden text-sm font-medium text-celebra-dark/80 sm:inline">
+        <span className="hidden font-ui text-label font-semibold text-muted sm:inline">
           {t('common.notifications')}
         </span>
         {count > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-semibold text-white">
+          <span className="numeric absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1 font-ui text-label font-semibold text-white">
             {count > 9 ? '9+' : count}
           </span>
         )}
@@ -87,13 +87,13 @@ export default function NotificationBell() {
             className="fixed inset-0 z-40 cursor-default"
             onClick={() => setOpen(false)}
           />
-          <div className="fixed left-3 right-3 top-[calc(env(safe-area-inset-top)+4rem)] z-50 max-h-[min(70dvh,32rem)] overflow-y-auto overflow-x-hidden rounded-xl border border-celebra-dark/10 bg-celebra-paper shadow-lg sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 sm:max-w-[calc(100dvw-2rem)]">
-            <div className="flex items-center justify-between border-b border-celebra-dark/10 px-4 py-2">
-              <p className="text-sm font-semibold">{t('common.notifications')}</p>
+          <div className="fixed left-3 right-3 top-[calc(env(safe-area-inset-top)+4rem)] z-50 max-h-[min(70dvh,32rem)] overflow-y-auto overflow-x-hidden rounded-card border border-line bg-surface shadow-glass sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 sm:max-w-[calc(100dvw-2rem)]">
+            <div className="flex items-center justify-between border-b border-line px-4 py-2">
+              <p className="font-ui text-label font-semibold uppercase tracking-label text-muted">{t('common.notifications')}</p>
               {count > 0 && (
                 <button
                   type="button"
-                  className="inline-flex min-h-[44px] items-center text-sm font-medium text-celebra-gold hover:underline"
+                  className="inline-flex min-h-[44px] items-center text-sm font-medium text-gold hover:underline"
                   onClick={handleMarkAll}
                 >
                   {t('common.markAllRead')}
@@ -101,27 +101,27 @@ export default function NotificationBell() {
               )}
             </div>
             {items.length === 0 ? (
-              <p className="px-4 py-6 text-center text-sm text-celebra-dark/75">
+              <p className="px-4 py-6 text-center text-muted">
                 {t('common.noNotifications')}
               </p>
             ) : (
-              <ul className="divide-y divide-celebra-dark/10">
+              <ul className="divide-y divide-line/60">
                 {items.map((item) => (
                   <li key={item._id}>
                     <button
                       type="button"
                       onClick={() => handleOpenItem(item)}
-                      className={`flex w-full items-start gap-2 px-4 py-3 text-left text-sm hover:bg-celebra-dark/5 ${
-                        item.read ? 'text-celebra-dark/75' : 'text-celebra-dark'
+                      className={`flex min-h-[44px] w-full items-start gap-2 px-4 py-3 text-left hover:bg-surface/70 ${
+                        item.read ? 'text-muted' : 'text-ink'
                       }`}
                     >
                       {!item.read && (
-                        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-celebra-gold" />
+                        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-gold" />
                       )}
                       <span className="min-w-0 flex-1">
                         <span className="block font-medium">{item.title}</span>
                         {item.message && (
-                          <span className="mt-0.5 block break-words text-xs text-celebra-dark/75">
+                          <span className="mt-0.5 block break-words font-ui text-label text-muted">
                             {item.message}
                           </span>
                         )}

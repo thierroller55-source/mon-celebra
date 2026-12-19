@@ -4,6 +4,8 @@ import { Check, X } from 'lucide-react';
 import { authService } from '../../services/auth.service.js';
 import { getErrorMessage } from '../../services/api.js';
 import PasswordField from '../../components/auth/PasswordField.jsx';
+import { useLocalePath } from '../../context/LocaleContext.jsx';
+import GlassCard from '../../components/design-system/GlassCard.jsx';
 import {
   passwordChecks,
   passwordScore,
@@ -13,9 +15,10 @@ import {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const STRENGTH_LABELS = ['Tres faible', 'Faible', 'Moyen', 'Bon', 'Tres bon'];
-const STRENGTH_COLORS = ['bg-red-500', 'bg-red-400', 'bg-amber-400', 'bg-lime-500', 'bg-green-500'];
+const STRENGTH_COLORS = ['bg-danger', 'bg-danger/80', 'bg-gold/70', 'bg-success/70', 'bg-success'];
 
 export default function Register() {
+  const lp = useLocalePath();
   const navigate = useNavigate();
   const [form, setForm] = useState({
     firstName: '',
@@ -75,140 +78,145 @@ export default function Register() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-md px-4 py-12">
-      <h1 className="mb-2 text-center text-2xl font-bold">Nouvel administrateur</h1>
-      <p className="mb-6 text-center text-sm text-celebra-dark/75">
-        Ce formulaire cree un acces supplementaire a l&apos;administration.
-      </p>
-
-      {error && (
-        <p
-          role="alert"
-          className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"
-        >
-          {error}
+    <div className="mx-auto w-full max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
+      <div className="mx-auto max-w-lg text-center">
+        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-muted">Administration</p>
+        <h1 className="mt-4 font-display text-4xl font-bold leading-tight text-ink sm:text-5xl">
+          Nouvel administrateur
+        </h1>
+        <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
+          Ce formulaire cree un acces supplementaire a l&apos;administration.
         </p>
-      )}
+      </div>
 
-      <form onSubmit={handleSubmit} className="card space-y-4 p-6" noValidate>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="firstName" className="label">
-              Prenom
-            </label>
-            <input
-              id="firstName"
-              name="firstName"
-              className="input"
-              autoComplete="given-name"
-              required
-              value={form.firstName}
-              onChange={handleChange}
-            />
-          </div>
-          <div>
-            <label htmlFor="lastName" className="label">
-              Nom
-            </label>
-            <input
-              id="lastName"
-              name="lastName"
-              className="input"
-              autoComplete="family-name"
-              required
-              value={form.lastName}
-              onChange={handleChange}
-            />
-          </div>
-        </div>
+      <GlassCard as="section" className="mx-auto mt-8 max-w-lg p-6 sm:p-8">
+        {error && (
+          <p
+            role="alert"
+            className="mb-5 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-base text-danger"
+          >
+            {error}
+          </p>
+        )}
 
-        <div>
-          <label htmlFor="email" className="label">
-            Adresse email
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            className="input"
-            autoComplete="email"
-            required
-            value={form.email}
-            onChange={handleChange}
-          />
-        </div>
-
-        <PasswordField
-          id="password"
-          name="password"
-          label="Mot de passe"
-          autoComplete="new-password"
-          required
-          value={form.password}
-          onChange={handleChange}
-        >
-          {showMeter && (
-            <div className="mt-2 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-celebra-dark/10">
-                  <div
-                    className={`h-full rounded-full transition-all ${STRENGTH_COLORS[score - 1] || ''}`}
-                    style={{ width: `${(score / 5) * 100}%` }}
-                  />
-                </div>
-                <span className="w-20 text-right text-xs text-celebra-dark/75">
-                  {STRENGTH_LABELS[score - 1] || ''}
-                </span>
-              </div>
-              <ul className="grid gap-1">
-                {checks.map((rule) => (
-                  <li
-                    key={rule.key}
-                    className={`flex items-center gap-1.5 text-xs ${
-                      rule.ok ? 'text-green-600' : 'text-celebra-dark/70'
-                    }`}
-                  >
-                    {rule.ok ? <Check size={13} /> : <X size={13} />}
-                    {rule.label}
-                  </li>
-                ))}
-              </ul>
+        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="firstName" className="label">
+                Prenom
+              </label>
+              <input
+                id="firstName"
+                name="firstName"
+                className="input"
+                autoComplete="given-name"
+                required
+                value={form.firstName}
+                onChange={handleChange}
+              />
             </div>
-          )}
-        </PasswordField>
+            <div>
+              <label htmlFor="lastName" className="label">
+                Nom
+              </label>
+              <input
+                id="lastName"
+                name="lastName"
+                className="input"
+                autoComplete="family-name"
+                required
+                value={form.lastName}
+                onChange={handleChange}
+              />
+            </div>
+          </div>
 
-        <PasswordField
-          id="confirmPassword"
-          name="confirmPassword"
-          label="Confirmer le mot de passe"
-          autoComplete="new-password"
-          required
-          value={form.confirmPassword}
-          onChange={handleChange}
-        >
-          {form.confirmPassword.length > 0 && (
-            <p
-              className={`mt-1 text-xs ${
-                form.password === form.confirmPassword
-                  ? 'text-green-600'
-                  : 'text-red-600'
-              }`}
-            >
-              {form.password === form.confirmPassword
-                ? 'Les mots de passe correspondent.'
-                : 'Les mots de passe ne correspondent pas.'}
-            </p>
-          )}
-        </PasswordField>
+          <div>
+            <label htmlFor="email" className="label">
+              Adresse email
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              className="input"
+              autoComplete="email"
+              required
+              value={form.email}
+              onChange={handleChange}
+            />
+          </div>
 
-        <button type="submit" className="btn-primary w-full" disabled={submitting}>
-          {submitting ? 'Creation...' : 'Creer mon compte'}
-        </button>
-      </form>
+          <PasswordField
+            id="password"
+            name="password"
+            label="Mot de passe"
+            autoComplete="new-password"
+            required
+            value={form.password}
+            onChange={handleChange}
+          >
+            {showMeter && (
+              <div className="mt-3 space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-paper/70">
+                    <div
+                      className={`h-full rounded-full transition-all ${STRENGTH_COLORS[score - 1] || ''}`}
+                      style={{ width: `${(score / 5) * 100}%` }}
+                    />
+                  </div>
+                  <span className="min-w-[5.5rem] text-right text-sm text-muted">
+                    {STRENGTH_LABELS[score - 1] || ''}
+                  </span>
+                </div>
+                <ul className="grid gap-1.5">
+                  {checks.map((rule) => (
+                    <li
+                      key={rule.key}
+                      className={`flex items-center gap-2 text-sm ${
+                        rule.ok ? 'text-success' : 'text-muted'
+                      }`}
+                    >
+                      {rule.ok ? <Check size={14} aria-hidden="true" /> : <X size={14} aria-hidden="true" />}
+                      {rule.label}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </PasswordField>
 
-      <p className="mt-4 text-center text-sm text-celebra-dark/70">
+          <PasswordField
+            id="confirmPassword"
+            name="confirmPassword"
+            label="Confirmer le mot de passe"
+            autoComplete="new-password"
+            required
+            value={form.confirmPassword}
+            onChange={handleChange}
+          >
+            {form.confirmPassword.length > 0 && (
+              <p
+                className={`mt-2 text-sm ${
+                  form.password === form.confirmPassword ? 'text-success' : 'text-danger'
+                }`}
+              >
+                {form.password === form.confirmPassword
+                  ? 'Les mots de passe correspondent.'
+                  : 'Les mots de passe ne correspondent pas.'}
+              </p>
+            )}
+          </PasswordField>
+
+          <button type="submit" className="btn-primary w-full" disabled={submitting}>
+            {submitting ? 'Creation...' : 'Creer mon compte'}
+          </button>
+        </form>
+      </GlassCard>
+
+      <p className="mt-6 text-center text-base text-muted">
         Deja un compte ?{' '}
-        <Link to="/connexion" className="font-medium text-celebra-gold">
+        <Link to={lp('/connexion')} className="inline-flex min-h-[44px] items-center font-semibold text-gold hover:text-gold-light">
           Se connecter
         </Link>
       </p>

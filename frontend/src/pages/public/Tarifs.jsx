@@ -1,7 +1,12 @@
 import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import fr from '../../i18n/messages/fr.json';
+import en from '../../i18n/messages/en.json';
+import wo from '../../i18n/messages/wo.json';
 import { PLAN_CATALOG, PUBLIC_PLAN_IDS } from '../../lib/plans.js';
 import PlanCard from '../../components/plans/PlanCard.jsx';
+import GlassCard from '../../components/design-system/GlassCard.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import {
   buildContactMessage,
@@ -9,169 +14,173 @@ import {
   buildWhatsAppUrl,
 } from '../../lib/whatsapp.js';
 
-const FAQ = [
-  { q: 'Que se passe-t-il à la fin de mon Pass ?', a: "À l'expiration, une période de grâce de 30 jours s'applique, puis les limites du plan gratuit reprennent. Aucune donnée n'est supprimée ; les fonctions premium se verrouillent." },
-  { q: 'Mes invités doivent-ils payer ?', a: "Non. Les invités ne sont jamais bloqués : une confirmation de présence est toujours enregistrée." },
-  { q: "Puis-je changer d'offre ?", a: "Oui. Vous pouvez passer à une autre formule à tout moment. L'activation se fait après vérification du paiement par l'administrateur." },
-  { q: 'Comment payer ?', a: 'Paiement par Wave ou Orange Money. Un code de référence vous est fourni lors de la demande, à indiquer lors du paiement. Activation après vérification.' },
-  { q: 'Mes données sont-elles supprimées ?', a: "Non. Aucune donnée n'est supprimée à l'expiration. Seules les fonctions premium sont verrouillées jusqu'à réactivation." },
-];
-
-const PLAN_LABELS = {
-  free: 'Gratuit',
-  event_pass: 'Pass Événement',
-  pro: 'Pro',
-};
-
-const REDIRECT_NOTICE = 'Vous allez être redirigé vers WhatsApp pour finaliser votre souscription.';
-
 export default function Tarifs() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const toast = useToast();
 
   const plans = useMemo(() => PUBLIC_PLAN_IDS.map((id) => PLAN_CATALOG[id]).filter(Boolean), []);
-
-  const comparisonRows = [
-    ['Portée', 'Compte', 'Un événement', 'Compte'],
-    ['Événements actifs', '1', '1 par pass', '50 (usage raisonnable)'],
-    ['Modèles', 'Base', 'Tous', 'Tous + sur mesure'],
-    ['Photos par événement', '5', '20', '20'],
-    ['RSVP', 'Simple (liste + total)', 'Avancé (export CSV, rappels, statistiques)', 'Idem'],
-    ["Livre d'or", '10 messages', 'Illimité', 'Illimité'],
-    ['Marque « Créé avec Célébra »', 'Visible', 'Retirée', 'Retirée + logo du client'],
-    ['QR code personnalisé', 'Non', 'Oui', 'Oui'],
-    ["Durée en ligne", '3 mois après la date', '12 mois', "Tant que proUntil est valide"],
-  ];
+  const faq = t('pricing.faq.items', { returnObjects: true });
+  const comparisonRows = t('pricing.comparison.rows', { returnObjects: true });
+  const planNames = t('pricing.planNames', { returnObjects: true });
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10">
-      <header className="text-center mb-8">
-        <h1 className="text-3xl sm:text-4xl font-bold">Des tarifs simples pour chaque événement</h1>
-        <p className="mt-2 text-celebra-dark/75">Commencez gratuitement. Passez au Premium quand vous êtes prêt.</p>
+      <header className="mb-10 text-center">
+        <p className="mx-auto mb-4 inline-flex min-h-[44px] items-center rounded-pill border border-gold/40 bg-glass px-4 py-2 font-ui text-label font-semibold uppercase tracking-label text-gold backdrop-blur-card">
+          {t('pricing.badge')}
+        </p>
+        <h1 className="text-4xl font-bold sm:text-5xl">{t('pricing.title')}</h1>
+        <p className="mt-3 text-lg text-muted">{t('pricing.subtitle')}</p>
       </header>
 
       <div className="grid gap-4 md:grid-cols-3">
         {plans.map((plan) => {
           const highlighted = plan.id === 'event_pass';
           const price = plan.priceFcfa === null ? null : plan.priceFcfa;
-          const planName = PLAN_LABELS[plan.id] || plan.id;
-          let ctaLabel = 'Commencer gratuitement';
+          const planName = planNames[plan.id] || plan.id;
+          let ctaLabel = t('pricing.cta.startFree');
           let ctaHref = null;
           let onCta = () => navigate('/dashboard/creer');
 
           if (plan.id === 'event_pass') {
-            ctaLabel = 'Choisir le pass';
-            ctaHref = buildWhatsAppUrl(
-              buildPassRequestMessage(planName, price),
-            );
-            onCta = () => toast.info(REDIRECT_NOTICE);
+            ctaLabel = t('pricing.cta.choosePass');
+            ctaHref = buildWhatsAppUrl(buildPassRequestMessage(planName, price));
+            onCta = () => toast.info(t('pricing.redirectNotice'));
           }
           if (plan.id === 'pro') {
-            ctaLabel = 'Nous contacter';
+            ctaLabel = t('pricing.cta.contact');
             ctaHref = buildWhatsAppUrl(buildContactMessage());
-            onCta = () => toast.info(REDIRECT_NOTICE);
+            onCta = () => toast.info(t('pricing.redirectNotice'));
           }
+
+          const features = [
+            plan.id === 'free'
+              ? t('pricing.features.freeEvents')
+              : plan.id === 'event_pass'
+                ? t('pricing.features.passEvents')
+                : t('pricing.features.proEvents'),
+            t('pricing.features.photos', { count: plan.limits.maxPhotosPerEvent }),
+            plan.features.advancedRsvp
+              ? t('pricing.features.rsvpAdvanced')
+              : t('pricing.features.rsvpSimple'),
+            plan.limits.maxGuestbookMessages === null
+              ? t('pricing.features.guestbookUnlimited')
+              : t('pricing.features.guestbookCount', { count: plan.limits.maxGuestbookMessages }),
+            plan.features.removeBranding
+              ? t('pricing.features.noBranding')
+              : t('pricing.features.branding'),
+            plan.features.customQr
+              ? t('pricing.features.customQr')
+              : t('pricing.features.plainQr'),
+          ];
 
           return (
             <PlanCard
               key={plan.id}
               title={planName}
-              subtitle={plan.id === 'free' ? 'Pour découvrir Célébra' : plan.id === 'event_pass' ? 'Pour votre mariage, baptême ou anniversaire' : 'Pour les organisateurs, photographes et salles de fêtes'}
+              subtitle={t(`pricing.planSubtitles.${plan.id}`)}
               priceFcfa={price}
               highlighted={highlighted}
               ctaLabel={ctaLabel}
               ctaHref={ctaHref}
               onCta={onCta}
-              features={[
-                plan.id === 'free' ? '1 événement actif' : plan.id === 'event_pass' ? '1 événement par pass' : '50 événements actifs (usage raisonnable)',
-                `${plan.limits.maxPhotosPerEvent} photos par événement`,
-                plan.features.advancedRsvp ? 'RSVP avancé' : 'RSVP simple',
-                plan.limits.maxGuestbookMessages === null ? "Livre d'or illimité" : `Livre d'or ${plan.limits.maxGuestbookMessages} messages`,
-                plan.features.removeBranding ? 'Sans marque « Créé avec Célébra »' : 'Marque « Créé avec Célébra » visible',
-                plan.features.customQr ? 'QR code personnalisé' : 'QR code non personnalisé',
-              ]}
+              features={features}
             />
           );
         })}
       </div>
 
-      <section className="mt-10">
-        <h2 className="text-xl font-semibold mb-4">Tableau comparatif</h2>
-        <div className="overflow-x-auto hidden md:block">
-          <table className="w-full min-w-[640px] text-sm">
+      <section className="mt-10" id="faq">
+        <h2 className="mb-4 text-2xl font-bold">{t('pricing.comparison.title')}</h2>
+        <GlassCard className="hidden overflow-x-auto p-2 md:block">
+          <table className="w-full min-w-[640px] text-label">
             <thead>
-              <tr className="border-b border-celebra-dark/10">
-                <th className="text-left py-2">Fonctionnalité</th>
-                <th className="text-left py-2">Gratuit</th>
-                <th className="text-left py-2">Pass Événement</th>
-                <th className="text-left py-2">Pro</th>
+              <tr className="border-b border-line">
+                <th className="px-4 py-3 text-left font-ui text-label font-semibold uppercase tracking-label text-muted">
+                  {t('pricing.comparison.feature')}
+                </th>
+                <th className="px-4 py-3 text-left font-ui text-label font-semibold uppercase tracking-label text-muted">
+                  {planNames.free}
+                </th>
+                <th className="px-4 py-3 text-left font-ui text-label font-semibold uppercase tracking-label text-muted">
+                  {planNames.event_pass}
+                </th>
+                <th className="px-4 py-3 text-left font-ui text-label font-semibold uppercase tracking-label text-muted">
+                  {planNames.pro}
+                </th>
               </tr>
             </thead>
             <tbody>
               {comparisonRows.map((row, i) => (
-                <tr key={i} className="border-b border-celebra-dark/5">
+                <tr key={i} className="border-b border-line/60 last:border-0">
                   {row.map((cell, j) => (
-                    <td key={j} className="py-2">{cell}</td>
+                    <td key={j} className="px-4 py-3 align-top">{cell}</td>
                   ))}
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
-        <div className="md:hidden space-y-3">
-          {['Gratuit', 'Pass Événement', 'Pro'].map((name, col) => (
-            <div key={name} className="card p-4">
-              <h3 className="font-semibold mb-2">{name}</h3>
-              <dl className="space-y-1 text-sm">
+        </GlassCard>
+        <div className="space-y-3 md:hidden">
+          {[planNames.free, planNames.event_pass, planNames.pro].map((name, col) => (
+            <GlassCard key={name} className="p-4">
+              <h3 className="mb-2 text-xl font-bold">{name}</h3>
+              <dl className="space-y-1">
                 {comparisonRows.map((row, i) => (
-                  <div key={i} className="flex flex-col gap-1 border-b border-celebra-dark/5 py-2 last:border-0">
-                    <dt className="min-w-0 break-words text-celebra-dark/75">{row[0]}</dt>
-                    <dd className="min-w-0 break-words font-medium">{row[col+1]}</dd>
+                  <div key={i} className="flex flex-col gap-1 border-b border-line/60 py-2 last:border-0">
+                    <dt className="min-w-0 break-words font-ui text-label uppercase tracking-label text-muted">{row[0]}</dt>
+                    <dd className="min-w-0 break-words font-medium">{row[col + 1]}</dd>
                   </div>
                 ))}
               </dl>
-            </div>
+            </GlassCard>
           ))}
         </div>
       </section>
 
-      <section className="mt-8 card p-4 text-sm">
-        <p className="font-medium">Paiement</p>
-        <p className="text-celebra-dark/75">Wave et Orange Money. Activation après vérification de votre paiement.</p>
-      </section>
+      <GlassCard className="mt-8 p-5">
+        <p className="font-ui text-label font-semibold uppercase tracking-label text-gold">
+          {t('pricing.payment.title')}
+        </p>
+        <p className="mt-2 text-muted">{t('pricing.payment.text')}</p>
+      </GlassCard>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold mb-4">FAQ</h2>
+        <h2 className="mb-4 text-2xl font-bold">{t('pricing.faq.title')}</h2>
         <div className="space-y-3">
-          {FAQ.map((item, i) => (
-            <details key={i} className="card p-4">
-              <summary className="flex min-h-[44px] cursor-pointer items-center font-medium">{item.q}</summary>
-              <p className="mt-2 text-sm text-celebra-dark/75">{item.a}</p>
+          {faq.map((item, i) => (
+            <details key={i} className="glass-card p-4">
+              <summary className="flex min-h-[44px] cursor-pointer items-center font-semibold">{item.q}</summary>
+              <p className="mt-2 text-muted">{item.a}</p>
             </details>
           ))}
         </div>
       </section>
 
-      <section className="mt-10 text-center">
-        <h2 className="text-xl font-semibold">Prêt à commencer ?</h2>
-        <p className="text-celebra-dark/75 mt-1">Commencez gratuitement. Passez au Premium quand vous êtes prêt.</p>
-        <div className="mt-4 flex flex-wrap justify-center gap-2">
-          <Link to="/dashboard/creer" className="btn-primary">Créer un événement</Link>
-          <Link to="/contact" className="btn-outline">Contact</Link>
+      <GlassCard className="mt-10 p-8 text-center">
+        <h2 className="text-3xl font-bold">{t('pricing.ready.title')}</h2>
+        <p className="mt-2 text-muted">{t('pricing.ready.text')}</p>
+        <div className="mt-5 flex flex-wrap justify-center gap-3">
+          <Link to="/dashboard/creer" className="btn-primary">{t('pricing.ready.create')}</Link>
+          <a href="#faq" className="btn-outline">{t('pricing.ready.contact')}</a>
         </div>
-      </section>
-  </div>
-);
+      </GlassCard>
+    </div>
+  );
 }
 
 export function getTarifsMetadata(locale = 'fr') {
+  const messages = { fr, en, wo }[locale] || fr;
+  const title = `${messages.pricing.title} | ${messages.common.appName}`;
+  const description = `${messages.pricing.subtitle} ${messages.pricing.payment.text}`;
   const base = 'https://mon-celebra.vercel.app';
   return {
-    title: 'Des tarifs simples pour chaque événement | Mon Célébra',
-    description: 'Commencez gratuitement. Passez au Premium quand vous êtes prêt. Wave et Orange Money.',
+    title,
+    description,
     openGraph: {
-      title: 'Des tarifs simples pour chaque événement | Mon Célébra',
-      description: 'Commencez gratuitement. Passez au Premium quand vous êtes prêt.',
+      title,
+      description: `${messages.pricing.subtitle} ${messages.pricing.payment.text}`,
       url: `${base}/${locale}/tarifs`,
       type: 'website',
     },

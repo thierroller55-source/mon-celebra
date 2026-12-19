@@ -28,14 +28,14 @@ export default function RepeaterField({ value = [], onChange, template, createIt
       {items.map((item, index) => (
         <div
           key={index}
-          className="rounded-xl border border-celebra-dark/10 bg-celebra-cream/40 p-3"
+          className="rounded-xl border border-line bg-paper/40 p-3"
         >
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-xs font-medium text-celebra-dark/70">Element {index + 1}</span>
+            <span className="text-xs font-medium text-muted">Element {index + 1}</span>
             <button
               type="button"
               onClick={() => removeItem(index)}
-              className="rounded-lg p-1 text-red-600 hover:bg-red-50"
+              className="rounded-lg p-1 text-danger hover:bg-danger/10"
               aria-label="Supprimer"
             >
               <Trash2 size={15} />

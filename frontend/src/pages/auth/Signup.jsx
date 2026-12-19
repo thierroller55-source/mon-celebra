@@ -4,6 +4,7 @@ import { Check, CheckCircle2, X } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth.js';
 import { getErrorMessage } from '../../services/api.js';
 import PasswordField from '../../components/auth/PasswordField.jsx';
+import GlassCard from '../../components/design-system/GlassCard.jsx';
 import {
   passwordChecks,
   passwordScore,
@@ -13,7 +14,7 @@ import {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const STRENGTH_LABELS = ['Tres faible', 'Faible', 'Moyen', 'Bon', 'Tres bon'];
-const STRENGTH_COLORS = ['bg-red-500', 'bg-red-400', 'bg-amber-400', 'bg-lime-500', 'bg-green-500'];
+const STRENGTH_COLORS = ['bg-danger', 'bg-danger/80', 'bg-gold/70', 'bg-success/70', 'bg-success'];
 
 export default function Signup() {
   const { signup } = useAuth();
@@ -86,58 +87,65 @@ export default function Signup() {
 
   if (success) {
     return (
-      <div className="mx-auto w-full max-w-md px-4 py-12">
-        <div className="card space-y-4 p-6 text-center">
-          <CheckCircle2 size={48} className="mx-auto text-green-600" />
-          <h1 className="text-2xl font-bold">Compte cree !</h1>
-          <p className="text-sm text-celebra-dark/75">
-            {success.emailSent
-              ? `Un email de confirmation a ete envoye a ${success.email}. Ouvrez-le et cliquez sur le lien pour verifier votre adresse.`
-              : "Votre compte est cree, mais nous n'avons pas pu envoyer l'email de confirmation pour le moment. Vous pourrez le renvoyer depuis Mon compte."}
-          </p>
-          <p className="rounded-lg bg-celebra-gold/10 px-4 py-3 text-sm text-celebra-dark">
-            Vous devez confirmer votre adresse email avant de pouvoir acceder a
-            votre espace.
-          </p>
-          <button
-            type="button"
-            className="btn-primary w-full"
-            onClick={() =>
-              navigate(
-                redirect
-                  ? `/verifier-mon-email?redirect=${encodeURIComponent(redirect)}`
-                  : '/verifier-mon-email',
-              )
-            }
-          >
-            Confirmer mon email
-          </button>
+      <div className="min-h-[calc(100dvh-5rem)] px-4 py-10 sm:py-16">
+        <div className="mx-auto w-full max-w-md">
+          <GlassCard className="space-y-4 p-6 text-center sm:p-8">
+            <CheckCircle2 size={48} className="mx-auto text-success" />
+            <h1 className="text-3xl font-bold">Compte cree !</h1>
+            <p className="text-body-sm text-muted">
+              {success.emailSent
+                ? `Un email de confirmation a ete envoye a ${success.email}. Ouvrez-le et cliquez sur le lien pour verifier votre adresse.`
+                : "Votre compte est cree, mais nous n'avons pas pu envoyer l'email de confirmation pour le moment. Vous pourrez le renvoyer depuis Mon compte."}
+            </p>
+            <p className="rounded-card border border-gold/25 bg-gold/10 px-4 py-3 text-body-sm text-ink">
+              Vous devez confirmer votre adresse email avant de pouvoir acceder a
+              votre espace.
+            </p>
+            <button
+              type="button"
+              className="btn-primary w-full"
+              onClick={() =>
+                navigate(
+                  redirect
+                    ? `/verifier-mon-email?redirect=${encodeURIComponent(redirect)}`
+                    : '/verifier-mon-email',
+                )
+              }
+            >
+              Confirmer mon email
+            </button>
+          </GlassCard>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto w-full max-w-md px-4 py-12">
-      <h1 className="mb-2 text-center text-2xl font-bold">Creer mon compte</h1>
-      <p className="mb-6 text-center text-sm text-celebra-dark/75">
-        Un compte vous permet de creer et gerer vos evenements, et de confirmer
-        votre presence aux evenements.
-      </p>
+    <div className="min-h-[calc(100dvh-5rem)] px-4 py-10 sm:py-16">
+      <div className="mx-auto w-full max-w-md">
+        <GlassCard as="section" className="p-6 sm:p-8">
+          <div className="mb-8 text-center">
+            <p className="mb-3 font-ui text-label font-semibold uppercase tracking-[0.24em] text-gold">Mon Célébra</p>
+            <h1 className="text-4xl font-bold">Creer mon compte</h1>
+            <p className="mt-2 text-body text-muted">
+              Un compte vous permet de creer et gerer vos evenements, et de confirmer
+              votre presence aux evenements.
+            </p>
+          </div>
 
-      {accountRequired && (
-        <p className="mb-4 rounded-lg bg-celebra-gold/10 px-4 py-3 text-sm text-celebra-dark">
-          Vous devez creer un compte ou vous connecter pour creer votre evenement.
-        </p>
-      )}
+          {accountRequired && (
+            <p className="mb-4 rounded-card border border-gold/25 bg-gold/10 px-4 py-3 text-body-sm text-ink">
+              Vous devez creer un compte ou vous connecter pour creer votre evenement.
+            </p>
+          )}
 
-      {error && (
-        <p role="alert" className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
-        </p>
-      )}
+          {error && (
+            <p role="alert" className="mb-4 rounded-card border border-danger/30 bg-danger/10 px-4 py-3 text-body-sm text-danger">
+              {error}
+            </p>
+          )}
 
-      <form onSubmit={handleSubmit} className="card space-y-4 p-6" noValidate>
+          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="firstName" className="label">
@@ -212,13 +220,13 @@ export default function Signup() {
           {showMeter && (
             <div className="mt-2 space-y-2">
               <div className="flex items-center gap-2">
-                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-celebra-dark/10">
+                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line/80">
                   <div
                     className={`h-full rounded-full transition-all ${STRENGTH_COLORS[score - 1] || ''}`}
                     style={{ width: `${(score / 5) * 100}%` }}
                   />
                 </div>
-                <span className="w-20 text-right text-xs text-celebra-dark/75">
+                <span className="w-24 text-right text-label text-muted">
                   {STRENGTH_LABELS[score - 1] || ''}
                 </span>
               </div>
@@ -226,11 +234,9 @@ export default function Signup() {
                 {checks.map((rule) => (
                   <li
                     key={rule.key}
-                    className={`flex items-center gap-1.5 text-xs ${
-                      rule.ok ? 'text-green-600' : 'text-celebra-dark/70'
-                    }`}
+                    className={`flex items-center gap-1.5 text-body-sm ${rule.ok ? 'text-success' : 'text-muted'}`}
                   >
-                    {rule.ok ? <Check size={13} /> : <X size={13} />}
+                    {rule.ok ? <Check size={14} /> : <X size={14} />}
                     {rule.label}
                   </li>
                 ))}
@@ -250,8 +256,8 @@ export default function Signup() {
         >
           {form.confirmPassword.length > 0 && (
             <p
-              className={`mt-1 text-xs ${
-                form.password === form.confirmPassword ? 'text-green-600' : 'text-red-600'
+              className={`mt-1 text-body-sm ${
+                form.password === form.confirmPassword ? 'text-success' : 'text-danger'
               }`}
             >
               {form.password === form.confirmPassword
@@ -266,7 +272,7 @@ export default function Signup() {
         </button>
       </form>
 
-      <p className="mt-4 text-center text-sm text-celebra-dark/70">
+      <p className="mt-6 text-center text-body-sm text-muted">
         Deja un compte ?{' '}
         <Link
           to={
@@ -274,11 +280,13 @@ export default function Signup() {
               ? `/connexion?redirect=${encodeURIComponent(redirect)}&reason=account-required`
               : '/connexion'
           }
-          className="font-medium text-celebra-gold"
+          className="inline-flex min-h-[44px] items-center font-semibold text-gold hover:underline"
         >
           Se connecter
         </Link>
       </p>
+        </GlassCard>
+      </div>
     </div>
   );
 }

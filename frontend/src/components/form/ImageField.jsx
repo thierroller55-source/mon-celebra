@@ -45,12 +45,12 @@ export default function ImageField({ value, onChange, id, compact = false }) {
       />
 
       {value?.url ? (
-        <div className={`relative overflow-hidden rounded-xl border border-celebra-dark/15 ${height}`}>
+        <div className={`relative overflow-hidden rounded-xl border border-line ${height}`}>
           <img src={value.url} alt="" className="h-full w-full object-cover" />
           <div className="absolute right-2 top-2 flex gap-2">
             <button
               type="button"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-white/90 text-celebra-night shadow hover:bg-white"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-surface/95 text-ink shadow hover:bg-surface-solid"
               onClick={() => inputRef.current?.click()}
               aria-label="Remplacer l'image"
             >
@@ -58,7 +58,7 @@ export default function ImageField({ value, onChange, id, compact = false }) {
             </button>
             <button
               type="button"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-white/90 text-red-600 shadow hover:bg-white"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-surface/95 text-danger shadow hover:bg-surface-solid"
               onClick={clear}
               aria-label="Supprimer l'image"
             >
@@ -71,14 +71,14 @@ export default function ImageField({ value, onChange, id, compact = false }) {
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={loading}
-          className={`flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-celebra-dark/25 bg-celebra-paper text-sm text-celebra-dark/75 hover:border-celebra-gold hover:text-celebra-dark disabled:opacity-60 ${height}`}
+          className={`flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-ink/25 bg-surface text-sm text-muted hover:border-gold hover:text-ink disabled:opacity-60 ${height}`}
         >
           {loading ? <Loader2 className="animate-spin" size={18} /> : <ImagePlus size={18} />}
           {loading ? 'Envoi...' : 'Ajouter une image'}
         </button>
       )}
 
-      {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+      {error && <p className="mt-1 text-xs text-danger">{error}</p>}
     </div>
   );
 }

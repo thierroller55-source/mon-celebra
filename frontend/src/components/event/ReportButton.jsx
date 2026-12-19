@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { Flag } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { publicService } from '../../services/public.service.js';
 import { getErrorMessage } from '../../services/api.js';
 import { useToast } from '../../context/ToastContext.jsx';
+import GlassCard from '../design-system/GlassCard.jsx';
 
 export default function ReportButton({ eventId }) {
   const toast = useToast();
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
   const [email, setEmail] = useState('');
@@ -14,7 +17,7 @@ export default function ReportButton({ eventId }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (reason.trim().length < 5) {
-      toast.error('Merci de decrire le motif du signalement.');
+      toast.error(t('report.validation'));
       return;
     }
     setSending(true);
@@ -24,7 +27,7 @@ export default function ReportButton({ eventId }) {
         reason: reason.trim(),
         reporterEmail: email.trim() || undefined,
       });
-      toast.success('Merci, votre signalement a bien ete pris en compte.');
+      toast.success(t('report.success'));
       setOpen(false);
       setReason('');
       setEmail('');
@@ -41,10 +44,10 @@ export default function ReportButton({ eventId }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 text-sm text-celebra-dark/65 hover:text-celebra-dark/70"
+          className="btn-quiet font-ui text-label font-semibold uppercase tracking-label text-muted"
         >
-          <Flag size={13} />
-          Signaler cet evenement
+          <Flag size={18} />
+          {t('report.trigger')}
         </button>
       </div>
     );
@@ -52,20 +55,22 @@ export default function ReportButton({ eventId }) {
 
   return (
     <div className="mx-auto mt-8 max-w-md">
-      <form onSubmit={handleSubmit} className="card space-y-3 p-5">
-        <p className="font-semibold">Signaler cet evenement</p>
+      <GlassCard as="form" className="space-y-4 p-6" onSubmit={handleSubmit}>
+        <p className="text-center font-heading text-2xl font-bold text-ink">
+          {t('report.title')}
+        </p>
         <div>
-          <label htmlFor="report-reason" className="label">Motif *</label>
+          <label htmlFor="report-reason" className="label">{t('report.reason')}</label>
           <textarea
             id="report-reason"
-            className="input min-h-[70px]"
+            className="input min-h-[96px]"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             required
           />
         </div>
         <div>
-          <label htmlFor="report-email" className="label">Votre email (optionnel)</label>
+          <label htmlFor="report-email" className="label">{t('report.email')}</label>
           <input
             id="report-email"
             type="email"
@@ -74,15 +79,15 @@ export default function ReportButton({ eventId }) {
             onChange={(e) => setEmail(e.target.value)}
           />
         </div>
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-3">
           <button type="button" className="btn-outline" onClick={() => setOpen(false)}>
-            Annuler
+            {t('report.cancel')}
           </button>
           <button type="submit" className="btn-primary" disabled={sending}>
-            {sending ? 'Envoi...' : 'Envoyer'}
+            {sending ? t('report.sending') : t('report.send')}
           </button>
         </div>
-      </form>
+      </GlassCard>
     </div>
   );
 }

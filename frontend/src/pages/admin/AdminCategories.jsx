@@ -75,9 +75,9 @@ export default function AdminCategories() {
 
   return (
     <div className="mx-auto w-full max-w-4xl">
-      <h1 className="mb-6 text-2xl font-bold">Categories</h1>
+      <h1 className="mb-6 font-display text-4xl font-bold text-ink">Categories</h1>
 
-      <form onSubmit={handleCreate} className="card mb-6 grid gap-3 p-4 sm:grid-cols-4">
+      <form onSubmit={handleCreate} className="mb-6 grid gap-3 rounded-card border border-line bg-surface/85 p-4 shadow-card backdrop-blur-glass sm:grid-cols-4">
         <input
           className="input"
           placeholder="Nom"
@@ -103,32 +103,34 @@ export default function AdminCategories() {
       </form>
 
       {loading ? (
-        <div className="flex items-center justify-center gap-2 py-16 text-celebra-dark/75">
+        <div className="flex items-center justify-center gap-2 py-16 text-muted">
           <Loader2 className="animate-spin" size={20} /> Chargement...
         </div>
       ) : (
         <ul className="space-y-2">
           {categories.map((category) => (
-            <li key={category._id} className="card flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
-              <span className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-celebra-gold/10 text-sm font-bold text-celebra-gold">
+            <li key={category._id} className="flex flex-col gap-3 rounded-card border border-line bg-surface/85 p-3 shadow-card backdrop-blur-glass sm:flex-row sm:items-center">
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gold/10 text-sm font-bold text-gold">
                 {category.order}
               </span>
               <div className="w-full min-w-0 sm:flex-1">
-                <p className="break-words font-medium">{category.name}</p>
-                <p className="break-words text-sm text-celebra-dark/70">{category.slug}</p>
+                <p className="break-words font-medium text-ink">{category.name}</p>
+                <p className="break-words text-sm text-muted">{category.slug}</p>
               </div>
               <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-                <label className="inline-flex min-h-[44px] items-center gap-2 text-sm text-celebra-dark/75">
+                <label className="inline-flex min-h-[44px] items-center gap-2 text-sm text-muted">
                   <input
                     type="checkbox"
+                    className="h-11 w-11 shrink-0 cursor-pointer accent-[var(--gold)]"
                     checked={category.isActive}
                     onChange={(e) => handleUpdate(category, { isActive: e.target.checked })}
                   />
                   Active
                 </label>
-                <label className="inline-flex min-h-[44px] items-center gap-2 text-sm text-celebra-dark/75">
+                <label className="inline-flex min-h-[44px] items-center gap-2 text-sm text-muted">
                   <input
                     type="checkbox"
+                    className="h-11 w-11 shrink-0 cursor-pointer accent-[var(--gold)]"
                     checked={category.isMvp}
                     onChange={(e) => handleUpdate(category, { isMvp: e.target.checked })}
                   />
@@ -136,7 +138,7 @@ export default function AdminCategories() {
                 </label>
                 <button
                   type="button"
-                  className="btn-outline inline-flex h-11 w-11 items-center justify-center p-0 text-red-600"
+                  className="btn-outline inline-flex min-h-[44px] min-w-[44px] items-center justify-center p-0 text-danger"
                   title="Supprimer"
                   onClick={() => handleDelete(category)}
                 >

@@ -103,7 +103,7 @@ export default function DirectionsButton({ location, className = '' }) {
           />
           <div
             role="menu"
-            className="fixed inset-x-3 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 max-h-[min(70dvh,24rem)] overflow-y-auto rounded-xl border border-celebra-dark/15 bg-celebra-paper text-celebra-dark shadow-lg sm:absolute sm:inset-x-0 sm:bottom-auto sm:left-0 sm:right-0 sm:top-full sm:mt-2 sm:max-h-[min(60dvh,24rem)]"
+            className="fixed inset-x-3 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 max-h-[min(70dvh,24rem)] overflow-y-auto rounded-card border border-line bg-surface text-ink shadow-glass sm:absolute sm:inset-x-0 sm:bottom-auto sm:left-0 sm:right-0 sm:top-full sm:mt-2 sm:max-h-[min(60dvh,24rem)]"
           >
             {apps.map((app) => (
               <a
@@ -112,23 +112,23 @@ export default function DirectionsButton({ location, className = '' }) {
                 href={app.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-[44px] items-center gap-2 px-4 py-3 text-sm hover:bg-celebra-gold/10"
+                className="flex min-h-[44px] items-center gap-2 px-4 py-3 text-body hover:bg-gold/10"
                 onClick={() => setOpen(false)}
               >
-                <Navigation size={15} className="shrink-0 text-celebra-gold" />
+                <Navigation size={18} className="shrink-0 text-gold" />
                 <span className="min-w-0 break-words">{app.label}</span>
               </a>
             ))}
             <button
               type="button"
               role="menuitem"
-              className="flex min-h-[44px] w-full items-center gap-2 border-t border-celebra-dark/10 px-4 py-3 text-left text-sm hover:bg-celebra-gold/10"
+              className="flex min-h-[44px] w-full items-center gap-2 border-t border-line px-4 py-3 text-left text-body hover:bg-gold/10"
               onClick={handleCopy}
             >
               {copied ? (
-                <Check size={15} className="shrink-0 text-celebra-gold" />
+                <Check size={18} className="shrink-0 text-gold" />
               ) : (
-                <Copy size={15} className="shrink-0 text-celebra-gold" />
+                <Copy size={18} className="shrink-0 text-gold" />
               )}
               <span className="min-w-0 break-words">{copied ? t('publicPage.addressCopied') : t('publicPage.copyAddress')}</span>
             </button>

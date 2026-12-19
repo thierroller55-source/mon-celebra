@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, Outlet, useParams } from 'react-router-dom';
 
 import PublicLayout from '../layouts/PublicLayout.jsx';
@@ -41,6 +42,8 @@ import AdminCategories from '../pages/admin/AdminCategories.jsx';
 import AdminTemplates from '../pages/admin/AdminTemplates.jsx';
 import AdminPlans from '../pages/admin/AdminPlans.jsx';
 import MonCompte from '../pages/dashboard/MonCompte.jsx';
+
+const DesignSystemPage = lazy(() => import('../pages/dev/DesignSystemPage.jsx'));
 
 /** Garde de locale : n'accepte que fr | en | wo, sinon redirige vers la racine. */
 function LocaleLayout() {
@@ -112,11 +115,19 @@ export default function AppRouter() {
     <Routes>
       {renderRouteTree()}
 
+      {import.meta.env.DEV ? (
+        <Route
+          path="dev/design-system"
+          element={(
+            <Suspense fallback={<div className="min-h-dvh bg-background" aria-busy="true" />}>
+              <DesignSystemPage />
+            </Suspense>
+          )}
+        />
+      ) : null}
+
       <Route path=":locale" element={<LocaleLayout />}>
         {renderRouteTree()}
-        <Route element={<PublicLayout />}>
-          <Route path="tarifs" element={<Tarifs />} />
-        </Route>
       </Route>
 
       <Route path="*" element={<NotFound />} />

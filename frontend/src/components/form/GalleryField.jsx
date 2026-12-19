@@ -50,13 +50,13 @@ export default function GalleryField({ value = [], onChange }) {
           {images.map((image, index) => (
             <div
               key={index}
-              className="group relative h-24 overflow-hidden rounded-xl border border-celebra-dark/15"
+              className="group relative h-24 overflow-hidden rounded-xl border border-line"
             >
               <img src={image.url} alt="" className="h-full w-full object-cover" />
               <button
                 type="button"
                 onClick={() => onChange(images.filter((_, i) => i !== index))}
-                className="absolute right-0 top-0 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-white/90 text-red-600 shadow hover:bg-white"
+                className="absolute right-0 top-0 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-surface/95 text-danger shadow hover:bg-surface-solid"
                 aria-label="Supprimer"
               >
                 <Trash2 size={14} />
@@ -71,14 +71,14 @@ export default function GalleryField({ value = [], onChange }) {
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={loading}
-          className="flex h-24 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-celebra-dark/25 bg-celebra-paper text-sm text-celebra-dark/75 hover:border-celebra-gold hover:text-celebra-dark disabled:opacity-60"
+          className="flex h-24 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-ink/25 bg-surface text-sm text-muted hover:border-gold hover:text-ink disabled:opacity-60"
         >
           {loading ? <Loader2 className="animate-spin" size={18} /> : <ImagePlus size={18} />}
           {loading ? 'Envoi...' : `Ajouter des images (${images.length}/${MAX})`}
         </button>
       )}
 
-      {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+      {error && <p className="mt-1 text-xs text-danger">{error}</p>}
     </div>
   );
 }

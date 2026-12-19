@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Crown, Loader2, Sparkles } from 'lucide-react';
 import { templateService } from '../../services/template.service.js';
 import { categoryService } from '../../services/category.service.js';
@@ -9,8 +10,10 @@ import { useLocalePath } from '../../context/LocaleContext.jsx';
 import { resolveVariant } from '../../templates/registry.js';
 import EventTemplate from '../../templates/EventTemplate.jsx';
 import { buildTemplateSample } from '../../lib/templateSample.js';
+import GlassCard from '../../components/design-system/GlassCard.jsx';
 
 export default function TemplateDetail() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const { user } = useAuth();
   const lp = useLocalePath();
@@ -48,9 +51,9 @@ export default function TemplateDetail() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center gap-2 text-celebra-dark/70">
-        <Loader2 className="animate-spin" size={22} />
-        Chargement du modele...
+      <div className="flex min-h-[50vh] items-center justify-center gap-2 text-muted">
+        <Loader2 className="animate-spin" size={22} aria-hidden="true" />
+        {t('templateDetail.loading')}
       </div>
     );
   }
@@ -58,15 +61,15 @@ export default function TemplateDetail() {
   if (error || !template) {
     return (
       <div className="mx-auto w-full max-w-md px-4 py-16 text-center">
-        <div className="card space-y-4 p-6">
-          <p className="font-heading text-3xl font-bold text-celebra-gold">Oups</p>
-          <p className="text-sm text-celebra-dark/75">
-            {error || 'Ce modele est introuvable ou n’est plus disponible.'}
+        <GlassCard className="space-y-4 p-6">
+          <p className="font-heading text-4xl font-bold text-gold">{t('templateDetail.oops')}</p>
+          <p className="text-muted">
+            {error || t('templateDetail.notFound')}
           </p>
           <Link to={lp('/')} className="btn-primary w-full">
-            <ArrowLeft size={16} /> Retour a l&apos;accueil
+            <ArrowLeft size={16} aria-hidden="true" /> {t('common.backHome')}
           </Link>
-        </div>
+        </GlassCard>
       </div>
     );
   }
@@ -88,45 +91,42 @@ export default function TemplateDetail() {
     <div className="mx-auto w-full max-w-5xl px-4 py-8">
       <Link
         to={lp('/')}
-        className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-celebra-dark/70 hover:text-celebra-gold"
+        className="inline-flex min-h-[44px] items-center gap-1.5 font-ui text-label font-semibold uppercase tracking-label text-muted hover:text-gold"
       >
-        <ArrowLeft size={16} /> Retour aux modeles
+        <ArrowLeft size={16} aria-hidden="true" /> {t('templateDetail.backTemplates')}
       </Link>
 
       <header className="mb-6 mt-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-celebra-gold">
+          <p className="font-ui text-label font-semibold uppercase tracking-label text-gold">
             {category?.name || template.categorySlug}
           </p>
-          <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{template.name}</h1>
-          <p className="mt-2 max-w-2xl text-sm text-celebra-dark/70">
-            Apercu en direct de ce modele. Creez votre evenement pour remplacer
-            les informations d&apos;exemple par les votres.
-          </p>
+          <h1 className="mt-2 text-3xl font-bold sm:text-5xl">{template.name}</h1>
+          <p className="mt-3 max-w-2xl text-muted">{t('templateDetail.description')}</p>
         </div>
         <span
-          className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide ${
+          className={`inline-flex min-h-[44px] items-center gap-1 rounded-pill border px-4 font-ui text-label font-semibold uppercase tracking-label ${
             template.isPremium
-              ? 'bg-celebra-night text-celebra-gold'
-              : 'bg-celebra-dark/5 text-celebra-dark/70'
+              ? 'border-gold/50 bg-surface text-gold'
+              : 'border-line bg-glass text-muted'
           }`}
         >
-          {template.isPremium && <Crown size={12} />}
-          {template.isPremium ? 'Premium' : 'Gratuit'}
+          {template.isPremium && <Crown size={14} aria-hidden="true" />}
+          {template.isPremium ? t('templateDetail.premium') : t('templateDetail.free')}
         </span>
       </header>
 
-      <div className="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <GlassCard className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="font-semibold text-celebra-dark">
+          <p className="text-xl font-bold text-ink">
             {canUse
-              ? 'Utilisez ce modele pour votre evenement'
-              : 'Ce modele est reserve aux formules Pro'}
+              ? t('templateDetail.canUseTitle')
+              : t('templateDetail.cannotUseTitle')}
           </p>
-          <p className="mt-1 text-sm text-celebra-dark/70">
+          <p className="mt-1 text-muted">
             {canUse
-              ? 'A l’etape suivante, vous personnaliserez le titre, la date, le lieu, le programme et les details.'
-              : 'Passez a une formule Pro pour utiliser ce modele et tous les styles Premium.'}
+              ? t('templateDetail.canUseText')
+              : t('templateDetail.cannotUseText')}
           </p>
         </div>
 
@@ -134,37 +134,37 @@ export default function TemplateDetail() {
           {canUse ? (
             user ? (
               <Link to={createLink} className="btn-primary">
-                <Sparkles size={16} /> Utiliser ce modele
+                <Sparkles size={16} aria-hidden="true" /> {t('templateDetail.useTemplate')}
               </Link>
             ) : (
               <>
                 <Link to={signupLink} className="btn-primary">
-                  Creer mon compte
+                  {t('templateDetail.createAccount')}
                 </Link>
                 <Link to={loginLink} className="btn-outline">
-                  Se connecter
+                  {t('common.login')}
                 </Link>
               </>
             )
           ) : (
             <>
               <Link to={lp('/tarifs')} className="btn-primary">
-                <Crown size={16} /> Voir les formules Pro
+                <Crown size={16} aria-hidden="true" /> {t('templateDetail.seeProPlans')}
               </Link>
               {!user && (
                 <Link to={loginLink} className="btn-outline">
-                  Se connecter
+                  {t('common.login')}
                 </Link>
               )}
             </>
           )}
         </div>
-      </div>
+      </GlassCard>
 
-      <div className="mt-6 overflow-hidden rounded-2xl border border-celebra-dark/15 bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b border-celebra-dark/10 bg-celebra-paper px-4 py-2 text-xs text-celebra-dark/60">
-          <span>Apercu du modele</span>
-          <span className="rounded-full bg-celebra-dark/5 px-2 py-0.5">Exemple</span>
+      <div className="mt-6 overflow-hidden rounded-card border border-line bg-surface shadow-glass">
+        <div className="flex items-center justify-between border-b border-line bg-glass px-4 py-3 font-ui text-label text-muted">
+          <span>{t('templateDetail.previewTitle')}</span>
+          <span className="rounded-pill border border-line bg-surface px-3 py-1">{t('templateDetail.sample')}</span>
         </div>
         <EventTemplate
           event={sample}

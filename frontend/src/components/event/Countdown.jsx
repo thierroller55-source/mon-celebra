@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import GlassCard from '../design-system/GlassCard.jsx';
 
 function getTarget(date, startTime) {
   if (!date) return null;
@@ -17,7 +19,8 @@ function diffParts(ms) {
   };
 }
 
-export default function Countdown({ date, startTime, accent = '#B08D57' }) {
+export default function Countdown({ date, startTime }) {
+  const { t } = useTranslation();
   const target = useMemo(() => getTarget(date, startTime), [date, startTime]);
   const [now, setNow] = useState(() => Date.now());
 
@@ -32,34 +35,34 @@ export default function Countdown({ date, startTime, accent = '#B08D57' }) {
   const remaining = target.getTime() - now;
   if (remaining <= 0) {
     return (
-      <p className="text-center text-sm font-medium" style={{ color: accent }}>
-        L&apos;evenement a commence. Bonne celebration !
-      </p>
+      <GlassCard className="px-6 py-5 text-center">
+        <p className="text-body font-semibold text-gold">{t('countdown.started')}</p>
+      </GlassCard>
     );
   }
 
   const parts = diffParts(remaining);
   const items = [
-    { value: parts.days, label: 'Jours' },
-    { value: parts.hours, label: 'Heures' },
-    { value: parts.minutes, label: 'Minutes' },
-    { value: parts.seconds, label: 'Secondes' },
+    { value: parts.days, label: t('countdown.days') },
+    { value: parts.hours, label: t('countdown.hours') },
+    { value: parts.minutes, label: t('countdown.minutes') },
+    { value: parts.seconds, label: t('countdown.seconds') },
   ];
 
   return (
     <div className="flex flex-wrap items-center justify-center gap-3">
       {items.map((item) => (
-        <div
+        <GlassCard
           key={item.label}
-          className="card flex min-w-[72px] flex-col items-center px-4 py-3"
+          className="flex min-w-[88px] flex-col items-center px-4 py-4"
         >
-          <span className="text-2xl font-bold tabular-nums" style={{ color: accent }}>
+          <span className="numeric font-heading text-3xl font-bold text-gold">
             {item.value}
           </span>
-          <span className="text-xs uppercase tracking-wide text-celebra-dark/75">
+          <span className="mt-1 font-ui text-label font-semibold uppercase tracking-label text-muted">
             {item.label}
           </span>
-        </div>
+        </GlassCard>
       ))}
     </div>
   );

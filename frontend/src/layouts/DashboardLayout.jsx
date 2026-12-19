@@ -35,22 +35,22 @@ export default function DashboardLayout() {
   };
 
   const sideNavClass = ({ isActive }) =>
-    `flex min-h-[44px] items-center gap-2 rounded-lg px-3 py-2 text-sm lg:w-full ${
+    `flex min-h-[44px] items-center gap-2 rounded-2xl px-3 py-2 text-sm lg:w-full ${
       isActive
-        ? 'bg-celebra-gold/10 font-medium text-celebra-gold'
-        : 'text-celebra-dark/70 hover:bg-celebra-dark/5'
+        ? 'bg-gold/15 font-semibold text-gold'
+        : 'text-muted hover:bg-surface/70 hover:text-ink'
     }`;
 
   const bottomNavClass = ({ isActive }) =>
     `flex min-h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-sm font-medium leading-tight ${
-      isActive ? 'text-celebra-gold' : 'text-celebra-dark/70'
+      isActive ? 'text-gold' : 'text-muted'
     }`;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-celebra-cream md:flex-row">
-      <aside className="hidden border-celebra-dark/10 bg-celebra-paper md:flex md:w-20 md:shrink-0 md:flex-col md:border-r lg:w-64">
+    <div className="flex min-h-dvh flex-col md:flex-row">
+      <aside className="hidden border-r border-line bg-glass backdrop-blur-card md:flex md:w-20 md:shrink-0 md:flex-col lg:w-64">
         <div className="flex items-center justify-between px-3 py-4 lg:px-4">
-          <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center font-heading text-lg font-bold text-celebra-gold">
+          <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center font-heading text-lg font-bold text-gold">
             <span className="hidden break-words lg:inline">{t('common.appName')}</span>
             <span className="lg:hidden">MC</span>
           </Link>
@@ -82,27 +82,27 @@ export default function DashboardLayout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-celebra-dark/10 bg-celebra-paper/95 backdrop-blur supports-[backdrop-filter]:bg-celebra-paper/90">
-          <div className="flex min-h-[56px] items-center justify-between gap-2 px-3 py-2 sm:px-4">
+        <header className="sticky top-0 z-30 border-b border-line bg-glass backdrop-blur-card">
+          <div className="flex min-h-[56px] items-center justify-between gap-1 px-2 py-2 sm:gap-2 sm:px-4">
             <div className="flex min-w-0 items-center gap-2">
-              <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center font-heading text-base font-bold text-celebra-gold md:hidden">
+              <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center font-heading text-base font-bold text-gold md:hidden">
                 <span className="break-words">{t('common.appName')}</span>
               </Link>
-              <p className="hidden min-w-0 break-words text-sm text-celebra-dark/70 md:block">
+              <p className="hidden min-w-0 break-words text-sm text-muted md:block">
                 {user?.firstName
                   ? t('dashboard.greeting', { name: user.firstName })
                   : t('dashboard.greetingGuest')}{' '}
                 &#128075;
               </p>
             </div>
-            <div className="flex min-w-0 shrink-0 items-center justify-end gap-1.5 sm:gap-2">
+            <div className="flex min-w-0 shrink-0 items-center justify-end gap-1 sm:gap-2">
               <NotificationBell />
               <LanguageSwitcher />
               <ThemeToggle />
               <button
                 type="button"
                 onClick={() => setConfirmingLogout(true)}
-                className="btn-outline min-h-[44px] px-2 text-red-600 sm:px-3"
+                className="btn-outline min-h-[44px] px-2 text-danger sm:px-3"
                 aria-label={t('common.logout')}
                 title={t('common.logout')}
               >
@@ -111,7 +111,7 @@ export default function DashboardLayout() {
               </button>
             </div>
           </div>
-          <p className="break-words px-3 pb-2 text-sm text-celebra-dark/70 md:hidden">
+          <p className="break-words px-3 pb-2 text-sm text-muted md:hidden">
             {user?.firstName
               ? t('dashboard.greeting', { name: user.firstName })
               : t('dashboard.greetingGuest')}{' '}
@@ -119,16 +119,16 @@ export default function DashboardLayout() {
           </p>
         </header>
 
-        <main className="flex-1 p-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:p-4 md:pb-6 lg:p-6">
+        <main className="flex-1 px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-3 sm:px-4 sm:pt-4 md:pb-6 lg:px-6 lg:pt-6">
           <Outlet />
         </main>
       </div>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-celebra-dark/10 bg-celebra-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur supports-[backdrop-filter]:bg-celebra-paper/90 md:hidden"
+        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 rounded-card border border-line bg-glass shadow-glass backdrop-blur-card md:hidden"
         aria-label={t('common.dashboard')}
       >
-        <div className="mx-auto flex max-w-lg items-stretch">
+        <div className="mx-auto flex max-w-lg items-stretch px-1">
           {navItems.map(({ to, label, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end} className={bottomNavClass}>
               <Icon size={20} className="shrink-0" />

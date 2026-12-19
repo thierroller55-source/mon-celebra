@@ -6,6 +6,7 @@ import { api, getErrorMessage } from '../../services/api.js';
 import { authService } from '../../services/auth.service.js';
 import { useLocalePath } from '../../context/LocaleContext.jsx';
 import PasswordField from '../../components/auth/PasswordField.jsx';
+import GlassCard from '../../components/design-system/GlassCard.jsx';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^\+?[0-9\s().-]{6,30}$/;
@@ -22,7 +23,6 @@ function GoogleIcon() {
   );
 }
 
-
 function oauthMessage(code) {
   if (code === 'GOOGLE_DENIED') return 'Connexion Google annulee.';
   if (code === 'GOOGLE_EMAIL_UNVERIFIED') return 'Votre email Google doit etre verifie.';
@@ -30,7 +30,7 @@ function oauthMessage(code) {
     return 'La demande de connexion a expire. Veuillez reessayer.';
   }
   if (code === 'GOOGLE_NOT_CONFIGURED') {
-    return 'Ce mode de connexion n\'est pas encore disponible.';
+    return "Ce mode de connexion n'est pas encore disponible.";
   }
   return 'La connexion a echoue. Veuillez reessayer.';
 }
@@ -116,7 +116,7 @@ export default function Login() {
 
   const startGoogle = () => {
     if (!googleEnabled) {
-      setError('La connexion Google n\'est pas encore disponible.');
+      setError("La connexion Google n'est pas encore disponible.");
       return;
     }
     setError('');
@@ -134,136 +134,133 @@ export default function Login() {
   const signupPath = `${lp('/inscription')}${signupQuery ? `?${signupQuery}` : ''}`;
 
   return (
-    <div className="flex justify-center bg-white px-4 py-10 sm:py-14">
-      <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_24px_70px_-30px_rgba(15,23,42,0.35)] sm:p-8">
-        <div className="mb-7 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-celebra-green/10 text-celebra-green">
-            <UserRound size={24} aria-hidden="true" />
-          </div>
-          <h1 className="font-heading text-3xl font-bold text-slate-900">Bienvenue 👋</h1>
-          <p className="mt-2 text-sm text-slate-500">Connectez-vous à votre compte</p>
-        </div>
-
-        {accountRequired && (
-          <p className="mb-4 rounded-xl bg-celebra-gold/10 px-4 py-3 text-sm leading-relaxed text-slate-700">
-            Vous devez creer un compte ou vous connecter pour creer votre evenement.
-          </p>
-        )}
-
-        {error && (
-          <p
-            role="alert"
-            className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700"
-          >
-            {error}
-          </p>
-        )}
-
-        <div className="space-y-3">
-          <button
-            type="button"
-            onClick={startGoogle}
-            disabled={!googleEnabled}
-            aria-disabled={!googleEnabled}
-            title={googleEnabled ? 'Continuer avec Google' : 'Connexion Google non configuree'}
-            className="flex min-h-[48px] w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-celebra-green disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <GoogleIcon />
-            Continuer avec Google
-          </button>
-        </div>
-
-        <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-wider text-slate-400">
-          <span className="h-px flex-1 bg-slate-200" />
-          ou
-          <span className="h-px flex-1 bg-slate-200" />
-        </div>
-
-        <p className="mb-4 text-center text-sm font-semibold text-slate-700">
-          Connexion classique par e-mail
-        </p>
-
-        <form onSubmit={handleSubmit} className="space-y-4" noValidate aria-busy={submitting}>
-          <div>
-            <label htmlFor="identifier" className="label text-slate-700">
-              Email ou téléphone
-            </label>
-            <div className="relative">
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-0 flex w-11 items-center justify-center text-slate-400"
-              >
-                <UserRound size={18} />
-              </span>
-              <input
-                id="identifier"
-                name="identifier"
-                type="text"
-                inputMode="email"
-                autoComplete="username"
-                placeholder="Email ou téléphone"
-                className="input h-12 border-slate-200 bg-white pl-11 text-slate-900 placeholder:text-slate-400 focus:border-celebra-green focus:ring-celebra-green"
-                value={form.identifier}
-                onChange={handleChange}
-                required
-              />
-            </div>
+    <div className="min-h-[calc(100dvh-5rem)] px-4 py-10 sm:py-16">
+      <div className="mx-auto w-full max-w-md">
+        <GlassCard as="section" className="p-6 sm:p-8">
+          <div className="mb-8 text-center">
+            <p className="mb-3 font-ui text-label font-semibold uppercase tracking-[0.24em] text-gold">
+              Mon Célébra
+            </p>
+            <h1 className="text-4xl font-bold">Bienvenue</h1>
+            <p className="mt-2 text-body text-muted">Connectez-vous à votre compte.</p>
           </div>
 
-          <PasswordField
-            id="password"
-            name="password"
-            label="Mot de passe"
-            autoComplete="current-password"
-            placeholder="Mot de passe"
-            required
-            value={form.password}
-            onChange={handleChange}
-            icon={<LockKeyhole size={18} />}
-            inputClassName="h-12 border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:border-celebra-green focus:ring-celebra-green"
-          />
+          {accountRequired && (
+            <p className="mb-4 rounded-card border border-gold/25 bg-gold/10 px-4 py-3 text-body-sm text-ink">
+              Vous devez creer un compte ou vous connecter pour creer votre evenement.
+            </p>
+          )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <label className="flex min-h-[44px] cursor-pointer items-center gap-2 text-sm text-slate-600">
-              <input
-                type="checkbox"
-                name="remember"
-                checked={form.remember}
-                onChange={handleChange}
-                className="h-5 w-5 rounded border-slate-300 text-celebra-green focus:ring-celebra-green"
-              />
-              Se souvenir de moi
-            </label>
-            <Link
-              to={lp('/mot-de-passe-oublie')}
-              className="flex min-h-[44px] items-center text-sm font-medium text-celebra-green hover:underline"
+          {error && (
+            <p
+              role="alert"
+              className="mb-4 rounded-card border border-danger/30 bg-danger/10 px-4 py-3 text-body-sm text-danger"
             >
-              Mot de passe oublié ?
-            </Link>
+              {error}
+            </p>
+          )}
+
+          <div className="space-y-3">
+            <button
+              type="button"
+              onClick={startGoogle}
+              disabled={!googleEnabled}
+              aria-disabled={!googleEnabled}
+              title={googleEnabled ? 'Continuer avec Google' : 'Connexion Google non configuree'}
+              className="btn-outline w-full bg-surface-solid/60"
+            >
+              <GoogleIcon />
+              Continuer avec Google
+            </button>
           </div>
 
-          <button
-            type="submit"
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-celebra-green px-4 text-sm font-semibold text-white shadow-lg shadow-celebra-green/20 transition hover:bg-celebra-green/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-celebra-green focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-            disabled={submitting}
-          >
-            {submitting ? (
-              <>
-                <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-                Connexion...
-              </>
-            ) : (
-              'Se connecter'
-            )}
-          </button>
-        </form>
+          <div className="my-6 flex items-center gap-3 text-label uppercase tracking-label text-muted">
+            <span className="h-px flex-1 bg-line" />
+            ou
+            <span className="h-px flex-1 bg-line" />
+          </div>
 
-        <p className="mt-6 text-center text-sm text-slate-500">
-          Pas encore de compte ?{' '}
-          <Link to={signupPath} className="font-semibold text-celebra-green hover:underline">
-            Créer un compte
-          </Link>
-        </p>
+          <p className="mb-4 text-center font-ui text-body-sm font-semibold text-muted">
+            Connexion classique par e-mail
+          </p>
+
+          <form onSubmit={handleSubmit} className="space-y-4" noValidate aria-busy={submitting}>
+            <div>
+              <label htmlFor="identifier" className="label">
+                Email ou téléphone
+              </label>
+              <div className="relative">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 flex w-11 items-center justify-center text-muted"
+                >
+                  <UserRound size={18} />
+                </span>
+                <input
+                  id="identifier"
+                  name="identifier"
+                  type="text"
+                  inputMode="email"
+                  autoComplete="username"
+                  placeholder="Email ou téléphone"
+                  className="input pl-11"
+                  value={form.identifier}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+            </div>
+
+            <PasswordField
+              id="password"
+              name="password"
+              label="Mot de passe"
+              autoComplete="current-password"
+              placeholder="Mot de passe"
+              required
+              value={form.password}
+              onChange={handleChange}
+              icon={<LockKeyhole size={18} />}
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <label className="flex min-h-[44px] cursor-pointer items-center gap-3 text-body-sm text-muted">
+                <input
+                  type="checkbox"
+                  name="remember"
+                  checked={form.remember}
+                  onChange={handleChange}
+                  className="h-11 w-11 rounded border-line bg-surface-solid/60 text-gold focus:ring-gold"
+                />
+                Se souvenir de moi
+              </label>
+              <Link
+                to={lp('/mot-de-passe-oublie')}
+                className="flex min-h-[44px] items-center text-body-sm font-semibold text-gold hover:underline"
+              >
+                Mot de passe oublié ?
+              </Link>
+            </div>
+
+            <button type="submit" className="btn-primary w-full" disabled={submitting}>
+              {submitting ? (
+                <>
+                  <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+                  Connexion...
+                </>
+              ) : (
+                'Se connecter'
+              )}
+            </button>
+          </form>
+
+          <p className="mt-6 text-center text-body-sm text-muted">
+            Pas encore de compte ?{' '}
+            <Link to={signupPath} className="inline-flex min-h-[44px] items-center font-semibold text-gold hover:underline">
+              Créer un compte
+            </Link>
+          </p>
+        </GlassCard>
       </div>
     </div>
   );

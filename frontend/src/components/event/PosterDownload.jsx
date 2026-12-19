@@ -63,11 +63,11 @@ export default function PosterDownload({
 
   return (
     <div className={className}>
-      <div className="flex min-h-[12rem] items-center justify-center rounded-lg bg-celebra-dark/5 p-2">
-        {loading && <Loader2 className="animate-spin text-celebra-dark/75" size={22} />}
+      <div className="flex min-h-[12rem] items-center justify-center rounded-card border border-line bg-paper/50 p-2">
+        {loading && <Loader2 className="animate-spin text-muted" size={22} />}
 
         {!loading && error && (
-          <div className="px-4 text-center text-sm text-celebra-dark/75">
+          <div className="px-4 text-center text-base text-muted">
             <p>{error}</p>
             <button type="button" className="btn-outline mt-3" onClick={reload}>
               <RefreshCw size={15} /> {t('common.retry')}
@@ -103,7 +103,7 @@ export default function PosterDownload({
       )}
 
       {event.status !== 'published' && (
-        <p className="mt-3 flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+        <p className="mt-3 flex items-start gap-2 rounded-card border border-gold/25 bg-gold/10 px-3 py-2 text-sm text-ink">
           <AlertTriangle size={15} className="mt-0.5 shrink-0" />
           <span>{t('poster.draftWarning')}</span>
         </p>

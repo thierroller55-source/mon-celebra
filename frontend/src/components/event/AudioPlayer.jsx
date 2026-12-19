@@ -57,7 +57,7 @@ export default function AudioPlayer({ src, title }) {
   const progress = duration > 0 ? (current / duration) * 100 : 0;
 
   return (
-    <div className="mx-auto w-full max-w-md rounded-2xl border border-celebra-dark/10 bg-celebra-paper p-4 shadow-sm">
+    <div className="mx-auto w-full max-w-md rounded-card border border-line bg-surface/90 p-4 shadow-card backdrop-blur-glass">
       <audio
         ref={audioRef}
         src={src}
@@ -80,17 +80,17 @@ export default function AudioPlayer({ src, title }) {
           type="button"
           onClick={toggle}
           aria-label={playing ? t('music.pause') : t('music.play')}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-celebra-gold text-white transition hover:opacity-90"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold text-paper transition hover:bg-gold-light"
         >
           {playing ? <Pause size={20} /> : <Play size={20} className="ml-0.5" />}
         </button>
 
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2 truncate text-sm font-semibold">
-            <Music size={14} className="shrink-0 text-celebra-gold" />
+            <Music size={14} className="shrink-0 text-gold" />
             <span className="truncate">{title || t('music.play')}</span>
           </p>
-          <p className="mt-0.5 text-xs text-celebra-dark/75">
+          <p className="mt-0.5 text-sm text-muted">
             {formatTime(current)} / {formatTime(duration)}
           </p>
         </div>
@@ -100,7 +100,7 @@ export default function AudioPlayer({ src, title }) {
             type="button"
             onClick={() => setMuted((m) => !m)}
             aria-label={muted ? t('music.unmute') : t('music.mute')}
-            className="text-celebra-dark/75 hover:text-celebra-dark"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-muted hover:text-ink"
           >
             {muted || volume === 0 ? <VolumeX size={18} /> : <Volume2 size={18} />}
           </button>
@@ -116,7 +116,7 @@ export default function AudioPlayer({ src, title }) {
               setMuted(value === 0);
             }}
             aria-label={t('music.volume')}
-            className="w-20 accent-celebra-gold"
+            className="w-20 accent-[var(--gold)]"
           />
         </div>
       </div>
@@ -129,7 +129,7 @@ export default function AudioPlayer({ src, title }) {
         value={Math.min(current, duration || 0)}
         onChange={(e) => seek(Number(e.target.value))}
         aria-label={t('music.progress')}
-        className="mt-4 w-full accent-celebra-gold"
+        className="mt-4 min-h-[44px] w-full accent-[var(--gold)]"
         style={{ backgroundSize: `${progress}%` }}
       />
     </div>

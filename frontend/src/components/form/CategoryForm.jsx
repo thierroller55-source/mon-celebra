@@ -18,10 +18,10 @@ export default function CategoryForm({ category, value = {}, onChange, errors = 
   const setField = (key, next) => onChange({ ...value, [key]: next });
 
   return (
-    <section className="card space-y-4 p-6">
+    <section className="rounded-card border border-line bg-surface/85 shadow-card backdrop-blur-glass space-y-4 p-6">
       <div>
         <h2 className="font-semibold">Informations specifiques</h2>
-        <p className="text-sm text-celebra-dark/70">
+        <p className="text-sm text-muted">
           {category.emoji ? `${category.emoji} ` : ''}
           {category.name}
         </p>
@@ -41,7 +41,7 @@ export default function CategoryForm({ category, value = {}, onChange, errors = 
               onChange={(next) => setField(field.key, next)}
             />
             {errors[field.key] && (
-              <p className="mt-1 text-xs text-red-600">{errors[field.key]}</p>
+              <p className="mt-1 text-xs text-danger">{errors[field.key]}</p>
             )}
           </div>
         ))}
