@@ -51,6 +51,10 @@
     "footerTagline": "Every moment deserves to be celebrated.",
     "shareMessage": "Discover our invitation: {title}\n{url}"
   },
+  "pwa": {
+    "updateAvailable": "A new version is available.",
+    "updateAction": "Update"
+  },
   "music": {
     "sectionTitle": "Your event's background music",
     "sectionHint": "Add music your guests will hear when they open the public page. It starts automatically when the browser allows it.",

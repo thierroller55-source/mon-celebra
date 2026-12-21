@@ -51,6 +51,10 @@
     "footerTagline": "Chaque moment mérite d'être célébré.",
     "shareMessage": "Découvrez notre invitation : {title}\n{url}"
   },
+  "pwa": {
+    "updateAvailable": "Une nouvelle version est disponible.",
+    "updateAction": "Mettre à jour"
+  },
   "music": {
     "sectionTitle": "Musique d'ambiance de votre événement",
     "sectionHint": "Ajoutez une musique que vos invités entendront en arrivant sur la page publique. Elle démarre automatiquement si le navigateur l'autorise.",

@@ -1,0 +1,80 @@
+{
+  "id": "/?source=pwa",
+  "name": "Célébra",
+  "short_name": "Célébra",
+  "description": "Créez et partagez une page interactive pour vos événements : mariage, anniversaire, baptême et bien plus.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#15120b",
+  "theme_color": "#15120b",
+  "categories": [
+    "lifestyle",
+    "social",
+    "productivity",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Créer un événement",
+      "short_name": "Créer",
+      "description": "Commencer la création d’un nouvel événement",
+      "url": "/dashboard/creer?source=pwa",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Mes événements",
+      "short_name": "Mes événements",
+      "description": "Retrouver vos événements",
+      "url": "/dashboard?source=pwa",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/install-phone.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow"
+    },
+    {
+      "src": "/screenshots/install-wide.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide"
+    }
+  ]
+}

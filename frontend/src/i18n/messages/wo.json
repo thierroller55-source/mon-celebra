@@ -51,6 +51,10 @@
     "footerTagline": "Ñépp jamono war nañu koo ñaxtu.",
     "shareMessage": "Xoolal sunu wone : {title}\n{url}"
   },
+  "pwa": {
+    "updateAvailable": "Am na njëngal bu bees.",
+    "updateAction": "Yeesal"
+  },
   "music": {
     "sectionTitle": "Muusig bu evenmã bi",
     "sectionHint": "Yokk muusig bu sa gan dégglu su ñu ubbi xët wu ñu wàcce. Mu ngi tàmbali boppam su navigateur bi taxawaloo.",

@@ -84,7 +84,7 @@ export default function AdminLayout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-line bg-glass backdrop-blur-card">
+        <header className="sticky top-[env(safe-area-inset-top)] z-30 border-b border-line bg-glass backdrop-blur-card">
           <div className="flex min-h-[56px] items-center justify-between gap-2 px-3 py-2 sm:px-4">
             <div className="min-w-0 flex-1">
               <Link to={lp('/admin')} className="inline-flex min-h-[44px] items-center font-heading text-base font-bold text-gold md:hidden">

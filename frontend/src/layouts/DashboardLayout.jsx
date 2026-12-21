@@ -82,7 +82,7 @@ export default function DashboardLayout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-line bg-glass backdrop-blur-card">
+        <header className="sticky top-[env(safe-area-inset-top)] z-30 border-b border-line bg-glass backdrop-blur-card">
           <div className="flex min-h-[56px] items-center justify-between gap-1 px-2 py-2 sm:gap-2 sm:px-4">
             <div className="flex min-w-0 items-center gap-2">
               <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center font-heading text-base font-bold text-gold md:hidden">

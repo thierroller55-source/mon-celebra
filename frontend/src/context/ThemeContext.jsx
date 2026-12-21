@@ -64,9 +64,12 @@ export function ThemeProvider({ children }) {
     root.dataset.theme = theme;
     root.style.colorScheme = isDark ? 'dark' : 'light';
 
-    const bg = getComputedStyle(root).getPropertyValue('--bg').trim();
+    const bg = getComputedStyle(root).getPropertyValue('--bg').trim() || (isDark ? '#15120b' : '#f7f1e3');
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta && bg) meta.setAttribute('content', bg);
+    if (meta) meta.setAttribute('content', bg);
+
+    const statusBar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+    if (statusBar) statusBar.setAttribute('content', isDark ? 'black-translucent' : 'default');
   }, [isDark, theme]);
 
   const toggleTheme = useCallback(() => {
