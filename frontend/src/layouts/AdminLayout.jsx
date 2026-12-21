@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -10,6 +10,7 @@ import {
   Palette,
   LogOut,
   Home,
+  Menu as MenuIcon,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
 import { greetUser } from '../utils/greeting.js';
@@ -17,6 +18,7 @@ import { APP_NAME } from '../lib/brand.js';
 import { useLocalePath } from '../context/LocaleContext.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
+import AdminMobileMenu from '../components/AdminMobileMenu.jsx';
 
 export default function AdminLayout() {
   const { user, logout } = useAuth();
@@ -24,6 +26,15 @@ export default function AdminLayout() {
   const lp = useLocalePath();
   const [confirmingLogout, setConfirmingLogout] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef(null);
+
+  const openMenu = useCallback(() => setMenuOpen(true), []);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const confirmLogout = useCallback(() => {
+    setMenuOpen(false);
+    setConfirmingLogout(true);
+  }, []);
 
   const navItems = [
     { to: lp('/admin'), label: 'Vue d\u2019ensemble', icon: LayoutDashboard, end: true },
@@ -33,6 +44,11 @@ export default function AdminLayout() {
     { to: lp('/admin/signalements'), label: 'Signalements', icon: Flag, end: false },
     { to: lp('/admin/categories'), label: 'Categories', icon: Layers, end: false },
     { to: lp('/admin/templates'), label: 'Templates', icon: Palette, end: false },
+  ];
+
+  const mobileItems = [
+    ...navItems,
+    { to: lp('/'), label: 'Accueil', icon: Home, end: true },
   ];
 
   const handleLogout = async () => {
@@ -86,7 +102,19 @@ export default function AdminLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-[env(safe-area-inset-top)] z-30 border-b border-line bg-glass backdrop-blur-card">
           <div className="flex min-h-[56px] items-center justify-between gap-2 px-3 py-2 sm:px-4">
-            <div className="min-w-0 flex-1">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <button
+                ref={menuButtonRef}
+                type="button"
+                onClick={openMenu}
+                aria-label="Ouvrir le menu"
+                aria-haspopup="dialog"
+                aria-expanded={menuOpen}
+                aria-controls="admin-mobile-menu"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-pill border border-line bg-glass text-ink md:hidden"
+              >
+                <MenuIcon size={20} aria-hidden="true" />
+              </button>
               <Link to={lp('/admin')} className="inline-flex min-h-[44px] items-center font-heading text-base font-bold text-gold md:hidden">
                 {APP_NAME} · Admin
               </Link>
@@ -102,7 +130,7 @@ export default function AdminLayout() {
               <button
                 type="button"
                 onClick={() => setConfirmingLogout(true)}
-                className="btn-outline min-h-[44px] px-2 sm:px-3"
+                className="btn-outline hidden min-h-[44px] px-3 sm:inline-flex"
                 aria-label="Déconnexion"
                 title="Déconnexion"
               >
@@ -115,37 +143,19 @@ export default function AdminLayout() {
             {greetUser(user, { withLastName: true })}
           </p>
         </header>
-        <main className="flex-1 px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-3 sm:px-4 sm:pt-4 md:pb-6 lg:px-6 lg:pt-6">
+        <main className="flex-1 px-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3 sm:px-4 sm:pt-4 md:pb-6 lg:px-6 lg:pt-6">
           <Outlet />
         </main>
       </div>
 
-      <nav
-        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 rounded-card border border-line bg-glass shadow-glass backdrop-blur-card md:hidden"
-        aria-label="Navigation admin"
-      >
-        <div className="mx-auto flex max-w-2xl items-stretch overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {navItems.slice(0, 5).map(({ to, label, icon: Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                `flex min-h-[56px] min-w-[64px] flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-sm font-medium leading-tight ${
-                  isActive ? 'text-gold' : 'text-muted'
-                }`
-              }
-            >
-              <Icon size={20} className="shrink-0" />
-              <span className="max-w-full break-words px-0.5 text-center">{label.split(' ')[0]}</span>
-            </NavLink>
-          ))}
-          <Link to={lp("/")} className="flex min-h-[56px] min-w-[64px] flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-sm font-medium leading-tight text-muted">
-            <Home size={20} className="shrink-0" />
-            <span className="max-w-full break-words px-0.5 text-center">Accueil</span>
-          </Link>
-        </div>
-      </nav>
+      <AdminMobileMenu
+        open={menuOpen}
+        onClose={closeMenu}
+        onLogout={confirmLogout}
+        items={mobileItems}
+        user={user}
+        triggerRef={menuButtonRef}
+      />
 
       <ConfirmDialog
         open={confirmingLogout}

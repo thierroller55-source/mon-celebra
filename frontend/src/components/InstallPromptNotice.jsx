@@ -15,7 +15,7 @@ export default function InstallPromptNotice() {
   return (
     <div
       role="status"
-      className="pointer-events-auto fixed inset-x-4 top-[calc(0.75rem+env(safe-area-inset-top))] z-[60] mx-auto max-w-md rounded-card border border-gold/40 bg-surface p-4 shadow-glass"
+      className="pointer-events-auto fixed inset-x-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-[45] mx-auto max-w-md rounded-card border border-gold/40 bg-surface p-4 shadow-glass md:bottom-auto md:top-[calc(0.75rem+env(safe-area-inset-top))]"
     >
       <div className="flex items-start gap-3">
         <p className="min-w-0 flex-1 break-words font-ui text-label font-semibold text-ink">
