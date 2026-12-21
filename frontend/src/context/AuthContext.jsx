@@ -18,6 +18,12 @@ export function AuthProvider({ children }) {
   const applySession = useCallback((data) => {
     if (data?.accessToken) setAccessToken(data.accessToken);
     setUser(data?.user ?? null);
+    try {
+      if (data?.user) localStorage.setItem('celebra_session', '1');
+      else localStorage.removeItem('celebra_session');
+    } catch {
+      void 0;
+    }
   }, []);
 
   const login = useCallback(
@@ -61,18 +67,38 @@ export function AuthProvider({ children }) {
     }
     clearAccessToken();
     setUser(null);
+    try {
+      localStorage.removeItem('celebra_session');
+    } catch {
+      void 0;
+    }
   }, []);
 
   useEffect(() => {
     let active = true;
+    let hasSessionHint = false;
+    try {
+      hasSessionHint = localStorage.getItem('celebra_session') === '1';
+    } catch {
+      void 0;
+    }
+    const path = window.location.pathname;
+    const protectedRoute = /^\/(?:[a-z]{2}\/)?(?:dashboard|admin|compte)(?:\/|$)/.test(path);
+    if (!hasSessionHint && !protectedRoute) {
+      setLoading(false);
+      return undefined;
+    }
     (async () => {
       try {
-        // Bootstrap via le cookie de session (refresh) : evite un 401 garanti
-        // a chaque chargement puisque l'access token n'existe qu'en memoire.
         const data = await authService.refresh();
         if (active) applySession(data);
       } catch {
         if (active) setUser(null);
+        try {
+          localStorage.removeItem('celebra_session');
+        } catch {
+          void 0;
+        }
       } finally {
         if (active) setLoading(false);
       }

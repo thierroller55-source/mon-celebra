@@ -53,7 +53,12 @@
   },
   "pwa": {
     "updateAvailable": "Am na njëngal bu bees.",
-    "updateAction": "Yeesal"
+    "updateAction": "Yeesal",
+    "installTitle": "Yóbbal Célébra ci sa telephone.",
+    "installAction": "Yóbb app bi",
+    "installIosAction": "Naka ko yóbbee",
+    "installIosStep1": "Tëppal buton bi Séddoo ci suufu xët wi.",
+    "installIosStep2": "Tannal « ci xoolu kër gi », te dëggal ko."
   },
   "music": {
     "sectionTitle": "Muusig bu evenmã bi",

@@ -53,7 +53,12 @@
   },
   "pwa": {
     "updateAvailable": "Une nouvelle version est disponible.",
-    "updateAction": "Mettre à jour"
+    "updateAction": "Mettre à jour",
+    "installTitle": "Installez Célébra sur votre téléphone",
+    "installAction": "Installer l'application",
+    "installIosAction": "Comment installer",
+    "installIosStep1": "Touchez le bouton Partager en bas de l'écran.",
+    "installIosStep2": "Choisissez « Sur l'écran d'accueil », puis confirmez."
   },
   "music": {
     "sectionTitle": "Musique d'ambiance de votre événement",

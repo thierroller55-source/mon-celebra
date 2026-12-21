@@ -4,7 +4,9 @@ import { LocaleProvider } from './context/LocaleContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { ServiceWorkerUpdateProvider } from './context/ServiceWorkerUpdateContext.jsx';
+import { InstallPromptProvider } from './context/InstallPromptContext.jsx';
 import ServiceWorkerUpdateNotice from './components/ServiceWorkerUpdateNotice.jsx';
+import InstallPromptNotice from './components/InstallPromptNotice.jsx';
 import AppRouter from './router/AppRouter.jsx';
 
 export default function App() {
@@ -12,14 +14,17 @@ export default function App() {
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <ThemeProvider>
         <ServiceWorkerUpdateProvider>
-          <ToastProvider>
-            <AuthProvider>
-              <LocaleProvider>
-                <AppRouter />
-                <ServiceWorkerUpdateNotice />
-              </LocaleProvider>
-            </AuthProvider>
-          </ToastProvider>
+          <InstallPromptProvider>
+            <ToastProvider>
+              <AuthProvider>
+                <LocaleProvider>
+                  <AppRouter />
+                  <ServiceWorkerUpdateNotice />
+                  <InstallPromptNotice />
+                </LocaleProvider>
+              </AuthProvider>
+            </ToastProvider>
+          </InstallPromptProvider>
         </ServiceWorkerUpdateProvider>
       </ThemeProvider>
     </BrowserRouter>

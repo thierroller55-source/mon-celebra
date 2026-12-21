@@ -53,7 +53,12 @@
   },
   "pwa": {
     "updateAvailable": "A new version is available.",
-    "updateAction": "Update"
+    "updateAction": "Update",
+    "installTitle": "Install Célébra on your phone",
+    "installAction": "Install app",
+    "installIosAction": "How to install",
+    "installIosStep1": "Tap the Share button at the bottom of the screen.",
+    "installIosStep2": "Choose \"Add to Home Screen\", then confirm."
   },
   "music": {
     "sectionTitle": "Your event's background music",
