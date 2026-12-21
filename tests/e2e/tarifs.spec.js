@@ -10,7 +10,7 @@ function decodedMessage(href) {
 
 function cardWithTitle(page, title) {
   return page
-    .locator('.card')
+    .locator('main > div > div.grid > *')
     .filter({ has: page.getByRole('heading', { name: title, exact: true }) })
     .first();
 }
@@ -29,13 +29,13 @@ for (const device of devices) {
     });
 
     test.beforeEach(async ({ page }) => {
-      await page.goto('/tarifs');
+      await page.goto('/fr/tarifs');
     });
 
     test('choisir le pass transmet le bon nom et le vrai prix', async ({ page }) => {
       for (const title of ['Pass Événement', 'Pro']) {
         const card = cardWithTitle(page, title);
-        const displayedPrice = (await card.locator('p.text-2xl').innerText()).replace(/[^\d]/g, '');
+        const displayedPrice = (await card.locator('p.numeric').innerText()).replace(/[^\d]/g, '');
         const label = title === 'Pro' ? 'Nous contacter' : 'Choisir le pass';
         const link = card.getByRole('link', { name: label });
 
