@@ -16,13 +16,23 @@ function cardWithTitle(page, title) {
     .first();
 }
 
+async function mockPaymentInfo(page, waveLink = WAVE_LINK) {
+  await page.route('**/api/upgrades/payment-info', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ data: { waveLink, orangeNumber: null, whatsapp: null } }),
+    }),
+  );
+}
+
 const devices = [
   { name: 'ordinateur', viewport: { width: 1280, height: 800 }, mobile: false },
   { name: 'android', viewport: { width: 390, height: 844 }, mobile: true },
 ];
 
 for (const device of devices) {
-  test.describe(`Tarifs - WhatsApp sur ${device.name}`, () => {
+  test.describe(`Tarifs - paiement sur ${device.name}`, () => {
     test.use({
       viewport: device.viewport,
       isMobile: device.mobile,
@@ -30,51 +40,50 @@ for (const device of devices) {
     });
 
     test.beforeEach(async ({ page }) => {
+      await mockPaymentInfo(page);
       await page.goto('/fr/tarifs');
     });
 
-    test('choisir le pass ouvre le lien Wave et Nous contacter reste sur WhatsApp', async ({ page }) => {
-      await page.route('**/api/upgrades/payment-info', (route) =>
-        route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify({ data: { waveLink: WAVE_LINK, orangeNumber: null, whatsapp: null } }),
-        }),
-      );
-      await page.goto('/fr/tarifs');
+    test('payer remplace les textes WhatsApp et ouvre le choix Wave / Orange Money', async ({ page }) => {
+      await expect(page.getByRole('link', { name: 'Choisir le pass' })).toHaveCount(0);
+      await expect(page.getByRole('link', { name: 'Nous contacter' })).toHaveCount(0);
+      await expect(page.getByRole('link', { name: /wa\.me/ })).toHaveCount(0);
 
-      const passCard = cardWithTitle(page, 'Pass Événement');
-      const passLink = passCard.getByRole('link', { name: 'Choisir le pass' });
-      await expect(passLink).toBeVisible();
-      await expect(passLink).toHaveAttribute('target', '_blank');
-      await expect(passLink).toHaveAttribute('rel', 'noopener noreferrer');
-      await expect(passLink).toHaveAttribute('href', WAVE_LINK);
+      for (const title of ['Pass Événement', 'Pro']) {
+        const card = cardWithTitle(page, title);
+        const displayedPrice = (await card.locator('p.numeric').innerText()).replace(/[^\d]/g, '');
+        await card.getByRole('button', { name: 'Payer maintenant' }).click();
 
-      const proCard = cardWithTitle(page, 'Pro');
-      const proLink = proCard.getByRole('link', { name: 'Nous contacter' });
-      await expect(proLink).toBeVisible();
-      await expect(proLink).toHaveAttribute(
-        'href',
-        new RegExp(`^https://wa\\.me/${PHONE}\\?text=`),
-      );
-      const message = decodedMessage(await proLink.getAttribute('href'));
-      expect(message).toContain("plus d'informations sur les offres et les tarifs");
-      expect(message).toContain('activer mon compte');
+        const dialog = page.getByRole('dialog');
+        await expect(dialog).toBeVisible();
+        await expect(dialog).toContainText(title);
+        const dialogText = (await dialog.innerText()).replace(/[\u202f\u00a0\s]/g, '');
+        expect(dialogText).toContain(`${displayedPrice}FCFA`);
+
+        const wave = dialog.getByRole('link', { name: 'Payer avec Wave' });
+        await expect(wave).toBeVisible();
+        await expect(wave).toHaveAttribute('href', WAVE_LINK);
+        await expect(wave).toHaveAttribute('target', '_blank');
+        await expect(wave).toHaveAttribute('rel', 'noopener noreferrer');
+        await expect(wave.locator('svg')).toBeVisible();
+
+        const orange = dialog.getByLabel('Orange Money', { exact: true });
+        await expect(orange).toBeVisible();
+        await expect(orange.locator('svg')).toBeVisible();
+        await expect(orange.locator('a')).toHaveCount(0);
+
+        await page.keyboard.press('Escape');
+        await expect(dialog).toBeHidden();
+      }
     });
 
-    test('le clic ouvre le paiement Wave dans un nouvel onglet', async ({ page }) => {
-      await page.route('**/api/upgrades/payment-info', (route) =>
-        route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify({ data: { waveLink: WAVE_LINK, orangeNumber: null, whatsapp: null } }),
-        }),
-      );
+    test('le clic sur Wave ouvre le paiement dans un nouvel onglet', async ({ page }) => {
       await page.route(`${WAVE_LINK}**`, (route) => route.abort());
-      await page.goto('/fr/tarifs');
       const card = cardWithTitle(page, 'Pass Événement');
+      await card.getByRole('button', { name: 'Payer maintenant' }).click();
+
       const popupPromise = page.waitForEvent('popup');
-      await card.getByRole('link', { name: 'Choisir le pass' }).click();
+      await page.getByRole('link', { name: 'Payer avec Wave' }).click();
 
       const popup = await popupPromise;
       expect(popup.url()).toContain('pay.wave.com');
@@ -82,15 +91,6 @@ for (const device of devices) {
     });
 
     test('les badges de paiement affichent Wave cliquable et Orange Money sans lien', async ({ page }) => {
-      await page.route('**/api/upgrades/payment-info', (route) =>
-        route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify({ data: { waveLink: WAVE_LINK, orangeNumber: null, whatsapp: null } }),
-        }),
-      );
-      await page.goto('/fr/tarifs');
-
       const wave = page.getByRole('link', { name: 'Payer via Wave' });
       await expect(wave).toBeVisible();
       await expect(wave).toHaveAttribute('href', WAVE_LINK);

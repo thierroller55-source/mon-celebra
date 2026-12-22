@@ -427,8 +427,7 @@
     },
     "cta": {
       "startFree": "Njëkk ci lu amul prix",
-      "choosePass": "Tannal pass bi",
-      "contact": "Jules nanu"
+      "pay": "Fayal léegi"
     },
     "features": {
       "freeEvents": "1 evenman bu di dox",
@@ -462,6 +461,11 @@
     "payment": {
       "title": "Paiement",
       "text": "Wave ak Orange Money. Dinañu ko jël gannaaw ñu seetal sa paiement."
+    },
+    "paymentModal": {
+      "title": "Tannal njurukaayu fay",
+      "payWithWave": "Fayal ci Wave",
+      "soon": "Dinañu ko indi ci néeg"
     },
     "faq": {
       "title": "FAQ",

@@ -427,8 +427,7 @@
     },
     "cta": {
       "startFree": "Commencer gratuitement",
-      "choosePass": "Choisir le pass",
-      "contact": "Nous contacter"
+      "pay": "Payer maintenant"
     },
     "features": {
       "freeEvents": "1 événement actif",
@@ -462,6 +461,11 @@
     "payment": {
       "title": "Paiement",
       "text": "Wave et Orange Money. Activation après vérification de votre paiement."
+    },
+    "paymentModal": {
+      "title": "Choisir un mode de paiement",
+      "payWithWave": "Payer avec Wave",
+      "soon": "Bientôt disponible"
     },
     "faq": {
       "title": "FAQ",

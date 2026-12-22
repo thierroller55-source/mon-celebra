@@ -7,20 +7,15 @@ import wo from '../../i18n/messages/wo.json';
 import { PLAN_CATALOG, PUBLIC_PLAN_IDS } from '../../lib/plans.js';
 import PlanCard from '../../components/plans/PlanCard.jsx';
 import PaymentMethods from '../../components/plans/PaymentMethods.jsx';
+import PaymentChoiceModal from '../../components/plans/PaymentChoiceModal.jsx';
 import GlassCard from '../../components/design-system/GlassCard.jsx';
-import { useToast } from '../../context/ToastContext.jsx';
 import { upgradeService } from '../../services/upgrade.service.js';
-import {
-  buildContactMessage,
-  buildPassRequestMessage,
-  buildWhatsAppUrl,
-} from '../../lib/whatsapp.js';
 
 export default function Tarifs() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const toast = useToast();
   const [waveLink, setWaveLink] = useState(null);
+  const [selectedPlan, setSelectedPlan] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -59,15 +54,10 @@ export default function Tarifs() {
           let ctaHref = null;
           let onCta = () => navigate('/dashboard/creer');
 
-          if (plan.id === 'event_pass') {
-            ctaLabel = t('pricing.cta.choosePass');
-            ctaHref = waveLink || buildWhatsAppUrl(buildPassRequestMessage(planName, price));
-            onCta = () => toast.info(t('pricing.redirectNotice'));
-          }
-          if (plan.id === 'pro') {
-            ctaLabel = t('pricing.cta.contact');
-            ctaHref = buildWhatsAppUrl(buildContactMessage());
-            onCta = () => toast.info(t('pricing.redirectNotice'));
+          if (plan.id === 'event_pass' || plan.id === 'pro') {
+            ctaLabel = t('pricing.cta.pay');
+            ctaHref = null;
+            onCta = () => setSelectedPlan({ name: planName, priceFcfa: price });
           }
 
           const features = [
@@ -162,6 +152,14 @@ export default function Tarifs() {
         <p className="mt-2 text-muted">{t('pricing.payment.text')}</p>
         <PaymentMethods waveLink={waveLink} />
       </GlassCard>
+
+      <PaymentChoiceModal
+        open={Boolean(selectedPlan)}
+        onClose={() => setSelectedPlan(null)}
+        waveLink={waveLink}
+        planName={selectedPlan?.name}
+        priceFcfa={selectedPlan?.priceFcfa}
+      />
 
       <section className="mt-8">
         <h2 className="mb-4 text-2xl font-bold">{t('pricing.faq.title')}</h2>
