@@ -142,8 +142,8 @@
     "planTitle": "Sama formule",
     "planFree": "Moo xam",
     "planPremium": "Pro",
-    "planFreeHint": "1 evenmaŋ bu dox, 5 nataal ci galeri.",
-    "planPremiumHint": "50 evenmaŋ yu dox, 20 nataal ci galeri ak melo yu pay.",
+    "planFreeHint": "10 evenmaŋ yu dox, 5 nataal ci galeri.",
+    "planPremiumHint": "50 evenmaŋ yu dox, 50 nataal ci galeri ak melo yu pay.",
     "planUntil": "Pro ba ci {date}.",
     "planLifetime": "Pro bi dox na sax.",
     "planUpgradeHint": "Jëfandikoo Pro bi, ñu koy def ci loxo ba tey ci ekip Mon Celebra."
@@ -414,7 +414,6 @@
     "badge": "Prix yi",
     "title": "Prix yu yomb ci bépp evenman",
     "subtitle": "Njëkk ci lu amul prix. Jullu ci Premium bu nga bëggee.",
-    "redirectNotice": "Dinañu la jële ci WhatsApp ngir jeexal sa abonnement.",
     "planNames": {
       "free": "Mu amul prix",
       "event_pass": "Pass Evenman",
@@ -430,8 +429,8 @@
       "pay": "Fayal léegi"
     },
     "features": {
-      "freeEvents": "1 evenman bu di dox",
-      "passEvents": "1 evenman ci bépp pass",
+      "freeEvents": "10 evenman yu di dox",
+      "passEvents": "20 evenman ci bépp pass",
       "proEvents": "50 evenman yu di dox (jëfandikoo bu baax)",
       "photos": "{count} nataal ci evenman",
       "rsvpAdvanced": "RSVP bu gën",
@@ -448,12 +447,12 @@
       "feature": "Jëf",
       "rows": [
         ["Wër", "Kont", "Evenman bu sax", "Kont"],
-        ["Evenman yu di dox", "1", "1 ci pass", "50 (jëfandikoo bu baax)"],
+        ["Evenman yu di dox", "10", "20 ci pass", "50 (jëfandikoo bu baax)"],
         ["Modèl yi", "Yu njëkk", "Yépp", "Yépp + yu ñu def"],
-        ["Nataal ci evenman", "5", "20", "20"],
+        ["Nataal ci evenman", "5", "20", "50"],
         ["RSVP", "Bu yomb (lim + total)", "Bu gën (CSV, xibaar, lim)", "Ni mel"],
         ["Téereb bataaxal", "10 bataaxal", "Amul jeex", "Amul jeex"],
-        ["“Defe ci Mon Celebra”", "Feeñ na", "Ñu denc ko", "Ñu denc ko + logo klijan"],
+        ["“Defe ci Mon Celebra”", "Feeñ na", "Ñu denc ko", "Feeñ na + logo klijan"],
         ["QR code bu sax", "Déedéet", "Waaw", "Waaw"],
         ["Dëggu ci ligne", "3 weer gannaaw tarikh", "12 weer", "Fekki abonnement bi di dox"]
       ]

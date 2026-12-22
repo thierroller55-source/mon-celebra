@@ -122,6 +122,15 @@ for (const device of devices) {
       await expect(page.getByText(/paiement réussi|payment successful/i)).toHaveCount(0);
     });
 
+    test('les limites des formules et la marque Pro sont affichees', async ({ page }) => {
+      await expect(cardWithTitle(page, 'Gratuit')).toContainText('10 événements actifs');
+      await expect(cardWithTitle(page, 'Pass Événement')).toContainText('20 événements par pass');
+
+      const proCard = cardWithTitle(page, 'Pro');
+      await expect(proCard).toContainText('50 photos par événement');
+      await expect(proCard).toContainText('Marque « Créé avec Mon Celebra » visible');
+    });
+
     test('le lien de contact du layout pointe aussi vers le bon numero', async ({ page }) => {
       const link = page
         .locator('footer')

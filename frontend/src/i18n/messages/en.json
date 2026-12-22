@@ -142,8 +142,8 @@
     "planTitle": "My plan",
     "planFree": "Free",
     "planPremium": "Pro",
-    "planFreeHint": "1 active event, 5 photos per gallery.",
-    "planPremiumHint": "50 active events, 20 photos per gallery and paid templates.",
+    "planFreeHint": "10 active events, 5 photos per gallery.",
+    "planPremiumHint": "50 active events, 50 photos per gallery and paid templates.",
     "planUntil": "Pro until {date}.",
     "planLifetime": "Pro active with no expiry date.",
     "planUpgradeHint": "Pro activation is currently handled manually by the Mon Celebra team."
@@ -414,7 +414,6 @@
     "badge": "Pricing",
     "title": "Simple pricing for every event",
     "subtitle": "Start for free. Upgrade to Premium when you are ready.",
-    "redirectNotice": "You will be redirected to WhatsApp to complete your subscription.",
     "planNames": {
       "free": "Free",
       "event_pass": "Event Pass",
@@ -430,8 +429,8 @@
       "pay": "Pay now"
     },
     "features": {
-      "freeEvents": "1 active event",
-      "passEvents": "1 event per pass",
+      "freeEvents": "10 active events",
+      "passEvents": "20 events per pass",
       "proEvents": "50 active events (fair use)",
       "photos": "{count} photos per event",
       "rsvpAdvanced": "Advanced RSVP",
@@ -448,12 +447,12 @@
       "feature": "Feature",
       "rows": [
         ["Scope", "Account", "One event", "Account"],
-        ["Active events", "1", "1 per pass", "50 (fair use)"],
+        ["Active events", "10", "20 per pass", "50 (fair use)"],
         ["Templates", "Basic", "All", "All + custom"],
-        ["Photos per event", "5", "20", "20"],
+        ["Photos per event", "5", "20", "50"],
         ["RSVP", "Simple (list + total)", "Advanced (CSV export, reminders, statistics)", "Same"],
         ["Guestbook", "10 messages", "Unlimited", "Unlimited"],
-        ["“Created with Mon Celebra” branding", "Visible", "Removed", "Removed + client logo"],
+        ["“Created with Mon Celebra” branding", "Visible", "Removed", "Visible + client logo"],
         ["Custom QR code", "No", "Yes", "Yes"],
         ["Online duration", "3 months after the date", "12 months", "While the subscription is valid"]
       ]

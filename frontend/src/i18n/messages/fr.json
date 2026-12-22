@@ -142,8 +142,8 @@
     "planTitle": "Ma formule",
     "planFree": "Gratuit",
     "planPremium": "Pro",
-    "planFreeHint": "1 événement actif, 5 photos par galerie.",
-    "planPremiumHint": "50 événements actifs, 20 photos par galerie et modèles payants.",
+    "planFreeHint": "10 événements actifs, 5 photos par galerie.",
+    "planPremiumHint": "50 événements actifs, 50 photos par galerie et modèles payants.",
     "planUntil": "Pro jusqu'au {date}.",
     "planLifetime": "Pro actif sans date d'expiration.",
     "planUpgradeHint": "L'activation Pro se fait pour l'instant manuellement par l'équipe Mon Celebra."
@@ -414,7 +414,6 @@
     "badge": "Tarifs",
     "title": "Des tarifs simples pour chaque événement",
     "subtitle": "Commencez gratuitement. Passez au Premium quand vous êtes prêt.",
-    "redirectNotice": "Vous allez être redirigé vers WhatsApp pour finaliser votre souscription.",
     "planNames": {
       "free": "Gratuit",
       "event_pass": "Pass Événement",
@@ -430,8 +429,8 @@
       "pay": "Payer maintenant"
     },
     "features": {
-      "freeEvents": "1 événement actif",
-      "passEvents": "1 événement par pass",
+      "freeEvents": "10 événements actifs",
+      "passEvents": "20 événements par pass",
       "proEvents": "50 événements actifs (usage raisonnable)",
       "photos": "{count} photos par événement",
       "rsvpAdvanced": "RSVP avancé",
@@ -448,12 +447,12 @@
       "feature": "Fonctionnalité",
       "rows": [
         ["Portée", "Compte", "Un événement", "Compte"],
-        ["Événements actifs", "1", "1 par pass", "50 (usage raisonnable)"],
+        ["Événements actifs", "10", "20 par pass", "50 (usage raisonnable)"],
         ["Modèles", "Base", "Tous", "Tous + sur mesure"],
-        ["Photos par événement", "5", "20", "20"],
+        ["Photos par événement", "5", "20", "50"],
         ["RSVP", "Simple (liste + total)", "Avancé (export CSV, rappels, statistiques)", "Idem"],
         ["Livre d'or", "10 messages", "Illimité", "Illimité"],
-        ["Marque « Créé avec Mon Celebra »", "Visible", "Retirée", "Retirée + logo du client"],
+        ["Marque « Créé avec Mon Celebra »", "Visible", "Retirée", "Visible + logo du client"],
         ["QR code personnalisé", "Non", "Oui", "Oui"],
         ["Durée en ligne", "3 mois après la date", "12 mois", "Tant que l'abonnement est valide"]
       ]

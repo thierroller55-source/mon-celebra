@@ -37,20 +37,22 @@ test.after(async () => {
   await stopMongo();
 });
 
-test('free user cannot create second event', async () => {
+test('free user cannot exceed 10 active events', async () => {
   const { api } = await createUserClient(baseUrl);
-  const c1 = await api.post('/events', {
+  for (let index = 1; index <= 10; index += 1) {
+    const created = await api.post('/events', {
+      category: 'graduation',
+      title: `Evenement ${index}`,
+      details: { graduateName: 'A' },
+    });
+    assert.equal(created.status, 201, JSON.stringify(created.body));
+  }
+  const blocked = await api.post('/events', {
     category: 'graduation',
-    title: 'Evenement 1',
-    details: { graduateName: 'A' },
-  });
-  assert.equal(c1.status, 201, JSON.stringify(c1.body));
-  const c2 = await api.post('/events', {
-    category: 'graduation',
-    title: 'Evenement 2',
+    title: 'Evenement 11',
     details: { graduateName: 'B' },
   });
-  assert.equal(c2.status, 403);
+  assert.equal(blocked.status, 403);
 });
 
 test('un compte connecte peut confirmer sa presence', async () => {

@@ -43,7 +43,7 @@ export const PLAN_CATALOG = Object.freeze({
     descriptionKey: 'plans.free.description',
     priceFcfa: null,
     limits: Object.freeze({
-      maxActiveEvents: 1,
+      maxActiveEvents: 10,
       maxPhotosPerEvent: 5,
       maxGuestbookMessages: 10,
       maxPosterFileMb: 10,
@@ -72,7 +72,7 @@ export const PLAN_CATALOG = Object.freeze({
     priceFcfa: 2500,
     limits: Object.freeze({
       maxActiveEvents: null,
-      maxActiveEventsPerPass: 1,
+      maxActiveEventsPerPass: 20,
       maxPhotosPerEvent: 20,
       maxGuestbookMessages: null,
       maxPosterFileMb: 10,
@@ -101,7 +101,7 @@ export const PLAN_CATALOG = Object.freeze({
     priceFcfa: 3000,
     limits: Object.freeze({
       maxActiveEvents: 50,
-      maxPhotosPerEvent: 20,
+      maxPhotosPerEvent: 50,
       maxGuestbookMessages: null,
       maxPosterFileMb: 10,
     }),
@@ -111,7 +111,7 @@ export const PLAN_CATALOG = Object.freeze({
       exportCsv: true,
       reminders: true,
       customQr: true,
-      removeBranding: true,
+      removeBranding: false,
       customLogo: true,
     }),
     retention: Object.freeze({
@@ -269,6 +269,7 @@ export function getActiveEventLimit(entitlements: any, activePassCount = 0) {
   if (limit === null || limit === undefined) return null;
   if (entitlements.plan === PLAN_IDS.PRO) return limit;
 
+  const perPass = PLAN_CATALOG[PLAN_IDS.EVENT_PASS].limits.maxActiveEventsPerPass ?? 1;
   const passes = Number.isFinite(activePassCount) ? Math.max(0, activePassCount) : 0;
-  return limit + passes;
+  return limit + passes * perPass;
 }

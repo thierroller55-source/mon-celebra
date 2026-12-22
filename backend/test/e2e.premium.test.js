@@ -46,17 +46,17 @@ test.after(async () => {
   await stopMongo();
 });
 
-test('nouveau compte : formule gratuite et quota de 1 evenement actif', async () => {
+test('nouveau compte : formule gratuite et quota de 10 evenements actifs', async () => {
   const { api, user } = await createUserClient(baseUrl);
   assert.equal(user.plan, 'free');
   assert.equal(user.proUntil, null);
 
-  for (let index = 1; index <= 1; index += 1) {
+  for (let index = 1; index <= 10; index += 1) {
     const created = await createEvent(api, { title: `Gratuit ${index}` });
     assert.equal(created.status, 201, JSON.stringify(created.body));
   }
 
-  const blocked = await createEvent(api, { title: 'Gratuit 2' });
+  const blocked = await createEvent(api, { title: 'Gratuit 11' });
   assert.equal(blocked.status, 403);
   assert.ok(blocked.body.code === 'QUOTA_REACHED' || blocked.body.code === 'PLAN_LIMIT_EVENTS');
 
@@ -134,9 +134,11 @@ test('formule Pro : date d expiration et validation admin', async () => {
   assert.equal(expired.body.data.user.plan, 'pro');
 
   // Le plan stocke reste pro, mais les droits sont ceux du gratuit apres la grace.
-  const allowed = await createEvent(api, { title: 'Expire 1' });
-  assert.equal(allowed.status, 201);
-  const blocked = await createEvent(api, { title: 'Expire 2' });
+  for (let index = 1; index <= 10; index += 1) {
+    const created = await createEvent(api, { title: `Expire ${index}` });
+    assert.equal(created.status, 201, JSON.stringify(created.body));
+  }
+  const blocked = await createEvent(api, { title: 'Expire 11' });
   assert.equal(blocked.status, 403);
   assert.ok(blocked.body.code === 'QUOTA_REACHED' || blocked.body.code === 'PLAN_LIMIT_EVENTS');
   const me = await api.get('/me');
