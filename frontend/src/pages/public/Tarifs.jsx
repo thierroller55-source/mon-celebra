@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import fr from '../../i18n/messages/fr.json';
@@ -6,8 +6,10 @@ import en from '../../i18n/messages/en.json';
 import wo from '../../i18n/messages/wo.json';
 import { PLAN_CATALOG, PUBLIC_PLAN_IDS } from '../../lib/plans.js';
 import PlanCard from '../../components/plans/PlanCard.jsx';
+import PaymentMethods from '../../components/plans/PaymentMethods.jsx';
 import GlassCard from '../../components/design-system/GlassCard.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
+import { upgradeService } from '../../services/upgrade.service.js';
 import {
   buildContactMessage,
   buildPassRequestMessage,
@@ -18,6 +20,20 @@ export default function Tarifs() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const toast = useToast();
+  const [waveLink, setWaveLink] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    upgradeService
+      .paymentInfo()
+      .then((info) => {
+        if (active) setWaveLink(info?.waveLink || null);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const plans = useMemo(() => PUBLIC_PLAN_IDS.map((id) => PLAN_CATALOG[id]).filter(Boolean), []);
   const faq = t('pricing.faq.items', { returnObjects: true });
@@ -45,7 +61,7 @@ export default function Tarifs() {
 
           if (plan.id === 'event_pass') {
             ctaLabel = t('pricing.cta.choosePass');
-            ctaHref = buildWhatsAppUrl(buildPassRequestMessage(planName, price));
+            ctaHref = waveLink || buildWhatsAppUrl(buildPassRequestMessage(planName, price));
             onCta = () => toast.info(t('pricing.redirectNotice'));
           }
           if (plan.id === 'pro') {
@@ -144,6 +160,7 @@ export default function Tarifs() {
           {t('pricing.payment.title')}
         </p>
         <p className="mt-2 text-muted">{t('pricing.payment.text')}</p>
+        <PaymentMethods waveLink={waveLink} />
       </GlassCard>
 
       <section className="mt-8">
