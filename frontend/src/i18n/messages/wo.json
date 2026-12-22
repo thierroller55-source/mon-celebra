@@ -464,7 +464,8 @@
     },
     "paymentModal": {
       "title": "Tannal njurukaayu fay",
-      "payWithWave": "Fayal ci Wave",
+      "payWith": "Fayal ci {name}",
+      "available": "Am na",
       "soon": "Dinañu ko indi ci néeg"
     },
     "faq": {

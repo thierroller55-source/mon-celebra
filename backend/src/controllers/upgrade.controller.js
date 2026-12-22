@@ -29,6 +29,7 @@ export const getPaymentInfo = asyncHandler(async (req, res) => {
     success: true,
     data: {
       waveLink: env.payments?.waveLink || null,
+      orangeMoneyLink: env.payments?.orangeMoneyLink || null,
       orangeNumber: env.payments?.orangeNumber || null,
       whatsapp: env.contact?.whatsapp || null,
     },

@@ -3,6 +3,8 @@ import { X } from 'lucide-react';
 import { upgradeService } from '../../services/upgrade.service.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { getErrorMessage } from '../../services/api.js';
+import PaymentMethods from './PaymentMethods.jsx';
+import { getPaymentMethods } from '../../lib/paymentMethods.js';
 
 export default function UpgradeDialog({ open, onClose, planRequested = 'event_pass', eventId = null }) {
   const toast = useToast();
@@ -50,8 +52,8 @@ export default function UpgradeDialog({ open, onClose, planRequested = 'event_pa
             Code de référence : <span className="font-mono font-semibold">{reference}</span>
           </div>
         )}
-        <div className="mb-4 space-y-1 text-base text-muted">
-          {info.waveLink && <a href={info.waveLink} target="_blank" rel="noreferrer" className="font-semibold text-gold underline">Payer via Wave</a>}
+        <PaymentMethods methods={getPaymentMethods(info)} layout="list" />
+        <div className="mb-4 mt-3 space-y-1 text-base text-muted">
           {info.orangeNumber && <p>Orange Money : {info.orangeNumber}</p>}
           {info.whatsapp && <p>Contact WhatsApp : {info.whatsapp}</p>}
         </div>

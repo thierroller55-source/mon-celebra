@@ -36,6 +36,7 @@ const schema = z.object({
   MAIL_FROM_NAME: z.string().default(APP_NAME),
   MAIL_REPLY_TO: optionalString,
   PAYMENT_WAVE_LINK: optionalString,
+  PAYMENT_ORANGE_MONEY_LINK: optionalString,
   PAYMENT_ORANGE_NUMBER: optionalString,
   CONTACT_WHATSAPP: optionalString,
   GOOGLE_CLIENT_ID: optionalString,
@@ -105,6 +106,7 @@ export const env = {
   },
   payments: {
     waveLink: parsed.data.PAYMENT_WAVE_LINK || null,
+    orangeMoneyLink: parsed.data.PAYMENT_ORANGE_MONEY_LINK || null,
     orangeNumber: parsed.data.PAYMENT_ORANGE_NUMBER || null,
   },
   contact: {

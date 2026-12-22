@@ -464,7 +464,8 @@
     },
     "paymentModal": {
       "title": "Choisir un mode de paiement",
-      "payWithWave": "Payer avec Wave",
+      "payWith": "Payer avec {name}",
+      "available": "Disponible",
       "soon": "Bientôt disponible"
     },
     "faq": {

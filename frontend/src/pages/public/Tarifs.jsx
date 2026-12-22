@@ -10,19 +10,21 @@ import PaymentMethods from '../../components/plans/PaymentMethods.jsx';
 import PaymentChoiceModal from '../../components/plans/PaymentChoiceModal.jsx';
 import GlassCard from '../../components/design-system/GlassCard.jsx';
 import { upgradeService } from '../../services/upgrade.service.js';
+import { getPaymentMethods } from '../../lib/paymentMethods.js';
 
 export default function Tarifs() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [waveLink, setWaveLink] = useState(null);
+  const [paymentInfo, setPaymentInfo] = useState(null);
   const [selectedPlan, setSelectedPlan] = useState(null);
+  const paymentMethods = getPaymentMethods(paymentInfo);
 
   useEffect(() => {
     let active = true;
     upgradeService
       .paymentInfo()
       .then((info) => {
-        if (active) setWaveLink(info?.waveLink || null);
+        if (active) setPaymentInfo(info || {});
       })
       .catch(() => {});
     return () => {
@@ -150,13 +152,13 @@ export default function Tarifs() {
           {t('pricing.payment.title')}
         </p>
         <p className="mt-2 text-muted">{t('pricing.payment.text')}</p>
-        <PaymentMethods waveLink={waveLink} />
+        <PaymentMethods methods={paymentMethods} />
       </GlassCard>
 
       <PaymentChoiceModal
         open={Boolean(selectedPlan)}
         onClose={() => setSelectedPlan(null)}
-        waveLink={waveLink}
+        methods={paymentMethods}
         planName={selectedPlan?.name}
         priceFcfa={selectedPlan?.priceFcfa}
       />
