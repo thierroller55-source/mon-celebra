@@ -66,9 +66,9 @@ export default function AdminLayout() {
     <div className="flex min-h-dvh flex-col md:flex-row">
       <aside className="hidden border-r border-line bg-glass backdrop-blur-card md:flex md:w-20 md:shrink-0 md:flex-col lg:w-64">
         <div className="flex items-center justify-between px-3 py-4 lg:px-4">
-          <Link to={lp('/admin')} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center font-heading text-lg font-bold text-gold">
+          <Link to={lp('/admin')} className="inline-flex min-h-[44px] min-w-0 items-center gap-2 font-heading text-lg font-bold text-gold lg:w-full">
+            <img src="/favicon.svg" alt="" aria-hidden="true" className="h-8 w-8 shrink-0" />
             <span className="hidden break-words lg:inline">{APP_NAME} · Admin</span>
-            <span className="lg:hidden">MC</span>
           </Link>
         </div>
         <nav className="flex flex-1 flex-col gap-1 px-2 pb-4 lg:px-3" aria-label="Navigation admin">
@@ -115,8 +115,9 @@ export default function AdminLayout() {
               >
                 <MenuIcon size={20} aria-hidden="true" />
               </button>
-              <Link to={lp('/admin')} className="inline-flex min-h-[44px] items-center font-heading text-base font-bold text-gold md:hidden">
-                {APP_NAME} · Admin
+              <Link to={lp('/admin')} className="inline-flex min-h-[44px] min-w-0 items-center gap-2 font-heading text-base font-bold text-gold md:hidden">
+                <img src="/favicon.svg" alt="" aria-hidden="true" className="h-8 w-8 shrink-0" />
+                <span className="break-words">{APP_NAME} · Admin</span>
               </Link>
               <p className="hidden min-w-0 break-words text-sm text-muted md:block">
                 {greetUser(user, { withLastName: true })}

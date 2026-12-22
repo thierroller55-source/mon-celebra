@@ -114,7 +114,8 @@ export default function DashboardLayout() {
         <header className="sticky top-[env(safe-area-inset-top)] z-30 border-b border-line bg-glass backdrop-blur-card">
           <div className="flex min-h-[56px] items-center justify-between gap-1 px-2 py-2 sm:gap-2 sm:px-4">
             <div className="flex min-w-0 items-center gap-2">
-              <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center font-heading text-base font-bold text-gold md:hidden">
+              <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-0 shrink-0 items-center gap-2 font-heading text-base font-bold text-gold md:hidden">
+                <img src="/favicon.svg" alt="" aria-hidden="true" className="h-8 w-8 shrink-0" />
                 <span className="break-words">{t('common.appName')}</span>
               </Link>
               <p className="hidden min-w-0 break-words text-sm text-muted md:block">

@@ -82,7 +82,8 @@ export default function PublicLayout() {
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-[env(safe-area-inset-top)] z-40 border-b border-line bg-glass backdrop-blur-card">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-3 py-2 sm:px-4 sm:py-3">
-          <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-0 shrink-0 items-center font-heading text-lg font-bold text-gold">
+          <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-0 shrink-0 items-center gap-2 font-heading text-lg font-bold text-gold">
+            <img src="/favicon.svg" alt="" aria-hidden="true" className="h-8 w-8 shrink-0" />
             <span className="break-words">{t('common.appName')}</span>
           </Link>
 
