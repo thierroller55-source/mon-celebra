@@ -276,7 +276,9 @@
     "dragHint": "Drag to move, pull the corner to enlarge.",
     "overlapWarning": "This position may hide important text on your poster. Check the final result.",
     "smallWarning": "The QR code is small: scan the final poster to make sure it remains readable.",
-    "readabilityWarning": "The QR code could not be detected on the poster. Try a larger size or a clearer position."
+    "readabilityWarning": "The QR code could not be detected on the poster. Try a larger size or a clearer position.",
+    "sectionTitle": "Poster",
+    "sectionTitleQr": "Poster with QR code"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -399,10 +401,22 @@
     "start": "Get started",
     "featuresTitle": "Everything you need for a successful event",
     "features": [
-      { "title": "QR code & unique link", "text": "Every event has its own address and a QR code for the invitation." },
-      { "title": "Location & directions", "text": "The exact venue, a map and a button to start navigation." },
-      { "title": "RSVP & guestbook", "text": "Guests confirm attendance and leave a message." },
-      { "title": "Gallery & memories", "text": "Collect photos and share the highlights." }
+      {
+        "title": "QR code & unique link",
+        "text": "Every event has its own address and a QR code for the invitation."
+      },
+      {
+        "title": "Location & directions",
+        "text": "The exact venue, a map and a button to start navigation."
+      },
+      {
+        "title": "RSVP & guestbook",
+        "text": "Guests confirm attendance and leave a message."
+      },
+      {
+        "title": "Gallery & memories",
+        "text": "Collect photos and share the highlights."
+      }
     ]
   },
   "chooseCategory": {
@@ -447,15 +461,60 @@
       "title": "Comparison table",
       "feature": "Feature",
       "rows": [
-        ["Scope", "Account", "One event", "Account"],
-        ["Active events", "10", "20 per pass", "50 (fair use)"],
-        ["Templates", "5 free templates", "25 free templates", "All + custom"],
-        ["Photos per event", "5", "20", "50"],
-        ["RSVP", "Simple (list + total)", "Advanced (CSV export, reminders, statistics)", "Same"],
-        ["Guestbook", "10 messages", "Unlimited", "Unlimited"],
-        ["“Created with Mon Celebra” branding", "Visible", "Removed", "Visible + client logo"],
-        ["QR code / link", "Share link", "Custom QR code", "Custom QR code"],
-        ["Online duration", "3 months after the date", "3 months", "3 months"]
+        [
+          "Scope",
+          "Account",
+          "One event",
+          "Account"
+        ],
+        [
+          "Active events",
+          "10",
+          "20 per pass",
+          "50 (fair use)"
+        ],
+        [
+          "Templates",
+          "5 free templates",
+          "25 free templates",
+          "All + custom"
+        ],
+        [
+          "Photos per event",
+          "5",
+          "20",
+          "50"
+        ],
+        [
+          "RSVP",
+          "Simple (list + total)",
+          "Advanced (CSV export, reminders, statistics)",
+          "Same"
+        ],
+        [
+          "Guestbook",
+          "10 messages",
+          "Unlimited",
+          "Unlimited"
+        ],
+        [
+          "“Created with Mon Celebra” branding",
+          "Visible",
+          "Removed",
+          "Visible + client logo"
+        ],
+        [
+          "QR code / link",
+          "Share link",
+          "Custom QR code",
+          "Custom QR code"
+        ],
+        [
+          "Online duration",
+          "Unlimited",
+          "3 months",
+          "3 months"
+        ]
       ]
     },
     "payment": {

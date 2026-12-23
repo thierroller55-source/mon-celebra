@@ -362,7 +362,7 @@ export default function EventManage() {
       {event?.mainImage?.url && (
         <div className="mb-6 rounded-card border border-line bg-surface/85 p-4 shadow-card backdrop-blur-glass">
           <h2 className="mb-3 text-sm font-semibold text-muted">
-            Affiche avec QR code
+            {event?.entitlements?.features?.customQr ? t('poster.sectionTitleQr') : t('poster.sectionTitle')}
           </h2>
           <div className="max-w-md">
             <PosterDownload event={event} showPosition />

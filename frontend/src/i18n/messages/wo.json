@@ -276,7 +276,9 @@
     "dragHint": "Tëjjal ngir moo dox, tiital kogn bi ngir yaatal.",
     "overlapWarning": "Bérab bii man naa nax mbind bu am solo ci sa afiis. Xoolal resultat bi.",
     "smallWarning": "Kodu QR bi ndaw na : skan afiis bi mujj ngir xool ndax man naa jàng.",
-    "readabilityWarning": "Ñu manul a gis kodu QR bi ci afiis bi. Jéemal yaatal ko walla tëral ko fu leer."
+    "readabilityWarning": "Ñu manul a gis kodu QR bi ci afiis bi. Jéemal yaatal ko walla tëral ko fu leer.",
+    "sectionTitle": "Afis",
+    "sectionTitleQr": "Afis ak kodu QR"
   },
   "errors": {
     "generic": "Jafe-jafe am na. Jéemaat al.",
@@ -399,10 +401,22 @@
     "start": "Njëkk",
     "featuresTitle": "Li lépp nga war am ngir sa evenman",
     "features": [
-      { "title": "QR code ak lien bu sax", "text": "Bépp evenman am na adress bu sax ak QR code bu nga war feeñal." },
-      { "title": "Barab ak yoon", "text": "Barab bi nékk, karte bi ak butoŋ bu nga war nyëkk ci yoon." },
-      { "title": "RSVP ak téereb bataaxal", "text": "Sa gan yi dinañu denc seen teew ak bataaxal." },
-      { "title": "Galerie ak xarala", "text": "Dencal nataal yi netbéël saa yi gën a am solo." }
+      {
+        "title": "QR code ak lien bu sax",
+        "text": "Bépp evenman am na adress bu sax ak QR code bu nga war feeñal."
+      },
+      {
+        "title": "Barab ak yoon",
+        "text": "Barab bi nékk, karte bi ak butoŋ bu nga war nyëkk ci yoon."
+      },
+      {
+        "title": "RSVP ak téereb bataaxal",
+        "text": "Sa gan yi dinañu denc seen teew ak bataaxal."
+      },
+      {
+        "title": "Galerie ak xarala",
+        "text": "Dencal nataal yi netbéël saa yi gën a am solo."
+      }
     ]
   },
   "chooseCategory": {
@@ -447,15 +461,60 @@
       "title": "Taabal bu ñu méngale",
       "feature": "Jëf",
       "rows": [
-        ["Wër", "Kont", "Evenman bu sax", "Kont"],
-        ["Evenman yu di dox", "10", "20 ci pass", "50 (jëfandikoo bu baax)"],
-        ["Modèl yi", "5 modèl yu amul prix", "25 modèl yu amul prix", "Yépp + yu ñu def"],
-        ["Nataal ci evenman", "5", "20", "50"],
-        ["RSVP", "Bu yomb (lim + total)", "Bu gën (CSV, xibaar, lim)", "Ni mel"],
-        ["Téereb bataaxal", "10 bataaxal", "Amul jeex", "Amul jeex"],
-        ["“Defe ci Mon Celebra”", "Feeñ na", "Ñu denc ko", "Feeñ na + logo klijan"],
-        ["QR code / lien", "Lien bu ñu partaase", "QR code bu sax", "QR code bu sax"],
-        ["Dëggu ci ligne", "3 weer gannaaw tarikh", "3 weer", "3 weer"]
+        [
+          "Wër",
+          "Kont",
+          "Evenman bu sax",
+          "Kont"
+        ],
+        [
+          "Evenman yu di dox",
+          "10",
+          "20 ci pass",
+          "50 (jëfandikoo bu baax)"
+        ],
+        [
+          "Modèl yi",
+          "5 modèl yu amul prix",
+          "25 modèl yu amul prix",
+          "Yépp + yu ñu def"
+        ],
+        [
+          "Nataal ci evenman",
+          "5",
+          "20",
+          "50"
+        ],
+        [
+          "RSVP",
+          "Bu yomb (lim + total)",
+          "Bu gën (CSV, xibaar, lim)",
+          "Ni mel"
+        ],
+        [
+          "Téereb bataaxal",
+          "10 bataaxal",
+          "Amul jeex",
+          "Amul jeex"
+        ],
+        [
+          "“Defe ci Mon Celebra”",
+          "Feeñ na",
+          "Ñu denc ko",
+          "Feeñ na + logo klijan"
+        ],
+        [
+          "QR code / lien",
+          "Lien bu ñu partaase",
+          "QR code bu sax",
+          "QR code bu sax"
+        ],
+        [
+          "Dëggu ci ligne",
+          "Amul jeex",
+          "3 weer",
+          "3 weer"
+        ]
       ]
     },
     "payment": {

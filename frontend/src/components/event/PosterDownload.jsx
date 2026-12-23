@@ -126,16 +126,18 @@ export default function PosterDownload({
           </button>
         )}
 
-        <button
-          type="button"
-          className="btn-outline"
-          onClick={handleQr}
-          disabled={qrBusy}
-          title={t('poster.qrTitle')}
-        >
-          {qrBusy ? <Loader2 className="animate-spin" size={15} /> : <QrCode size={15} />}
-          {t('poster.downloadQr')}
-        </button>
+        {event?.entitlements?.features?.customQr && (
+          <button
+            type="button"
+            className="btn-outline"
+            onClick={handleQr}
+            disabled={qrBusy}
+            title={t('poster.qrTitle')}
+          >
+            {qrBusy ? <Loader2 className="animate-spin" size={15} /> : <QrCode size={15} />}
+            {t('poster.downloadQr')}
+          </button>
+        )}
       </div>
     </div>
   );

@@ -276,7 +276,9 @@
     "dragHint": "Glissez pour déplacer, tirez le coin pour agrandir.",
     "overlapWarning": "Ce placement peut masquer du texte important de votre affiche. Vérifiez le rendu final.",
     "smallWarning": "Le QR code est petit : scannez l'affiche finale pour vérifier qu'il reste lisible.",
-    "readabilityWarning": "Le QR code n'a pas pu être détecté sur l'affiche. Essayez une taille plus grande ou un emplacement plus dégagé."
+    "readabilityWarning": "Le QR code n'a pas pu être détecté sur l'affiche. Essayez une taille plus grande ou un emplacement plus dégagé.",
+    "sectionTitle": "Affiche",
+    "sectionTitleQr": "Affiche avec QR code"
   },
   "errors": {
     "generic": "Une erreur est survenue. Veuillez réessayer.",
@@ -399,10 +401,22 @@
     "start": "Commencer",
     "featuresTitle": "Tout ce qu'il faut pour réussir votre événement",
     "features": [
-      { "title": "QR code & lien unique", "text": "Chaque événement possède son adresse et un QR code à mettre sur l'affiche." },
-      { "title": "Localisation & itinéraire", "text": "Le lieu exact, la carte et un bouton pour lancer la navigation." },
-      { "title": "RSVP & livre d'or", "text": "Vos invités confirment leur présence et laissent un message." },
-      { "title": "Galerie & souvenirs", "text": "Rassemblez les photos et racontez les moments forts." }
+      {
+        "title": "QR code & lien unique",
+        "text": "Chaque événement possède son adresse et un QR code à mettre sur l'affiche."
+      },
+      {
+        "title": "Localisation & itinéraire",
+        "text": "Le lieu exact, la carte et un bouton pour lancer la navigation."
+      },
+      {
+        "title": "RSVP & livre d'or",
+        "text": "Vos invités confirment leur présence et laissent un message."
+      },
+      {
+        "title": "Galerie & souvenirs",
+        "text": "Rassemblez les photos et racontez les moments forts."
+      }
     ]
   },
   "chooseCategory": {
@@ -447,15 +461,60 @@
       "title": "Tableau comparatif",
       "feature": "Fonctionnalité",
       "rows": [
-        ["Portée", "Compte", "Un événement", "Compte"],
-        ["Événements actifs", "10", "20 par pass", "50 (usage raisonnable)"],
-        ["Modèles", "5 modèles gratuits", "25 modèles gratuits", "Tous + sur mesure"],
-        ["Photos par événement", "5", "20", "50"],
-        ["RSVP", "Simple (liste + total)", "Avancé (export CSV, rappels, statistiques)", "Idem"],
-        ["Livre d'or", "10 messages", "Illimité", "Illimité"],
-        ["Marque « Créé avec Mon Celebra »", "Visible", "Retirée", "Visible + logo du client"],
-        ["QR code / lien", "Lien de partage", "QR code personnalisé", "QR code personnalisé"],
-        ["Durée en ligne", "3 mois après la date", "3 mois", "3 mois"]
+        [
+          "Portée",
+          "Compte",
+          "Un événement",
+          "Compte"
+        ],
+        [
+          "Événements actifs",
+          "10",
+          "20 par pass",
+          "50 (usage raisonnable)"
+        ],
+        [
+          "Modèles",
+          "5 modèles gratuits",
+          "25 modèles gratuits",
+          "Tous + sur mesure"
+        ],
+        [
+          "Photos par événement",
+          "5",
+          "20",
+          "50"
+        ],
+        [
+          "RSVP",
+          "Simple (liste + total)",
+          "Avancé (export CSV, rappels, statistiques)",
+          "Idem"
+        ],
+        [
+          "Livre d'or",
+          "10 messages",
+          "Illimité",
+          "Illimité"
+        ],
+        [
+          "Marque « Créé avec Mon Celebra »",
+          "Visible",
+          "Retirée",
+          "Visible + logo du client"
+        ],
+        [
+          "QR code / lien",
+          "Lien de partage",
+          "QR code personnalisé",
+          "QR code personnalisé"
+        ],
+        [
+          "Durée en ligne",
+          "Illimitée",
+          "3 mois",
+          "3 mois"
+        ]
       ]
     },
     "payment": {

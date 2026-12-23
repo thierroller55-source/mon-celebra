@@ -58,8 +58,8 @@ export const PLAN_CATALOG = Object.freeze({
       customLogo: false,
     }),
     retention: Object.freeze({
-      onlineMonthsAfterEvent: 3,
-      onlineWhileActive: false,
+      onlineMonthsAfterEvent: null,
+      onlineWhileActive: true,
     }),
   }),
 

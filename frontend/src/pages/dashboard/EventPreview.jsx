@@ -80,7 +80,7 @@ export default function EventPreview() {
       {event.mainImage?.url && (
         <div className="border-b border-line px-4 py-4">
           <h2 className="mb-3 text-sm font-semibold text-muted">
-            Affiche avec QR code
+            {event?.entitlements?.features?.customQr ? t('poster.sectionTitleQr') : t('poster.sectionTitle')}
           </h2>
           <div className="max-w-md">
             <PosterDownload event={event} showPosition />

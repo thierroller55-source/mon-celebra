@@ -23,7 +23,8 @@ export const createEvent = asyncHandler(async (req, res) => {
 });
 
 export const getEvent = asyncHandler(async (req, res) => {
-  res.json({ success: true, data: { event: req.event } });
+  const entitlements = await getEventEntitlements(req.event);
+  res.json({ success: true, data: { event: { ...req.event.toObject(), entitlements } } });
 });
 
 export const updateEvent = asyncHandler(async (req, res) => {
