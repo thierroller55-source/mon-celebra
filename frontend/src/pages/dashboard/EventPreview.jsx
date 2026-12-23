@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Eye, Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { eventService } from '../../services/event.service.js';
 import { categoryService } from '../../services/category.service.js';
 import { templateService } from '../../services/template.service.js';
@@ -11,6 +12,7 @@ import PosterDownload from '../../components/event/PosterDownload.jsx';
 
 export default function EventPreview() {
   const { id } = useParams();
+  const { t } = useTranslation();
 
   const [event, setEvent] = useState(null);
   const [category, setCategory] = useState(null);

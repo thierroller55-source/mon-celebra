@@ -404,7 +404,7 @@ export default function EventManage() {
 
       {tab === 'rsvp' && (
         <section>
-          <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="mb-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3">
             {[
               { key: 'rsvpYes', label: 'Oui', color: 'text-success' },
               { key: 'rsvpMaybe', label: 'Peut-etre', color: 'text-gold' },
@@ -418,7 +418,7 @@ export default function EventManage() {
           </div>
 
           <div className="mb-3 flex justify-end">
-            <button type="button" className="btn-outline" onClick={handleExport} disabled={!rsvps.length}>
+            <button type="button" className="btn-outline w-full justify-center sm:w-auto" onClick={handleExport} disabled={!rsvps.length}>
               <Download size={15} /> Exporter CSV
             </button>
           </div>
@@ -428,72 +428,137 @@ export default function EventManage() {
               Aucune confirmation pour le moment.
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-card border border-line bg-surface/85 shadow-card backdrop-blur-glass">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-line text-xs font-semibold uppercase tracking-[0.12em] text-muted">
-                  <tr>
-                    <th className="px-4 py-3">Nom</th>
-                    <th className="px-4 py-3">Reponse</th>
-                    <th className="px-4 py-3">Pers.</th>
-                    <th className="px-4 py-3">Contact</th>
-                    <th className="px-4 py-3">Message</th>
-                    <th className="px-4 py-3">Date</th>
-                    <th className="px-4 py-3">Reponse hote</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rsvps.map((r) => (
-                    <tr key={r._id} className="border-b border-line/60 last:border-0">
-                      <td className="px-4 py-3 font-medium text-ink">{r.name}</td>
-                      <td className="px-4 py-3">{RESPONSE_LABELS[r.response] || r.response}</td>
-                      <td className="px-4 py-3">{r.guestsCount}</td>
-                      <td className="px-4 py-3 text-muted">
-                        <p>{r.email || '-'}</p>
-                        {r.phone && <p className="text-xs">{r.phone}</p>}
-                      </td>
-                      <td className="min-w-[200px] max-w-[260px] break-words px-4 py-3 text-muted">
-                        {r.message || '-'}
-                      </td>
-                      <td className="px-4 py-3 text-muted">{formatDate(r.createdAt)}</td>
-                      <td className="px-4 py-3">
-                        {r.hostResponse ? (
-                          <span
-                            className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                              r.hostResponse === 'accepted'
-                                ? 'bg-success/10 text-success'
-                                : 'bg-danger/10 text-danger'
-                            }`}
+            <>
+              <div className="space-y-3 md:hidden">
+                {rsvps.map((r) => (
+                  <article key={r._id} className="min-w-0 rounded-card border border-line bg-surface/85 p-4 shadow-card backdrop-blur-glass">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="break-words font-medium text-ink">{r.name}</p>
+                        <p className="mt-1 text-sm text-muted">{formatDate(r.createdAt)}</p>
+                      </div>
+                      <span className="shrink-0 rounded-full bg-surface-solid/60 px-2.5 py-1 text-label text-muted">
+                        {RESPONSE_LABELS[r.response] || r.response}
+                      </span>
+                    </div>
+                    <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+                      <div className="min-w-0">
+                        <dt className="text-muted">Personnes</dt>
+                        <dd className="text-ink">{r.guestsCount}</dd>
+                      </div>
+                      <div className="min-w-0">
+                        <dt className="text-muted">Contact</dt>
+                        <dd className="break-words text-ink">{r.email || '-'}</dd>
+                        {r.phone && <dd className="break-words text-muted">{r.phone}</dd>}
+                      </div>
+                      <div className="min-w-0 sm:col-span-2">
+                        <dt className="text-muted">Message</dt>
+                        <dd className="whitespace-pre-line break-words text-ink">{r.message || '-'}</dd>
+                      </div>
+                    </dl>
+                    <div className="mt-4 flex flex-wrap items-center gap-2">
+                      {r.hostResponse ? (
+                        <span
+                          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                            r.hostResponse === 'accepted'
+                              ? 'bg-success/10 text-success'
+                              : 'bg-danger/10 text-danger'
+                          }`}
+                        >
+                          {HOST_RESPONSE_LABELS[r.hostResponse] || r.hostResponse}
+                        </span>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            className="btn-outline inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 text-success sm:flex-none"
+                            disabled={busyId === r._id}
+                            onClick={() => handleRespond(r._id, 'accepted')}
                           >
-                            {HOST_RESPONSE_LABELS[r.hostResponse] || r.hostResponse}
-                          </span>
-                        ) : (
-                          <div className="flex gap-1">
-                            <button
-                              type="button"
-                              className="btn-outline inline-flex min-h-[44px] min-w-[44px] items-center justify-center p-0 text-success"
-                              title="Accepter"
-                              disabled={busyId === r._id}
-                              onClick={() => handleRespond(r._id, 'accepted')}
-                            >
-                              <Check size={15} />
-                            </button>
-                            <button
-                              type="button"
-                              className="btn-outline inline-flex min-h-[44px] min-w-[44px] items-center justify-center p-0 text-danger"
-                              title="Refuser"
-                              disabled={busyId === r._id}
-                              onClick={() => handleRespond(r._id, 'declined')}
-                            >
-                              <X size={15} />
-                            </button>
-                          </div>
-                        )}
-                      </td>
+                            <Check size={15} /> Accepter
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-outline inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 text-danger sm:flex-none"
+                            disabled={busyId === r._id}
+                            onClick={() => handleRespond(r._id, 'declined')}
+                          >
+                            <X size={15} /> Refuser
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              <div className="hidden overflow-x-auto rounded-card border border-line bg-surface/85 shadow-card backdrop-blur-glass md:block">
+                <table className="w-full min-w-[860px] text-left text-sm">
+                  <thead className="border-b border-line text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+                    <tr>
+                      <th className="px-4 py-3">Nom</th>
+                      <th className="px-4 py-3">Reponse</th>
+                      <th className="px-4 py-3">Pers.</th>
+                      <th className="px-4 py-3">Contact</th>
+                      <th className="px-4 py-3">Message</th>
+                      <th className="px-4 py-3">Date</th>
+                      <th className="px-4 py-3">Reponse hote</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {rsvps.map((r) => (
+                      <tr key={r._id} className="border-b border-line/60 last:border-0 align-top">
+                        <td className="min-w-[140px] px-4 py-3 font-medium text-ink break-words">{r.name}</td>
+                        <td className="px-4 py-3 whitespace-nowrap">{RESPONSE_LABELS[r.response] || r.response}</td>
+                        <td className="px-4 py-3">{r.guestsCount}</td>
+                        <td className="min-w-[180px] px-4 py-3 text-muted break-words">
+                          <p>{r.email || '-'}</p>
+                          {r.phone && <p className="text-xs break-all">{r.phone}</p>}
+                        </td>
+                        <td className="min-w-[180px] max-w-[260px] break-words px-4 py-3 text-muted">
+                          {r.message || '-'}
+                        </td>
+                        <td className="px-4 py-3 text-muted whitespace-nowrap">{formatDate(r.createdAt)}</td>
+                        <td className="px-4 py-3">
+                          {r.hostResponse ? (
+                            <span
+                              className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                                r.hostResponse === 'accepted'
+                                  ? 'bg-success/10 text-success'
+                                  : 'bg-danger/10 text-danger'
+                              }`}
+                            >
+                              {HOST_RESPONSE_LABELS[r.hostResponse] || r.hostResponse}
+                            </span>
+                          ) : (
+                            <div className="flex gap-1">
+                              <button
+                                type="button"
+                                className="btn-outline inline-flex min-h-[44px] min-w-[44px] items-center justify-center p-0 text-success"
+                                title="Accepter"
+                                disabled={busyId === r._id}
+                                onClick={() => handleRespond(r._id, 'accepted')}
+                              >
+                                <Check size={15} />
+                              </button>
+                              <button
+                                type="button"
+                                className="btn-outline inline-flex min-h-[44px] min-w-[44px] items-center justify-center p-0 text-danger"
+                                title="Refuser"
+                                disabled={busyId === r._id}
+                                onClick={() => handleRespond(r._id, 'declined')}
+                              >
+                                <X size={15} />
+                              </button>
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </section>
       )}

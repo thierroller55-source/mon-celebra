@@ -116,7 +116,7 @@ export default function AdminEvents() {
                       {EVENT_STATUS_LABELS[event.status] || event.status}
                     </span>
                   </div>
-                  <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
+                  <dl className="mt-3 grid grid-cols-1 gap-x-3 gap-y-2 text-sm min-[360px]:grid-cols-2">
                     <div className="min-w-0">
                       <dt className="text-muted">Categorie</dt>
                       <dd className="break-words capitalize text-ink">{event.category}</dd>

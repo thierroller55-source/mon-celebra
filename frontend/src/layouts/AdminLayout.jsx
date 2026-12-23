@@ -66,7 +66,7 @@ export default function AdminLayout() {
     <div className="flex min-h-dvh flex-col md:flex-row">
       <aside className="hidden border-r border-line bg-glass backdrop-blur-card md:flex md:w-20 md:shrink-0 md:flex-col lg:w-64">
         <div className="flex items-center justify-between px-3 py-4 lg:px-4">
-          <Link to={lp('/admin')} className="inline-flex min-h-[44px] min-w-0 items-center gap-2 font-heading text-lg font-bold text-gold lg:w-full">
+          <Link to={lp('/admin')} className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 font-heading text-lg font-bold text-gold lg:w-full">
             <img src="/favicon.svg" alt="" aria-hidden="true" className="h-8 w-8 shrink-0" />
             <span className="hidden break-words lg:inline">{APP_NAME} · Admin</span>
           </Link>

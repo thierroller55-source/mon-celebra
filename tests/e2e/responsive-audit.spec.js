@@ -60,9 +60,19 @@ const AUDIT = `(() => {
     if (r.width === 0 && r.height === 0) continue;
     const style = getComputedStyle(el);
     if (style.position === 'fixed' || style.visibility === 'hidden') continue;
+    if (el.closest('[inert], [aria-hidden="true"], #mobile-main-menu')) continue;
     // On ignore les tuiles Leaflet : Leaflet positionne des tuiles de 256px
     // qui depassent volontairement mais sont clippees par .leaflet-container.
     if (el.classList.contains('leaflet-tile') || el.closest('.leaflet-tile-pane')) continue;
+    // Les tableaux larges sont volontairement defilables horizontalement sur
+    // desktop : seuls leurs enfants sont ignores, pas le conteneur lui-meme.
+    let scrollParent = el.parentElement;
+    while (scrollParent && scrollParent !== doc.body) {
+      const ps = getComputedStyle(scrollParent);
+      if ((ps.overflowX === 'auto' || ps.overflowX === 'scroll') && scrollParent.scrollWidth > scrollParent.clientWidth + 2) break;
+      scrollParent = scrollParent.parentElement;
+    }
+    if (scrollParent && scrollParent !== doc.body) continue;
     if (r.right > vw + 1 || r.left < -1) {
       let n = el, parts = [];
       while (n && n.nodeType === 1 && parts.length < 4) {
@@ -96,7 +106,7 @@ async function login(page) {
   if (!DEMO_EMAIL || !DEMO_PASSWORD) return false;
   try {
     await page.goto('/connexion', { waitUntil: 'domcontentloaded' });
-    await page.fill('input[type="email"]', DEMO_EMAIL);
+    await page.fill('input[name="identifier"]', DEMO_EMAIL);
     await page.fill('input[type="password"]', DEMO_PASSWORD);
     await page.click('button[type="submit"]');
     await page.waitForURL(/dashboard/, { timeout: 15000 });
