@@ -439,6 +439,7 @@
       "guestbookCount": "Téereb bataaxal {count} bataaxal",
       "noBranding": "Amul “Defe ci Mon Celebra”",
       "branding": "“Defe ci Mon Celebra” feeñ na",
+      "shareLink": "Lien bu ñu partaase",
       "customQr": "QR code bu sax",
       "plainQr": "QR code bu bees"
     },
@@ -448,13 +449,13 @@
       "rows": [
         ["Wër", "Kont", "Evenman bu sax", "Kont"],
         ["Evenman yu di dox", "10", "20 ci pass", "50 (jëfandikoo bu baax)"],
-        ["Modèl yi", "Yu njëkk", "Yépp", "Yépp + yu ñu def"],
+        ["Modèl yi", "5 modèl yu amul prix", "25 modèl yu amul prix", "Yépp + yu ñu def"],
         ["Nataal ci evenman", "5", "20", "50"],
         ["RSVP", "Bu yomb (lim + total)", "Bu gën (CSV, xibaar, lim)", "Ni mel"],
         ["Téereb bataaxal", "10 bataaxal", "Amul jeex", "Amul jeex"],
         ["“Defe ci Mon Celebra”", "Feeñ na", "Ñu denc ko", "Feeñ na + logo klijan"],
-        ["QR code bu sax", "Déedéet", "Waaw", "Waaw"],
-        ["Dëggu ci ligne", "3 weer gannaaw tarikh", "12 weer", "Fekki abonnement bi di dox"]
+        ["QR code / lien", "Lien bu ñu partaase", "QR code bu sax", "QR code bu sax"],
+        ["Dëggu ci ligne", "3 weer gannaaw tarikh", "3 weer", "3 weer"]
       ]
     },
     "payment": {

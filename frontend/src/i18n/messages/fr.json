@@ -439,6 +439,7 @@
       "guestbookCount": "Livre d'or {count} messages",
       "noBranding": "Sans marque « Créé avec Mon Celebra »",
       "branding": "Marque « Créé avec Mon Celebra » visible",
+      "shareLink": "Lien de partage",
       "customQr": "QR code personnalisé",
       "plainQr": "QR code non personnalisé"
     },
@@ -448,13 +449,13 @@
       "rows": [
         ["Portée", "Compte", "Un événement", "Compte"],
         ["Événements actifs", "10", "20 par pass", "50 (usage raisonnable)"],
-        ["Modèles", "Base", "Tous", "Tous + sur mesure"],
+        ["Modèles", "5 modèles gratuits", "25 modèles gratuits", "Tous + sur mesure"],
         ["Photos par événement", "5", "20", "50"],
         ["RSVP", "Simple (liste + total)", "Avancé (export CSV, rappels, statistiques)", "Idem"],
         ["Livre d'or", "10 messages", "Illimité", "Illimité"],
         ["Marque « Créé avec Mon Celebra »", "Visible", "Retirée", "Visible + logo du client"],
-        ["QR code personnalisé", "Non", "Oui", "Oui"],
-        ["Durée en ligne", "3 mois après la date", "12 mois", "Tant que l'abonnement est valide"]
+        ["QR code / lien", "Lien de partage", "QR code personnalisé", "QR code personnalisé"],
+        ["Durée en ligne", "3 mois après la date", "3 mois", "3 mois"]
       ]
     },
     "payment": {

@@ -439,6 +439,7 @@
       "guestbookCount": "Guestbook with {count} messages",
       "noBranding": "No “Created with Mon Celebra” branding",
       "branding": "“Created with Mon Celebra” branding visible",
+      "shareLink": "Share link",
       "customQr": "Custom QR code",
       "plainQr": "Standard QR code"
     },
@@ -448,13 +449,13 @@
       "rows": [
         ["Scope", "Account", "One event", "Account"],
         ["Active events", "10", "20 per pass", "50 (fair use)"],
-        ["Templates", "Basic", "All", "All + custom"],
+        ["Templates", "5 free templates", "25 free templates", "All + custom"],
         ["Photos per event", "5", "20", "50"],
         ["RSVP", "Simple (list + total)", "Advanced (CSV export, reminders, statistics)", "Same"],
         ["Guestbook", "10 messages", "Unlimited", "Unlimited"],
         ["“Created with Mon Celebra” branding", "Visible", "Removed", "Visible + client logo"],
-        ["Custom QR code", "No", "Yes", "Yes"],
-        ["Online duration", "3 months after the date", "12 months", "While the subscription is valid"]
+        ["QR code / link", "Share link", "Custom QR code", "Custom QR code"],
+        ["Online duration", "3 months after the date", "3 months", "3 months"]
       ]
     },
     "payment": {

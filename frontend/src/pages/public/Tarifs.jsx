@@ -80,7 +80,7 @@ export default function Tarifs() {
               : t('pricing.features.branding'),
             plan.features.customQr
               ? t('pricing.features.customQr')
-              : t('pricing.features.plainQr'),
+              : t('pricing.features.shareLink'),
           ];
 
           return (

@@ -87,7 +87,7 @@ export const PLAN_CATALOG = Object.freeze({
       customLogo: false,
     }),
     retention: Object.freeze({
-      onlineMonthsAfterEvent: 12,
+      onlineMonthsAfterEvent: 3,
       onlineWhileActive: false,
     }),
   }),
@@ -115,8 +115,8 @@ export const PLAN_CATALOG = Object.freeze({
       customLogo: true,
     }),
     retention: Object.freeze({
-      onlineMonthsAfterEvent: null,
-      onlineWhileActive: true,
+      onlineMonthsAfterEvent: 3,
+      onlineWhileActive: false,
     }),
   }),
 
