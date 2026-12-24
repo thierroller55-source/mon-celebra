@@ -98,11 +98,11 @@
 
 @media (max-width: 767px) {
   :root {
-    --scrim: linear-gradient(rgba(247, 241, 227, 0.5), rgba(247, 241, 227, 0.7));
+    --scrim: linear-gradient(rgba(247, 241, 227, 0.58), rgba(247, 241, 227, 0.76));
   }
 
   .dark {
-    --scrim: linear-gradient(rgba(21, 18, 11, 0.22), rgba(21, 18, 11, 0.46));
+    --scrim: linear-gradient(rgba(21, 18, 11, 0.35), rgba(21, 18, 11, 0.6));
     --surface: rgba(32, 28, 18, 0.85);
   }
 }
