@@ -361,6 +361,7 @@ export default function EventMusic({ src, slug, title }) {
 
       {unavailable && (
         <p
+          data-floating-music-control="true"
           className="glass-card fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 z-30 w-[calc(100%-1.5rem)] max-w-sm -translate-x-1/2 rounded-pill px-4 py-3 text-center font-ui text-label text-ink"
           role="status"
         >
@@ -413,6 +414,7 @@ export default function EventMusic({ src, slug, title }) {
       {showControls && !unavailable && (
         <button
           type="button"
+          data-floating-music-control="true"
           onClick={handleFloatingClick}
           aria-label={
             playing

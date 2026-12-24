@@ -182,6 +182,7 @@ export default function MobileDrawer({
                   <button
                     key={item.key || item.label}
                     type="button"
+                    data-testid={item.testId}
                     onClick={() => {
                       onClose();
                       item.onSelect?.();

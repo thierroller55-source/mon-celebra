@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { LogOut, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { LogOut, Share2, X } from 'lucide-react';
 import { APP_NAME } from '../lib/brand.js';
+import { useShareSite } from '../context/ShareSiteContext.jsx';
 
 export default function AdminMobileMenu({
   open,
@@ -14,6 +16,8 @@ export default function AdminMobileMenu({
   const panelRef = useRef(null);
   const closeRef = useRef(null);
   const location = useLocation();
+  const { t } = useTranslation();
+  const { share } = useShareSite();
 
   useEffect(() => {
     onClose();
@@ -147,7 +151,19 @@ export default function AdminMobileMenu({
           ))}
         </nav>
 
-        <div className="border-t border-line px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3">
+        <div className="space-y-2 border-t border-line px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3">
+          <button
+            type="button"
+            data-testid="share-app-menu"
+            onClick={() => {
+              onClose();
+              share();
+            }}
+            className="btn-primary w-full justify-center px-3"
+          >
+            <Share2 size={18} aria-hidden="true" />
+            {t('shareSite.menu')}
+          </button>
           <button
             type="button"
             onClick={onLogout}

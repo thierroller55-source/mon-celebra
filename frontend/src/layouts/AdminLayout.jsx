@@ -144,7 +144,7 @@ export default function AdminLayout() {
             {greetUser(user, { withLastName: true })}
           </p>
         </header>
-        <main className="flex-1 px-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3 sm:px-4 sm:pt-4 md:pb-6 lg:px-6 lg:pt-6">
+        <main className="flex-1 px-3 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-3 sm:px-4 sm:pt-4 md:pb-10 lg:px-6 lg:pt-6">
           <Outlet />
         </main>
       </div>

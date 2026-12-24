@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Copy,
   Ellipsis,
@@ -12,11 +12,10 @@ import { useTranslation } from 'react-i18next';
 import Modal from '../design-system/Modal.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useInstallPrompt } from '../../context/InstallPromptContext.jsx';
+import { useShareSite } from '../../context/ShareSiteContext.jsx';
 import { copyText } from '../../lib/clipboard.js';
 import {
   SITE_URL,
-  canNativeShare,
-  getShareData,
   getShareLinks,
   nativeShareSite,
 } from '../../lib/shareSite.js';
@@ -57,21 +56,33 @@ export default function ShareSiteButton() {
   const { t } = useTranslation();
   const toast = useToast();
   const { canInstall, installed, standalone, ios } = useInstallPrompt();
-  const [open, setOpen] = useState(false);
-  const nativeSupported = canNativeShare();
+  const { open, setOpen, share, nativeSupported, shareData } = useShareSite();
+  const [musicControl, setMusicControl] = useState(false);
   const inviteText = t('shareSite.inviteText', { url: SITE_URL });
-  const shareData = getShareData(SITE_URL, inviteText);
 
   const installNoticeVisible = !installed && !standalone && (canInstall || ios);
 
-  const handlePrimary = async () => {
-    if (!nativeSupported) {
-      setOpen(true);
-      return;
-    }
-    const result = await nativeShareSite(shareData);
-    if (result.status === 'error') setOpen(true);
-  };
+  useEffect(() => {
+    const sync = () =>
+      setMusicControl(Boolean(document.querySelector('[data-floating-music-control]')));
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-floating-music-control'],
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  const bottomPadding = musicControl
+    ? installNoticeVisible
+      ? 'pb-[calc(13rem+env(safe-area-inset-bottom))] md:pb-[calc(4.75rem+env(safe-area-inset-bottom))]'
+      : 'pb-[calc(4.75rem+env(safe-area-inset-bottom))]'
+    : installNoticeVisible
+      ? 'pb-[calc(8.5rem+env(safe-area-inset-bottom))] md:pb-[calc(1.5rem+env(safe-area-inset-bottom))]'
+      : 'pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-[calc(1.5rem+env(safe-area-inset-bottom))]';
 
   const handleNativeFromModal = async () => {
     const result = await nativeShareSite(shareData);
@@ -128,17 +139,14 @@ export default function ShareSiteButton() {
   return (
     <>
       <div
-        className={`pointer-events-none fixed inset-x-0 bottom-0 z-40 flex items-end justify-end px-3 sm:px-6 ${
-          installNoticeVisible
-            ? 'pb-[calc(8.5rem+env(safe-area-inset-bottom))] md:pb-[calc(1.5rem+env(safe-area-inset-bottom))]'
-            : 'pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-[calc(1.5rem+env(safe-area-inset-bottom))]'
-        }`}
+        data-share-site-bar="true"
+        className={`pointer-events-none fixed inset-x-0 bottom-0 z-40 hidden items-end justify-end px-3 sm:px-6 md:flex ${bottomPadding}`}
       >
         <div className="pointer-events-auto flex items-center gap-2">
           <button
             type="button"
             data-testid="share-site-button"
-            onClick={handlePrimary}
+            onClick={share}
             className="btn-primary min-h-[48px] px-4 text-label shadow-gold sm:px-5"
           >
             <Share2 size={18} aria-hidden="true" />

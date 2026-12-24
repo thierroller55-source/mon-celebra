@@ -5,8 +5,10 @@ import { ToastProvider } from './context/ToastContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { ServiceWorkerUpdateProvider } from './context/ServiceWorkerUpdateContext.jsx';
 import { InstallPromptProvider } from './context/InstallPromptContext.jsx';
+import { ShareSiteProvider } from './context/ShareSiteContext.jsx';
 import ServiceWorkerUpdateNotice from './components/ServiceWorkerUpdateNotice.jsx';
 import InstallPromptNotice from './components/InstallPromptNotice.jsx';
+import ShareSiteButton from './components/dashboard/ShareSiteButton.jsx';
 import AppRouter from './router/AppRouter.jsx';
 
 export default function App() {
@@ -18,9 +20,12 @@ export default function App() {
             <ToastProvider>
               <AuthProvider>
                 <LocaleProvider>
-                  <AppRouter />
-                  <ServiceWorkerUpdateNotice />
-                  <InstallPromptNotice />
+                  <ShareSiteProvider>
+                    <AppRouter />
+                    <ServiceWorkerUpdateNotice />
+                    <InstallPromptNotice />
+                    <ShareSiteButton />
+                  </ShareSiteProvider>
                 </LocaleProvider>
               </AuthProvider>
             </ToastProvider>

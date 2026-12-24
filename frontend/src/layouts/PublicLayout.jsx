@@ -1,9 +1,10 @@
 import { useCallback, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CreditCard, Globe, Home, LogIn, LogOut, Menu as MenuIcon, Monitor, Moon, PlusCircle, Sun, User } from 'lucide-react';
+import { CreditCard, Globe, Home, LogIn, LogOut, Menu as MenuIcon, Monitor, Moon, PlusCircle, Share2, Sun, User } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
 import { useLocalePath, useLocale } from '../context/LocaleContext.jsx';
+import { useShareSite } from '../context/ShareSiteContext.jsx';
 import { LANGUAGE_NAMES } from '../i18n/config.js';
 import { useTheme } from '../context/ThemeContext.jsx';
 import LanguageSwitcher from '../components/i18n/LanguageSwitcher.jsx';
@@ -35,6 +36,7 @@ export default function PublicLayout() {
   const lp = useLocalePath();
   const { locale, setLocale, locales } = useLocale();
   const { setTheme } = useTheme();
+  const { share } = useShareSite();
   const [confirmingLogout, setConfirmingLogout] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -65,6 +67,7 @@ export default function PublicLayout() {
   ];
 
   const actionItems = [
+    { key: 'share-app', testId: 'share-app-menu', label: t('shareSite.menu'), icon: Share2, onSelect: share },
     { key: 'theme-light', label: t('common.themeLight'), icon: Sun, onSelect: () => setTheme('light') },
     { key: 'theme-dark', label: t('common.themeDark'), icon: Moon, onSelect: () => setTheme('dark') },
     { key: 'theme-system', label: t('common.themeSystem'), icon: Monitor, onSelect: () => setTheme('system') },
@@ -146,7 +149,7 @@ export default function PublicLayout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-line bg-glass py-6 text-center text-sm text-muted backdrop-blur-card">
+      <footer className="border-t border-line bg-glass pb-28 pt-6 text-center text-sm text-muted backdrop-blur-card">
         <div className="mx-auto flex max-w-5xl flex-col items-center gap-3 px-4 sm:flex-row sm:justify-between">
           <div className="flex items-center gap-3">
             <p>&copy; {new Date().getFullYear()} {t('common.appName')} — {t('common.footerTagline')}</p>

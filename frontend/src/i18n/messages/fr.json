@@ -61,6 +61,7 @@
     "installIosStep2": "Choisissez « Sur l'écran d'accueil », puis confirmez."
   },
   "shareSite": {
+    "menu": "Partager l'application",
     "button": "Partager Mon Celebra",
     "title": "Partager Mon Celebra",
     "subtitle": "Faites découvrir Mon Celebra à vos proches.",

@@ -61,6 +61,7 @@
     "installIosStep2": "Choose \"Add to Home Screen\", then confirm."
   },
   "shareSite": {
+    "menu": "Share the app",
     "button": "Share Mon Celebra",
     "title": "Share Mon Celebra",
     "subtitle": "Introduce Mon Celebra to your loved ones.",

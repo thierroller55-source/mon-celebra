@@ -4,54 +4,126 @@ const EMAIL = process.env.DEMO_EMAIL || '';
 const PASSWORD = process.env.DEMO_PASSWORD || '';
 const OFFICIAL_URL = 'https://mon-celebra.vercel.app';
 
-test.skip(!EMAIL || !PASSWORD, 'Identifiants de demo requis (DEMO_EMAIL / DEMO_PASSWORD)');
-
 async function login(page) {
   await page.goto('/fr/connexion', { waitUntil: 'domcontentloaded' });
   await page.fill('input[name="identifier"]', EMAIL);
   await page.fill('input[type="password"]', PASSWORD);
   await page.click('button[type="submit"]');
   await page.waitForURL(/dashboard/, { timeout: 15000 });
-  await expect(page.getByTestId('share-site-button')).toBeVisible();
 }
 
-test('bouton fixe Partager Mon Celebra : visible et sans debordement sur mobile et desktop', async ({ page }) => {
-  await login(page);
+async function openMenu(page) {
+  await page.getByRole('button', { name: 'Ouvrir le menu' }).click();
+  const entry = page.getByTestId('share-app-menu');
+  await expect(entry).toBeVisible();
+  return entry;
+}
 
-  for (const width of [320, 360, 390, 430, 768, 1280]) {
+test('mobile : partage dans le menu hamburger et aucun bouton fixe sur toutes les pages', async ({ page }) => {
+  for (const width of [320, 390, 767]) {
     await page.setViewportSize({ width, height: 800 });
-    const button = page.getByTestId('share-site-button');
-    await expect(button).toBeVisible();
-    await expect(button).toContainText('Partager Mon Celebra');
-    const before = await button.boundingBox();
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    const after = await button.boundingBox();
-    expect(Math.abs(after.y - before.y)).toBeLessThan(2);
-    const state = await page.evaluate(() => {
-      const fab = document.querySelector('[data-testid="share-site-button"]').getBoundingClientRect();
-      const overlapping = [...document.querySelectorAll('a, button')].filter((el) => {
-        if (el.matches('[data-testid="share-site-button"], [data-testid="share-site-options"]')) return false;
-        const b = el.getBoundingClientRect();
-        if (!b.width || !b.height) return false;
-        return Math.max(0, Math.min(fab.right, b.right) - Math.max(fab.left, b.left)) *
-          Math.max(0, Math.min(fab.bottom, b.bottom) - Math.max(fab.top, b.top)) > 0;
-      }).map((el) => el.textContent.trim().slice(0, 40));
-      return { overlapping, overflow: document.documentElement.scrollWidth > window.innerWidth + 1 };
-    });
-    expect(state.overflow).toBe(false);
-    expect(state.overlapping).toEqual([]);
+    for (const path of ['/fr/', '/fr/tarifs', '/fr/categories', '/fr/connexion', '/fr/inscription', '/fr/e/mariage-2']) {
+      await page.goto(path, { waitUntil: 'domcontentloaded' });
+      await expect(page.getByTestId('share-site-button')).toBeHidden();
+      const entry = await openMenu(page);
+      await expect(entry).toContainText("Partager l'application");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)).toBe(false);
+    }
   }
 });
 
+test('mobile : l entree du menu ouvre le partage sans bouton fixe sur dashboard et admin', async ({ page }) => {
+  test.skip(!EMAIL || !PASSWORD, 'Identifiants de demo requis (DEMO_EMAIL / DEMO_PASSWORD)');
+  await page.setViewportSize({ width: 320, height: 800 });
+  await login(page);
+  for (const path of ['/fr/dashboard', '/fr/dashboard/creer', '/fr/dashboard/compte', '/fr/admin']) {
+    await page.goto(path, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('share-site-button')).toBeHidden();
+    const entry = await openMenu(page);
+    await expect(entry).toContainText("Partager l'application");
+    await entry.click();
+    await expect(page.getByRole('dialog', { name: 'Partager Mon Celebra' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)).toBe(false);
+  }
+});
+
+test('web : bouton fixe Partager Mon Celebra visible partout sans chevauchement', async ({ page }) => {
+  for (const width of [768, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ['/fr/', '/fr/tarifs', '/fr/connexion', '/fr/e/mariage-2']) {
+      await page.goto(path, { waitUntil: 'domcontentloaded' });
+      const button = page.getByTestId('share-site-button');
+      await expect(button).toBeVisible();
+      await expect(button).toContainText('Partager Mon Celebra');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)).toBe(false);
+    }
+  }
+});
+
+test('web : bouton fixe sans chevauchement sur dashboard et admin', async ({ page }) => {
+  test.skip(!EMAIL || !PASSWORD, 'Identifiants de demo requis (DEMO_EMAIL / DEMO_PASSWORD)');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await login(page);
+
+  for (const width of [768, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ['/fr/dashboard', '/fr/dashboard/creer', '/fr/dashboard/compte', '/fr/admin']) {
+      await page.goto(path, { waitUntil: 'domcontentloaded' });
+      const button = page.getByTestId('share-site-button');
+      await expect(button).toBeVisible();
+      const before = await button.boundingBox();
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      const after = await button.boundingBox();
+      expect(Math.abs(after.y - before.y)).toBeLessThan(2);
+      const state = await page.evaluate(() => {
+        const fab = document.querySelector('[data-testid="share-site-button"]').getBoundingClientRect();
+        const overlapping = [...document.querySelectorAll('a, button')].filter((el) => {
+          if (el.matches('[data-testid="share-site-button"], [data-testid="share-site-options"]')) return false;
+          const b = el.getBoundingClientRect();
+          if (!b.width || !b.height || el.closest('[inert], [aria-hidden="true"]')) return false;
+          return Math.max(0, Math.min(fab.right, b.right) - Math.max(fab.left, b.left)) *
+            Math.max(0, Math.min(fab.bottom, b.bottom) - Math.max(fab.top, b.top)) > 0;
+        }).map((el) => el.textContent.trim().slice(0, 40));
+        return { overlapping, overflow: document.documentElement.scrollWidth > window.innerWidth + 1 };
+      });
+      expect(state.overflow).toBe(false);
+      expect(state.overlapping).toEqual([]);
+    }
+  }
+});
+
+test('web : bouton decale au-dessus de la commande musique flottante', async ({ page }) => {
+  test.skip(!EMAIL || !PASSWORD, 'Identifiants de demo requis (DEMO_EMAIL / DEMO_PASSWORD)');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await login(page);
+  await page.evaluate(() => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.setAttribute('data-floating-music-control', 'true');
+    btn.style.cssText = 'position:fixed;bottom:16px;right:16px;width:48px;height:48px;';
+    document.body.appendChild(btn);
+  });
+  await expect.poll(() =>
+    page.evaluate(() => {
+      const fab = document.querySelector('[data-testid="share-site-button"]').getBoundingClientRect();
+      const music = document.querySelector('[data-floating-music-control]').getBoundingClientRect();
+      return fab.bottom <= music.top - 4;
+    }),
+  ).toBe(true);
+});
+
 test('sans partage natif : modale avec invitation, copie du lien et tous les canaux', async ({ page, context }) => {
+  test.skip(!EMAIL || !PASSWORD, 'Identifiants de demo requis (DEMO_EMAIL / DEMO_PASSWORD)');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.setViewportSize({ width: 1280, height: 800 });
   await login(page);
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
   });
 
   await page.getByTestId('share-site-button').click();
-  const dialog = page.getByRole('dialog');
+  const dialog = page.getByRole('dialog', { name: 'Partager Mon Celebra' });
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText(OFFICIAL_URL);
 
@@ -82,7 +154,8 @@ test('sans partage natif : modale avec invitation, copie du lien et tous les can
   await expect(dialog).toBeHidden();
 });
 
-test('avec partage natif : ouverture directe et options supplementaires', async ({ page }) => {
+test('avec partage natif : ouverture directe et options supplementaires sur mobile et desktop', async ({ page }) => {
+  test.skip(!EMAIL || !PASSWORD, 'Identifiants de demo requis (DEMO_EMAIL / DEMO_PASSWORD)');
   await page.addInitScript(() => {
     window.__shareCalls = [];
     Object.defineProperty(navigator, 'share', {
@@ -93,20 +166,28 @@ test('avec partage natif : ouverture directe et options supplementaires', async 
     });
   });
 
+  await page.setViewportSize({ width: 320, height: 800 });
   await login(page);
-  await page.getByTestId('share-site-button').click();
+  const entry = await openMenu(page);
+  await entry.click();
   let calls = await page.evaluate(() => window.__shareCalls);
   expect(calls.length).toBe(1);
   expect(calls[0].url).toBe(OFFICIAL_URL);
   expect(calls[0].text).toContain('🎉 Découvrez Mon Celebra !');
 
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.getByTestId('share-site-button').click();
+  calls = await page.evaluate(() => window.__shareCalls);
+  expect(calls.length).toBe(2);
+  expect(calls[1].url).toBe(OFFICIAL_URL);
+
   await page.getByTestId('share-site-options').click();
-  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Partager Mon Celebra' })).toBeVisible();
   await expect(page.getByTestId('share-site-native')).toBeVisible();
 
   await page.getByTestId('share-site-invite').click();
   calls = await page.evaluate(() => window.__shareCalls);
-  expect(calls.length).toBe(2);
-  expect(calls[1].text).toContain(OFFICIAL_URL);
-  await expect(page.getByRole('dialog')).toBeHidden();
+  expect(calls.length).toBe(3);
+  expect(calls[2].text).toContain(OFFICIAL_URL);
+  await expect(page.getByRole('dialog', { name: 'Partager Mon Celebra' })).toBeHidden();
 });
