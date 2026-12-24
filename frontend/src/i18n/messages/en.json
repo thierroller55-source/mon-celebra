@@ -60,6 +60,26 @@
     "installIosStep1": "Tap the Share button at the bottom of the screen.",
     "installIosStep2": "Choose \"Add to Home Screen\", then confirm."
   },
+  "shareSite": {
+    "button": "Share Mon Celebra",
+    "title": "Share Mon Celebra",
+    "subtitle": "Introduce Mon Celebra to your loved ones.",
+    "nativeShare": "Share via my device",
+    "moreOptions": "More sharing options",
+    "options": "Options",
+    "invite": "Invite someone",
+    "inviteText": "🎉 Discover Mon Celebra! Create and easily share invitations for your weddings, birthdays, christenings and other events. Join us now: {url}",
+    "copyLink": "Copy link",
+    "inviteCopied": "Invitation message copied!",
+    "otherApps": "Other apps",
+    "linkLabel": "Official link",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "messenger": "Messenger",
+    "telegram": "Telegram",
+    "sms": "SMS",
+    "email": "Email"
+  },
   "music": {
     "sectionTitle": "Your event's background music",
     "sectionHint": "Add music your guests will hear when they open the public page. It starts automatically when the browser allows it.",

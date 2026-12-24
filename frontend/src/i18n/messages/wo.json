@@ -60,6 +60,26 @@
     "installIosStep1": "Tëppal buton bi Séddoo ci suufu xët wi.",
     "installIosStep2": "Tannal « ci xoolu kër gi », te dëggal ko."
   },
+  "shareSite": {
+    "button": "Séddoo Mon Celebra",
+    "title": "Séddoo Mon Celebra",
+    "subtitle": "Wone Mon Celebra sa xam-xam yi ak sa mbokk yi.",
+    "nativeShare": "Séddoo ak sama apparèy",
+    "moreOptions": "Yeneen bëllëntu séddoo",
+    "options": "Bëllënt yi",
+    "invite": "Wooñ benn nit",
+    "inviteText": "🎉 Xoolal Mon Celebra ! Yaramal te séddoo sa xibaaru xew-xew yi ngir tasse, fanuudaay, ndinj ak yeneen xew-xew. Doxal ak nun laid : {url}",
+    "copyLink": "Kopiye lëkkal bi",
+    "inviteCopied": "Xibaaru wooñ bi kopiye na !",
+    "otherApps": "Yeneen aplikasion",
+    "linkLabel": "Lëkkal bu wér",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "messenger": "Messenger",
+    "telegram": "Telegram",
+    "sms": "SMS",
+    "email": "E-mail"
+  },
   "music": {
     "sectionTitle": "Muusig bu evenmã bi",
     "sectionHint": "Yokk muusig bu sa gan dégglu su ñu ubbi xët wu ñu wàcce. Mu ngi tàmbali boppam su navigateur bi taxawaloo.",

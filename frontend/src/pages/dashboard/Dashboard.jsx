@@ -21,6 +21,7 @@ import { getErrorMessage } from '../../services/api.js';
 import { formatDate } from '../../lib/date.js';
 import { copyText } from '../../lib/clipboard.js';
 import { publicEventUrl, downloadBlob, posterFileName } from '../../lib/poster.js';
+import ShareSiteButton from '../../components/dashboard/ShareSiteButton.jsx';
 
 const STATUS_CLASS = {
   published: 'bg-success/10 text-success',
@@ -161,7 +162,8 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-5xl">
+    <div className="mx-auto w-full max-w-5xl pb-32 sm:pb-36">
+      <ShareSiteButton />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-4xl font-bold text-ink">{t('dashboard.title')}</h1>

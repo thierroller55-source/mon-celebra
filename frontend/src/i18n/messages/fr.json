@@ -60,6 +60,26 @@
     "installIosStep1": "Touchez le bouton Partager en bas de l'écran.",
     "installIosStep2": "Choisissez « Sur l'écran d'accueil », puis confirmez."
   },
+  "shareSite": {
+    "button": "Partager Mon Celebra",
+    "title": "Partager Mon Celebra",
+    "subtitle": "Faites découvrir Mon Celebra à vos proches.",
+    "nativeShare": "Partager avec mon appareil",
+    "moreOptions": "Plus d'options de partage",
+    "options": "Options",
+    "invite": "Inviter un proche",
+    "inviteText": "🎉 Découvrez Mon Celebra ! Créez et partagez facilement vos invitations pour vos mariages, anniversaires, baptêmes et autres événements. Rejoignez-nous dès maintenant : {url}",
+    "copyLink": "Copier le lien",
+    "inviteCopied": "Message d'invitation copié !",
+    "otherApps": "Autres applications",
+    "linkLabel": "Lien officiel",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "messenger": "Messenger",
+    "telegram": "Telegram",
+    "sms": "SMS",
+    "email": "E-mail"
+  },
   "music": {
     "sectionTitle": "Musique d'ambiance de votre événement",
     "sectionHint": "Ajoutez une musique que vos invités entendront en arrivant sur la page publique. Elle démarre automatiquement si le navigateur l'autorise.",
