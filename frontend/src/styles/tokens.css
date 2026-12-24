@@ -96,6 +96,17 @@
   color-scheme: dark;
 }
 
+@media (max-width: 767px) {
+  :root {
+    --scrim: linear-gradient(rgba(247, 241, 227, 0.66), rgba(247, 241, 227, 0.82));
+  }
+
+  .dark {
+    --scrim: linear-gradient(rgba(21, 18, 11, 0.48), rgba(21, 18, 11, 0.76));
+    --surface: rgba(32, 28, 18, 0.72);
+  }
+}
+
 @media (prefers-reduced-transparency: reduce) {
   :root,
   .dark {
