@@ -116,14 +116,14 @@ export default function AdminLayout() {
               >
                 <MenuIcon size={20} aria-hidden="true" />
               </button>
-              <Link to={lp('/admin')} className="inline-flex min-h-[44px] min-w-0 shrink items-center md:hidden" aria-label={`${APP_NAME} Admin`}>
+              <Link to={lp('/admin')} className="inline-flex min-h-[44px] min-w-0 max-w-[calc(100%-0.5rem)] shrink items-center overflow-visible md:hidden" aria-label={`${APP_NAME} Admin`}>
                 <BrandLogo
                   responsive
                   priority
-                  className="w-auto object-contain"
-                  fullClassName="h-11 sm:h-12"
-                  markClassName="h-10"
-                  sizes="(max-width: 420px) 64px, 260px"
+                  className="w-auto max-w-full object-contain"
+                  fullClassName="h-9 w-auto sm:h-11"
+                  markClassName="h-9 w-auto max-w-[140px]"
+                  sizes="(max-width: 639px) 140px, 240px"
                 />
               </Link>
               <p className="hidden min-w-0 break-words text-sm text-muted md:block">

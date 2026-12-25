@@ -95,8 +95,8 @@ export default function AdminMobileMenu({
         }`}
       >
         <div className="flex items-start justify-between gap-2 border-b border-line px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
-          <div className="min-w-0">
-            <BrandLogo className="h-10 w-auto max-w-[180px]" sizes="180px" />
+          <div className="min-w-0 flex-1">
+            <BrandLogo className="h-10 w-auto max-w-[160px]" sizes="160px" />
             <p className="mt-1 break-words font-ui text-label text-muted">Admin · Menu de navigation</p>
           </div>
           <button

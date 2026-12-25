@@ -86,14 +86,14 @@ export default function PublicLayout() {
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-[env(safe-area-inset-top)] z-40 border-b border-line bg-glass backdrop-blur-card">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-3 py-2 sm:px-4 sm:py-3">
-          <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-0 max-w-[58vw] shrink items-center sm:max-w-[280px] md:max-w-[320px]" aria-label={t('common.appName')}>
+          <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-0 max-w-[calc(100%-3.5rem)] shrink items-center overflow-visible sm:max-w-[280px] md:max-w-[340px]" aria-label={t('common.appName')}>
             <BrandLogo
               responsive
               priority
-              className="w-auto object-contain"
-              fullClassName="h-12 sm:h-14 md:h-[4.5rem]"
-              markClassName="h-11"
-              sizes="(max-width: 420px) 72px, 360px"
+              className="w-auto max-w-full object-contain"
+              fullClassName="h-10 w-auto sm:h-12 md:h-14"
+              markClassName="h-9 w-auto max-w-[140px]"
+              sizes="(max-width: 639px) 140px, 320px"
             />
           </Link>
 

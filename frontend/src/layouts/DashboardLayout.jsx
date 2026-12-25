@@ -117,14 +117,14 @@ export default function DashboardLayout() {
         <header className="sticky top-[env(safe-area-inset-top)] z-30 border-b border-line bg-glass backdrop-blur-card">
           <div className="flex min-h-[56px] items-center justify-between gap-1 px-2 py-2 sm:gap-2 sm:px-4">
             <div className="flex min-w-0 items-center gap-2">
-              <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-0 shrink items-center md:hidden" aria-label={t('common.appName')}>
+              <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-0 max-w-[calc(100%-0.5rem)] shrink items-center overflow-visible md:hidden" aria-label={t('common.appName')}>
                 <BrandLogo
                   responsive
                   priority
-                  className="w-auto object-contain"
-                  fullClassName="h-11 sm:h-12"
-                  markClassName="h-10"
-                  sizes="(max-width: 420px) 64px, 260px"
+                  className="w-auto max-w-full object-contain"
+                  fullClassName="h-9 w-auto sm:h-11"
+                  markClassName="h-9 w-auto max-w-[140px]"
+                  sizes="(max-width: 639px) 140px, 240px"
                 />
               </Link>
               <p className="hidden min-w-0 break-words text-sm text-muted md:block">
