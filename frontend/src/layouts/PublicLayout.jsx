@@ -86,14 +86,11 @@ export default function PublicLayout() {
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-[env(safe-area-inset-top)] z-40 border-b border-line bg-glass backdrop-blur-card">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-3 py-2 sm:px-4 sm:py-3">
-          <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-0 max-w-[calc(100%-3.5rem)] shrink items-center overflow-visible sm:max-w-[280px] md:max-w-[340px]" aria-label={t('common.appName')}>
+          <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-0 max-w-[calc(100%-3.5rem)] shrink items-center sm:max-w-[300px] md:max-w-[360px]" aria-label={t('common.appName')}>
             <BrandLogo
-              responsive
               priority
-              className="w-auto max-w-full object-contain"
-              fullClassName="h-10 w-auto sm:h-12 md:h-14"
-              markClassName="h-9 w-auto max-w-[140px]"
-              sizes="(max-width: 639px) 140px, 320px"
+              className="block h-auto max-h-[44px] w-auto max-w-full object-contain sm:max-h-[52px] md:max-h-[64px]"
+              sizes="(max-width: 639px) 180px, 360px"
             />
           </Link>
 
@@ -159,7 +156,7 @@ export default function PublicLayout() {
       <footer className="border-t border-line bg-glass pb-28 pt-6 text-center text-sm text-muted backdrop-blur-card">
         <div className="mx-auto flex max-w-5xl flex-col items-center gap-4 px-4 sm:flex-row sm:justify-between">
           <div className="flex flex-col items-center gap-3 sm:items-start">
-            <BrandLogo className="h-14 w-auto sm:h-16" sizes="220px" />
+            <BrandLogo className="block h-16 w-auto max-w-full object-contain sm:h-20" sizes="260px" />
             <p>&copy; {new Date().getFullYear()} {t('common.appName')} — {t('common.footerTagline')}</p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3">

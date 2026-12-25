@@ -83,8 +83,8 @@ export default function DashboardLayout() {
       <aside className="hidden border-r border-line bg-glass backdrop-blur-card md:flex md:w-20 md:shrink-0 md:flex-col lg:w-64">
         <div className="flex items-center justify-between px-3 py-4 lg:px-4">
           <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-0 items-center justify-center lg:justify-start" aria-label={t('common.appName')}>
-            <BrandLogo variant="mark" className="h-11 w-auto lg:hidden" sizes="72px" />
-            <BrandLogo className="hidden h-14 w-auto lg:block" sizes="280px" />
+            <BrandLogo variant="mark" className="block h-10 w-auto max-w-full object-contain lg:hidden" sizes="72px" />
+            <BrandLogo className="hidden h-12 w-auto max-w-full object-contain lg:block" sizes="280px" />
           </Link>
         </div>
         <nav className="flex flex-1 flex-col gap-1 px-2 pb-4 lg:px-3" aria-label={t('common.dashboard')}>
@@ -117,14 +117,11 @@ export default function DashboardLayout() {
         <header className="sticky top-[env(safe-area-inset-top)] z-30 border-b border-line bg-glass backdrop-blur-card">
           <div className="flex min-h-[56px] items-center justify-between gap-1 px-2 py-2 sm:gap-2 sm:px-4">
             <div className="flex min-w-0 items-center gap-2">
-              <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-0 max-w-[calc(100%-0.5rem)] shrink items-center overflow-visible md:hidden" aria-label={t('common.appName')}>
+              <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-0 max-w-[calc(100%-0.5rem)] shrink items-center md:hidden" aria-label={t('common.appName')}>
                 <BrandLogo
-                  responsive
                   priority
-                  className="w-auto max-w-full object-contain"
-                  fullClassName="h-9 w-auto sm:h-11"
-                  markClassName="h-9 w-auto max-w-[140px]"
-                  sizes="(max-width: 639px) 140px, 240px"
+                  className="block h-auto max-h-[40px] w-auto max-w-full object-contain sm:max-h-[44px]"
+                  sizes="(max-width: 639px) 180px, 260px"
                 />
               </Link>
               <p className="hidden min-w-0 break-words text-sm text-muted md:block">

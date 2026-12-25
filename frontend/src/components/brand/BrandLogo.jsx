@@ -44,7 +44,7 @@ function LogoImage({ variant, className, priority, sizes }) {
         decoding="async"
         sizes={sizes}
         onError={() => setFailed(true)}
-        className={`block max-h-full max-w-full object-contain ${className || ''}`.trim()}
+        className={`block h-auto max-w-full object-contain ${className || ''}`.trim()}
       />
     </picture>
   );
