@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { authService } from '../../services/auth.service.js';
 import { getErrorMessage } from '../../services/api.js';
 import GlassCard from '../../components/design-system/GlassCard.jsx';
+import BrandLogo from '../../components/brand/BrandLogo.jsx';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -35,7 +36,9 @@ export default function ForgotPassword() {
       <div className="min-h-[calc(100dvh-5rem)] px-4 py-10 sm:py-16">
         <div className="mx-auto w-full max-w-md">
           <GlassCard className="space-y-4 p-6 text-center sm:p-8">
-            <p className="font-ui text-label font-semibold uppercase tracking-[0.24em] text-gold">Mon Célébra</p>
+            <div className="flex justify-center">
+              <BrandLogo className="h-14 w-auto sm:h-16" sizes="240px" />
+            </div>
             <h1 className="text-3xl font-bold">Demande envoyee</h1>
             <p className="text-body-sm text-muted">
               Si un compte existe pour <strong className="text-ink">{email}</strong>, un lien de
@@ -55,7 +58,9 @@ export default function ForgotPassword() {
       <div className="mx-auto w-full max-w-md">
         <GlassCard as="section" className="p-6 sm:p-8">
           <div className="mb-8 text-center">
-            <p className="mb-3 font-ui text-label font-semibold uppercase tracking-[0.24em] text-gold">Mon Célébra</p>
+            <div className="mb-4 flex justify-center">
+              <BrandLogo className="h-16 w-auto sm:h-20" sizes="280px" />
+            </div>
             <h1 className="text-4xl font-bold">Mot de passe oublie</h1>
             <p className="mt-2 text-body text-muted">
               Saisissez votre email pour recevoir un lien de reinitialisation.

@@ -7,6 +7,7 @@ import { authService } from '../../services/auth.service.js';
 import { useLocalePath } from '../../context/LocaleContext.jsx';
 import PasswordField from '../../components/auth/PasswordField.jsx';
 import GlassCard from '../../components/design-system/GlassCard.jsx';
+import BrandLogo from '../../components/brand/BrandLogo.jsx';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^\+?[0-9\s().-]{6,30}$/;
@@ -138,9 +139,9 @@ export default function Login() {
       <div className="mx-auto w-full max-w-md">
         <GlassCard as="section" className="p-6 sm:p-8">
           <div className="mb-8 text-center">
-            <p className="mb-3 font-ui text-label font-semibold uppercase tracking-[0.24em] text-gold">
-              Mon Célébra
-            </p>
+            <div className="mb-4 flex justify-center">
+              <BrandLogo className="h-16 w-auto sm:h-20" sizes="280px" />
+            </div>
             <h1 className="text-4xl font-bold">Bienvenue</h1>
             <p className="mt-2 text-body text-muted">Connectez-vous à votre compte.</p>
           </div>

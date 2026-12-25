@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LogOut, Share2, X } from 'lucide-react';
-import { APP_NAME } from '../lib/brand.js';
 import { useShareSite } from '../context/ShareSiteContext.jsx';
+import BrandLogo from './brand/BrandLogo.jsx';
 
 export default function AdminMobileMenu({
   open,
@@ -96,10 +96,8 @@ export default function AdminMobileMenu({
       >
         <div className="flex items-start justify-between gap-2 border-b border-line px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
           <div className="min-w-0">
-            <p className="break-words font-heading text-xl font-bold text-gold">
-              {APP_NAME} · Admin
-            </p>
-            <p className="break-words font-ui text-label text-muted">Menu de navigation</p>
+            <BrandLogo className="h-10 w-auto max-w-[180px]" sizes="180px" />
+            <p className="mt-1 break-words font-ui text-label text-muted">Admin · Menu de navigation</p>
           </div>
           <button
             ref={closeRef}

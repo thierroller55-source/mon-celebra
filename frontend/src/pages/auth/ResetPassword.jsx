@@ -5,6 +5,7 @@ import { authService } from '../../services/auth.service.js';
 import { getErrorMessage } from '../../services/api.js';
 import PasswordField from '../../components/auth/PasswordField.jsx';
 import GlassCard from '../../components/design-system/GlassCard.jsx';
+import BrandLogo from '../../components/brand/BrandLogo.jsx';
 import {
   passwordChecks,
   passwordScore,
@@ -56,7 +57,9 @@ export default function ResetPassword() {
       <div className="mx-auto w-full max-w-md">
         <GlassCard as="section" className="p-6 sm:p-8">
           <div className="mb-8 text-center">
-            <p className="mb-3 font-ui text-label font-semibold uppercase tracking-[0.24em] text-gold">Mon Célébra</p>
+            <div className="mb-4 flex justify-center">
+              <BrandLogo className="h-16 w-auto sm:h-20" sizes="280px" />
+            </div>
             <h1 className="text-4xl font-bold">Nouveau mot de passe</h1>
           </div>
 

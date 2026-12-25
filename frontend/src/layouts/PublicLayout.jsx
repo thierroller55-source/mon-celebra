@@ -11,6 +11,7 @@ import LanguageSwitcher from '../components/i18n/LanguageSwitcher.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import MobileDrawer from '../components/MobileDrawer.jsx';
+import BrandLogo from '../components/brand/BrandLogo.jsx';
 import { buildContactMessage, buildWhatsAppUrl } from '../lib/whatsapp.js';
 
 const WHATSAPP_CONTACT_URL = buildWhatsAppUrl(buildContactMessage());
@@ -85,9 +86,15 @@ export default function PublicLayout() {
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-[env(safe-area-inset-top)] z-40 border-b border-line bg-glass backdrop-blur-card">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-3 py-2 sm:px-4 sm:py-3">
-          <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-0 shrink-0 items-center gap-2 font-heading text-lg font-bold text-gold">
-            <img src="/favicon.svg" alt="" aria-hidden="true" className="h-8 w-8 shrink-0" />
-            <span className="break-words">{t('common.appName')}</span>
+          <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-0 max-w-[58vw] shrink items-center sm:max-w-[280px] md:max-w-[320px]" aria-label={t('common.appName')}>
+            <BrandLogo
+              responsive
+              priority
+              className="w-auto object-contain"
+              fullClassName="h-12 sm:h-14 md:h-[4.5rem]"
+              markClassName="h-11"
+              sizes="(max-width: 420px) 72px, 360px"
+            />
           </Link>
 
           <nav className="hidden min-w-0 items-center justify-end gap-2 md:flex" aria-label={t('common.dashboard')}>
@@ -150,8 +157,9 @@ export default function PublicLayout() {
       </main>
 
       <footer className="border-t border-line bg-glass pb-28 pt-6 text-center text-sm text-muted backdrop-blur-card">
-        <div className="mx-auto flex max-w-5xl flex-col items-center gap-3 px-4 sm:flex-row sm:justify-between">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-5xl flex-col items-center gap-4 px-4 sm:flex-row sm:justify-between">
+          <div className="flex flex-col items-center gap-3 sm:items-start">
+            <BrandLogo className="h-14 w-auto sm:h-16" sizes="220px" />
             <p>&copy; {new Date().getFullYear()} {t('common.appName')} — {t('common.footerTagline')}</p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3">

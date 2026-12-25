@@ -12,6 +12,7 @@ import LanguageSwitcher from '../components/i18n/LanguageSwitcher.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import MobileDrawer from '../components/MobileDrawer.jsx';
+import BrandLogo from '../components/brand/BrandLogo.jsx';
 import { buildContactMessage, buildWhatsAppUrl } from '../lib/whatsapp.js';
 
 const WHATSAPP_CONTACT_URL = buildWhatsAppUrl(buildContactMessage());
@@ -81,9 +82,9 @@ export default function DashboardLayout() {
     <div className="flex min-h-dvh flex-col md:flex-row">
       <aside className="hidden border-r border-line bg-glass backdrop-blur-card md:flex md:w-20 md:shrink-0 md:flex-col lg:w-64">
         <div className="flex items-center justify-between px-3 py-4 lg:px-4">
-          <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center font-heading text-lg font-bold text-gold">
-            <span className="hidden break-words lg:inline">{t('common.appName')}</span>
-            <span className="lg:hidden">MC</span>
+          <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-0 items-center justify-center lg:justify-start" aria-label={t('common.appName')}>
+            <BrandLogo variant="mark" className="h-11 w-auto lg:hidden" sizes="72px" />
+            <BrandLogo className="hidden h-14 w-auto lg:block" sizes="280px" />
           </Link>
         </div>
         <nav className="flex flex-1 flex-col gap-1 px-2 pb-4 lg:px-3" aria-label={t('common.dashboard')}>
@@ -116,9 +117,15 @@ export default function DashboardLayout() {
         <header className="sticky top-[env(safe-area-inset-top)] z-30 border-b border-line bg-glass backdrop-blur-card">
           <div className="flex min-h-[56px] items-center justify-between gap-1 px-2 py-2 sm:gap-2 sm:px-4">
             <div className="flex min-w-0 items-center gap-2">
-              <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-0 shrink-0 items-center gap-2 font-heading text-base font-bold text-gold md:hidden">
-                <img src="/favicon.svg" alt="" aria-hidden="true" className="h-8 w-8 shrink-0" />
-                <span className="break-words">{t('common.appName')}</span>
+              <Link to={lp('/')} className="inline-flex min-h-[44px] min-w-0 shrink items-center md:hidden" aria-label={t('common.appName')}>
+                <BrandLogo
+                  responsive
+                  priority
+                  className="w-auto object-contain"
+                  fullClassName="h-11 sm:h-12"
+                  markClassName="h-10"
+                  sizes="(max-width: 420px) 64px, 260px"
+                />
               </Link>
               <p className="hidden min-w-0 break-words text-sm text-muted md:block">
                 {user?.firstName

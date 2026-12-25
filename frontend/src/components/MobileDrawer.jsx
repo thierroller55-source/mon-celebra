@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { Check, X } from 'lucide-react';
+import BrandLogo from './brand/BrandLogo.jsx';
 
 function linkClass(isActive) {
   return `flex min-h-[48px] w-full items-center gap-3 rounded-2xl border-l-2 px-3 py-2 text-sm transition-colors ${
@@ -21,7 +22,7 @@ export default function MobileDrawer({
   onClose,
   triggerRef,
   label,
-  title,
+  title: _title,
   subtitle,
   profile,
   navItems = [],
@@ -105,8 +106,8 @@ export default function MobileDrawer({
       >
         <div className="flex items-start justify-between gap-2 border-b border-line px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
           <div className="min-w-0">
-            <p className="break-words font-heading text-xl font-bold text-gold">{title}</p>
-            {subtitle ? <p className="break-words font-ui text-label text-muted">{subtitle}</p> : null}
+            <BrandLogo className="h-10 w-auto max-w-[180px]" sizes="180px" />
+            {subtitle ? <p className="mt-1 break-words font-ui text-label text-muted">{subtitle}</p> : null}
           </div>
           <button
             ref={closeRef}
