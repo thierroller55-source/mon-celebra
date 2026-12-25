@@ -5,7 +5,13 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const sourcePath = path.join(root, 'couverure-arrier-plan.jpeg');
+const sourceArg = process.argv[2];
+const sourcePath = sourceArg
+  ? path.resolve(root, sourceArg)
+  : path.join(root, 'couverure-arrier-plan.jpeg');
+if (!sourceArg) {
+  console.warn('Usage: node scripts/optimize-cover.mjs <source-image> (defaulting to legacy local filename)');
+}
 const outputDir = path.join(root, 'frontend/public/images');
 const tokenPath = path.join(root, 'frontend/src/styles/tokens.css');
 const WIDTHS = [640, 1024, 1600, 2400];

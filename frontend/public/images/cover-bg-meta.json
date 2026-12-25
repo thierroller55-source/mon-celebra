@@ -1,6 +1,6 @@
 {
   "source": {
-    "path": "couverure-arrier-plan.jpeg",
+    "path": "(source locale supprimée)",
     "width": 700,
     "height": 467,
     "bytes": 57225,
@@ -32,6 +32,7 @@
   ],
   "notes": [
     "largest generated width is 700px source-limited (requested up to 2400px)",
-    "AVIF not generated because local sharp reports no AVIF output support"
+    "AVIF not generated because local sharp reports no AVIF output support",
+    "source image removed from repo; pass an explicit source path to scripts/optimize-cover.mjs to regenerate"
   ]
 }
