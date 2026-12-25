@@ -7,16 +7,17 @@ import {
   BRAND_LOGO_MARK_WEBP,
 } from '../../lib/brandAssets.js';
 
-const FULL_WIDTH = 1536;
+const FULL_WIDTH = 1200;
 const FULL_HEIGHT = 795;
-const MARK_WIDTH = 512;
-const MARK_HEIGHT = 148;
 
 function sourceFor(variant) {
-  if (variant === 'mark') {
-    return { png: BRAND_LOGO_MARK, webp: BRAND_LOGO_MARK_WEBP, width: MARK_WIDTH, height: MARK_HEIGHT };
-  }
-  return { png: BRAND_LOGO_FULL, webp: BRAND_LOGO_FULL_WEBP, width: FULL_WIDTH, height: FULL_HEIGHT };
+  // Une seule source officielle : logo-full (pas de fichier mark séparé).
+  return {
+    png: variant === 'mark' ? BRAND_LOGO_MARK : BRAND_LOGO_FULL,
+    webp: variant === 'mark' ? BRAND_LOGO_MARK_WEBP : BRAND_LOGO_FULL_WEBP,
+    width: FULL_WIDTH,
+    height: FULL_HEIGHT,
+  };
 }
 
 function LogoImage({ variant, className, priority, sizes }) {
