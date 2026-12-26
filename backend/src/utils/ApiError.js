@@ -20,8 +20,8 @@ export class ApiError extends Error {
     return new ApiError(401, message, code);
   }
 
-  static forbidden(message = 'Acces non autorise.', code = 'FORBIDDEN') {
-    return new ApiError(403, message, code);
+  static forbidden(message = 'Acces non autorise.', code = 'FORBIDDEN', details) {
+    return new ApiError(403, message, code, details);
   }
 
   static notFound(message = 'Ressource introuvable.', code = 'NOT_FOUND') {

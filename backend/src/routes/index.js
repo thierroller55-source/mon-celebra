@@ -6,6 +6,7 @@ import meRoutes from './me.routes.js';
 import publicRoutes from './public.routes.js';
 import uploadRoutes from './upload.routes.js';
 import eventRoutes from './event.routes.js';
+import albumRoutes from './album.routes.js';
 import categoryRoutes from './category.routes.js';
 import templateRoutes from './template.routes.js';
 import reportRoutes from './report.routes.js';
@@ -41,6 +42,9 @@ router.use('/me', meRoutes);
 
 // Evenements (organisateur, authentifie)
 router.use('/events', eventRoutes);
+
+// Albums photo (proprietaire, authentifie)
+router.use('/albums', albumRoutes);
 
 // Upload d'images (authentifie)
 router.use('/uploads', uploadRoutes);

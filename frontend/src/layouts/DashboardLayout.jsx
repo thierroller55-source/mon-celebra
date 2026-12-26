@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CreditCard, Globe, Home, LayoutDashboard, LogOut, Menu as MenuIcon, Monitor, Moon, Plus, Share2, ShieldCheck, Sun, User } from 'lucide-react';
+import { CreditCard, Globe, Home, Images, LayoutDashboard, LogOut, Menu as MenuIcon, Monitor, Moon, Plus, Share2, ShieldCheck, Sun, User } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
 import { useLocale, useLocalePath } from '../context/LocaleContext.jsx';
 import { LANGUAGE_NAMES } from '../i18n/config.js';
@@ -44,6 +44,7 @@ export default function DashboardLayout() {
   const navItems = [
     { to: lp('/dashboard'), label: t('dashboard.title'), icon: LayoutDashboard, end: true },
     { to: lp('/dashboard/creer'), label: t('common.createEvent'), icon: Plus, end: false },
+    { to: lp('/dashboard/albums'), label: 'Album', icon: Images, end: false },
     { to: lp('/dashboard/compte'), label: t('dashboard.account'), icon: User, end: false },
   ];
 

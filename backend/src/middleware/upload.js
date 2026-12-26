@@ -35,6 +35,7 @@ const posterMaxSize = QUOTAS.MAX_POSTER_SIZE_MB * 1024 * 1024;
 // Multer doit accepter le maximum toutes formules confondues : le quota reel
 // est applique ensuite dans event.service.
 const galleryHardLimit = PLAN_CATALOG[PLAN_IDS.PRO].limits.maxPhotosPerEvent;
+const albumHardLimit = PLAN_CATALOG[PLAN_IDS.PRO].limits.maxAlbumPhotos;
 
 /** Upload d'une image unique (champ "image"). */
 export const uploadSingle = multer({
@@ -56,6 +57,13 @@ export const uploadMultiple = multer({
   fileFilter,
   limits: { fileSize: maxSize, files: galleryHardLimit },
 }).array('photos', galleryHardLimit);
+
+/** Upload de plusieurs images pour un album (champ "photos"), max formule Pro. */
+export const uploadAlbumPhotos = multer({
+  storage,
+  fileFilter,
+  limits: { fileSize: maxSize, files: albumHardLimit },
+}).array('photos', albumHardLimit);
 
 const audioMaxSize = QUOTAS.MAX_AUDIO_SIZE_MB * 1024 * 1024;
 

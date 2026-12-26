@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   Users,
   CalendarDays,
+  Images,
   CheckCircle2,
   ClipboardCheck,
   MessageSquare,
@@ -16,6 +17,7 @@ import { useLocalePath } from '../../context/LocaleContext.jsx';
 const CARDS = [
   { key: 'users', label: 'Utilisateurs', icon: Users, to: '/admin/utilisateurs' },
   { key: 'events', label: 'Evenements', icon: CalendarDays, to: '/admin/evenements' },
+  { key: 'albums', label: 'Albums photo', icon: Images, to: '/admin/albums' },
   { key: 'publishedEvents', label: 'Publies', icon: CheckCircle2 },
   { key: 'rsvps', label: 'Confirmations RSVP', icon: ClipboardCheck },
   { key: 'pendingMessages', label: 'Messages en attente', icon: MessageSquare, to: '/admin/evenements' },

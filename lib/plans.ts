@@ -45,6 +45,7 @@ export const PLAN_CATALOG = Object.freeze({
     limits: Object.freeze({
       maxActiveEvents: 10,
       maxPhotosPerEvent: 5,
+      maxAlbumPhotos: 30,
       maxGuestbookMessages: 10,
       maxPosterFileMb: 10,
     }),
@@ -74,6 +75,7 @@ export const PLAN_CATALOG = Object.freeze({
       maxActiveEvents: null,
       maxActiveEventsPerPass: 20,
       maxPhotosPerEvent: 20,
+      maxAlbumPhotos: 50,
       maxGuestbookMessages: null,
       maxPosterFileMb: 10,
     }),
@@ -102,6 +104,7 @@ export const PLAN_CATALOG = Object.freeze({
     limits: Object.freeze({
       maxActiveEvents: 50,
       maxPhotosPerEvent: 50,
+      maxAlbumPhotos: 100,
       maxGuestbookMessages: null,
       maxPosterFileMb: 10,
     }),
@@ -130,6 +133,7 @@ export const PLAN_CATALOG = Object.freeze({
     limits: Object.freeze({
       maxActiveEvents: null,
       maxPhotosPerEvent: 20,
+      maxAlbumPhotos: 50,
       maxGuestbookMessages: null,
       maxPosterFileMb: 10,
     }),

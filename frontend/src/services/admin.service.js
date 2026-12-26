@@ -13,6 +13,11 @@ export const adminService = {
   events: (params) => api.get('/admin/events', { params }).then((r) => r.data.data),
   deleteEvent: (id) => api.delete(`/admin/events/${id}`).then((r) => r.data.data),
 
+  albums: (params) => api.get('/admin/albums', { params }).then((r) => r.data.data),
+  setAlbumActive: (id, isActive) =>
+    api.patch(`/admin/albums/${id}`, { isActive }).then((r) => r.data.data.album),
+  deleteAlbum: (id) => api.delete(`/admin/albums/${id}`).then((r) => r.data.data),
+
   reports: (params) => api.get('/admin/reports', { params }).then((r) => r.data.data),
   updateReport: (id, status) =>
     api.patch(`/admin/reports/${id}`, { status }).then((r) => r.data.data.report),

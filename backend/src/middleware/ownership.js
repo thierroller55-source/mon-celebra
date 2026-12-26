@@ -1,4 +1,5 @@
 import { Event } from '../models/Event.js';
+import { Album } from '../models/Album.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
@@ -19,5 +20,21 @@ export const requireEventOwner = asyncHandler(async (req, res, next) => {
   }
 
   req.event = event;
+  next();
+});
+
+/** Anti-IDOR pour les albums : seul le proprietaire peut lire ou modifier. */
+export const requireAlbumOwner = asyncHandler(async (req, res, next) => {
+  const album = await Album.findById(req.params.id).select('+accessCodeHash');
+
+  if (!album) {
+    throw ApiError.notFound('Album introuvable.');
+  }
+
+  if (String(album.ownerId) !== String(req.user.id)) {
+    throw ApiError.forbidden("Vous n'avez pas acces a cet album.");
+  }
+
+  req.album = album;
   next();
 });

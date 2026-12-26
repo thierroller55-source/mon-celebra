@@ -15,8 +15,17 @@ import {
   getEventCalendar,
   trackMusicEvent,
 } from '../controllers/public.controller.js';
+import {
+  getPublicAlbum,
+  downloadPublicPhoto,
+  downloadPublicAlbumZip,
+} from '../controllers/album.controller.js';
 
 const router = Router();
+
+router.get('/albums/:slug', getPublicAlbum);
+router.get('/albums/:slug/photos/:photoId/download', downloadPublicPhoto);
+router.get('/albums/:slug/download', downloadPublicAlbumZip);
 
 router.get('/events/:slug', optionalAuth, getPublicEvent);
 router.get('/events/:slug/calendar.ics', getEventCalendar);

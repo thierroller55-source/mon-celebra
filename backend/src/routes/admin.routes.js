@@ -19,6 +19,9 @@ import {
   deleteUser,
   listEvents,
   deleteEvent,
+  listAlbums,
+  setAlbumActive,
+  deleteAlbum,
   listReports,
   updateReport,
   listCategoriesAdmin,
@@ -55,6 +58,10 @@ router.delete('/users/:id', deleteUser);
 
 router.get('/events', listEvents);
 router.delete('/events/:id', deleteEvent);
+
+router.get('/albums', listAlbums);
+router.patch('/albums/:id', setAlbumActive);
+router.delete('/albums/:id', deleteAlbum);
 
 router.get('/reports', listReports);
 router.patch('/reports/:id', validate(reportStatusSchema), updateReport);

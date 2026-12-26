@@ -28,13 +28,35 @@ function randomName(extension) {
   return `${Date.now()}-${id}.${extension}`;
 }
 
-async function uploadToLocal(buffer, { extension }) {
-  await fs.mkdir(env.uploadDir, { recursive: true });
+function safeFolder(folder) {
+  return String(folder || '')
+    .split('/')
+    .filter((segment) => /^[a-zA-Z0-9_-]+$/.test(segment))
+    .slice(0, 8)
+    .join('/');
+}
+
+/** Chemin local securise (anti traversee) a partir d'un publicId relatif. */
+function safeLocalPath(publicId) {
+  const base = path.resolve(env.uploadDir);
+  const target = path.resolve(base, String(publicId));
+  if (target !== base && !target.startsWith(`${base}${path.sep}`)) return null;
+  return target;
+}
+
+async function uploadToLocal(buffer, { extension, folder }) {
+  // Seuls les dossiers d'albums ("moncelebra/users/<userId>/albums/<albumId>")
+  // creent une arborescence en local : les autres uploads restent a la racine
+  // pour conserver les chemins deja existants.
+  const sub = safeFolder(String(folder || '').startsWith('moncelebra/users/') ? folder : '');
+  const dir = path.join(env.uploadDir, sub);
+  await fs.mkdir(dir, { recursive: true });
   const filename = randomName(extension);
-  await fs.writeFile(path.join(env.uploadDir, filename), buffer);
+  const relative = sub ? `${sub}/${filename}` : filename;
+  await fs.writeFile(path.join(env.uploadDir, relative), buffer);
   return {
-    url: `${env.PUBLIC_BASE_URL}/uploads/${filename}`,
-    publicId: filename,
+    url: `${env.PUBLIC_BASE_URL}/uploads/${relative}`,
+    publicId: relative,
     provider: 'local',
   };
 }
@@ -64,7 +86,7 @@ export async function uploadImage(buffer, { folder = 'moncelebra', extension = '
   if (env.cloudinary.enabled) {
     return uploadToCloudinary(buffer, { folder });
   }
-  return uploadToLocal(buffer, { extension });
+  return uploadToLocal(buffer, { extension, folder });
 }
 
 function uploadAudioToCloudinary(buffer, { folder }) {
@@ -93,7 +115,7 @@ export async function uploadAudio(buffer, { folder = 'moncelebra/music', extensi
   if (env.cloudinary.enabled) {
     return uploadAudioToCloudinary(buffer, { folder });
   }
-  return uploadToLocal(buffer, { extension });
+  return uploadToLocal(buffer, { extension, folder });
 }
 
 /** Supprime un fichier audio stocke (Cloudinary "video" ou fichier local). */
@@ -105,9 +127,10 @@ export async function deleteAudio(publicId) {
     return result.result === 'ok';
   }
 
-  const safeName = path.basename(publicId);
+  const target = safeLocalPath(publicId);
+  if (!target) return false;
   try {
-    await fs.unlink(path.join(env.uploadDir, safeName));
+    await fs.unlink(target);
     return true;
   } catch {
     return false;
@@ -123,7 +146,9 @@ export async function fetchImageBytes({ url, publicId }) {
   if (!url) throw new Error('Image introuvable.');
 
   if (!env.cloudinary.enabled && publicId && !/^https?:\/\//i.test(publicId)) {
-    return fs.readFile(path.join(env.uploadDir, publicId));
+    const target = safeLocalPath(publicId);
+    if (!target) throw new Error('Chemin image invalide.');
+    return fs.readFile(target);
   }
 
   const response = await fetch(url);
@@ -142,9 +167,10 @@ export async function deleteImage(publicId) {
     return result.result === 'ok';
   }
 
-  const safeName = path.basename(publicId);
+  const target = safeLocalPath(publicId);
+  if (!target) return false;
   try {
-    await fs.unlink(path.join(env.uploadDir, safeName));
+    await fs.unlink(target);
     return true;
   } catch {
     return false;

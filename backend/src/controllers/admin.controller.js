@@ -1,5 +1,6 @@
 import { User } from '../models/User.js';
 import { Event } from '../models/Event.js';
+import { Album } from '../models/Album.js';
 import { Category } from '../models/Category.js';
 import { Template } from '../models/Template.js';
 import { Report } from '../models/Report.js';
@@ -8,6 +9,7 @@ import { GuestbookMessage } from '../models/GuestbookMessage.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import * as eventService from '../services/event.service.js';
+import * as albumService from '../services/album.service.js';
 import { EVENT_STATUS, GUESTBOOK_STATUS } from '../config/constants.js';
 import { env } from '../config/env.js';
 import { sendEmail, maskEmail } from '../services/mailer.service.js';
@@ -34,6 +36,7 @@ export const getStats = asyncHandler(async (req, res) => {
     users,
     totalEvents,
     publishedEvents,
+    albums,
     totalRsvps,
     pendingMessages,
     openReports,
@@ -42,6 +45,7 @@ export const getStats = asyncHandler(async (req, res) => {
     User.countDocuments({ isGuest: { $ne: true } }),
     Event.countDocuments(),
     Event.countDocuments({ status: EVENT_STATUS.PUBLISHED }),
+    Album.countDocuments(),
     Rsvp.countDocuments(),
     GuestbookMessage.countDocuments({ status: GUESTBOOK_STATUS.PENDING }),
     Report.countDocuments({ status: 'open' }),
@@ -58,6 +62,7 @@ export const getStats = asyncHandler(async (req, res) => {
         users,
         events: totalEvents,
         publishedEvents,
+        albums,
         rsvps: totalRsvps,
         pendingMessages,
         openReports,
@@ -135,6 +140,10 @@ export const deleteUser = asyncHandler(async (req, res) => {
   for (const event of events) {
     await eventService.deleteEvent(event);
   }
+  const albums = await Album.find({ ownerId: user._id });
+  for (const album of albums) {
+    await albumService.deleteAlbum(album);
+  }
   await Notification.deleteMany({ userId: user._id });
   await user.deleteOne();
 
@@ -171,6 +180,71 @@ export const deleteEvent = asyncHandler(async (req, res) => {
   if (!event) throw ApiError.notFound('Evenement introuvable.');
   await eventService.deleteEvent(event);
   res.json({ success: true, data: { message: 'Evenement supprime.' } });
+});
+
+/* -------------------------------- Albums --------------------------------- */
+
+export const listAlbums = asyncHandler(async (req, res) => {
+  const { page, limit, skip } = parsePagination(req);
+  const filter = {};
+  const search = req.query.search?.trim();
+
+  if (search) {
+    const rx = new RegExp(escapeRegex(search), 'i');
+    const owners = await User.find({
+      $or: [{ email: rx }, { firstName: rx }, { lastName: rx }],
+    }).select('_id');
+    filter.$or = [{ name: rx }, { slug: rx }, { ownerId: { $in: owners.map((u) => u._id) } }];
+  }
+  if (req.query.active === 'true') filter.isActive = true;
+  if (req.query.active === 'false') filter.isActive = false;
+
+  const [albums, total] = await Promise.all([
+    Album.find(filter)
+      .populate('ownerId', 'firstName lastName email plan proUntil premiumUntil')
+      .populate('eventId', 'title slug date')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit),
+    Album.countDocuments(filter),
+  ]);
+
+  const entitlementCache = new Map();
+  const items = await Promise.all(
+    albums.map(async (album) => {
+      const ownerKey = String(album.ownerId?._id || album.ownerId);
+      if (!entitlementCache.has(ownerKey)) {
+        entitlementCache.set(ownerKey, await albumService.getAlbumEntitlements(ownerKey));
+      }
+      const entitlements = entitlementCache.get(ownerKey);
+      return {
+        ...album.toObject(),
+        photoCount: album.photos?.length || 0,
+        ownerPlan: entitlements.plan,
+        photoLimit: entitlements.limits.maxAlbumPhotos,
+      };
+    }),
+  );
+
+  res.json({
+    success: true,
+    data: { albums: items, pagination: { page, limit, total, pages: Math.ceil(total / limit) } },
+  });
+});
+
+export const setAlbumActive = asyncHandler(async (req, res) => {
+  const album = await Album.findById(req.params.id);
+  if (!album) throw ApiError.notFound('Album introuvable.');
+  if (typeof req.body.isActive === 'boolean') album.isActive = req.body.isActive;
+  await album.save();
+  res.json({ success: true, data: { album: album.toObject() } });
+});
+
+export const deleteAlbum = asyncHandler(async (req, res) => {
+  const album = await Album.findById(req.params.id);
+  if (!album) throw ApiError.notFound('Album introuvable.');
+  await albumService.deleteAlbum(album);
+  res.json({ success: true, data: { message: 'Album supprime.' } });
 });
 
 /* -------------------------------- Reports --------------------------------- */

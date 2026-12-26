@@ -31,12 +31,16 @@ import EvenementProfessionnel from '../pages/create/EvenementProfessionnel.jsx';
 import Commemoration from '../pages/create/Commemoration.jsx';
 import Autres from '../pages/create/Autres.jsx';
 import EventPublic from '../pages/public/EventPublic.jsx';
+import AlbumPublic from '../pages/public/AlbumPublic.jsx';
+import Albums from '../pages/dashboard/Albums.jsx';
+import AlbumManage from '../pages/dashboard/AlbumManage.jsx';
 import NotFound from '../pages/public/NotFound.jsx';
 import Tarifs from '../pages/public/Tarifs.jsx';
 import TemplateDetail from '../pages/public/TemplateDetail.jsx';
 import AdminHome from '../pages/admin/AdminHome.jsx';
 import AdminUsers from '../pages/admin/AdminUsers.jsx';
 import AdminEvents from '../pages/admin/AdminEvents.jsx';
+import AdminAlbums from '../pages/admin/AdminAlbums.jsx';
 import AdminReports from '../pages/admin/AdminReports.jsx';
 import AdminCategories from '../pages/admin/AdminCategories.jsx';
 import AdminTemplates from '../pages/admin/AdminTemplates.jsx';
@@ -64,6 +68,7 @@ function renderRouteTree() {
         <Route path="categories" element={<ChooseCategory />} />
         <Route path="modeles/:id" element={<TemplateDetail />} />
         <Route path="e/:slug" element={<EventPublic />} />
+        <Route path="album/:slug" element={<AlbumPublic />} />
         <Route path="tarifs" element={<Tarifs />} />
         <Route path="connexion" element={<Login />} />
         <Route path="inscription" element={<Signup />} />
@@ -90,6 +95,8 @@ function renderRouteTree() {
           <Route path="evenements/:id" element={<EventManage />} />
           <Route path="evenements/:id/editer" element={<EventEdit />} />
           <Route path="evenements/:id/apercu" element={<EventPreview />} />
+          <Route path="albums" element={<Albums />} />
+          <Route path="albums/:id" element={<AlbumManage />} />
           <Route path="compte" element={<MonCompte />} />
         </Route>
       </Route>
@@ -100,6 +107,7 @@ function renderRouteTree() {
           <Route path="inscription" element={<Register />} />
           <Route path="utilisateurs" element={<AdminUsers />} />
           <Route path="evenements" element={<AdminEvents />} />
+          <Route path="albums" element={<AdminAlbums />} />
           <Route path="signalements" element={<AdminReports />} />
           <Route path="categories" element={<AdminCategories />} />
           <Route path="templates" element={<AdminTemplates />} />

@@ -6,6 +6,11 @@ export const publicService = {
       .get(`/public/events/${slug}`, { params: code ? { code } : {} })
       .then((r) => r.data.data.event),
 
+  getAlbum: (slug, code) =>
+    api
+      .get(`/public/albums/${encodeURIComponent(slug)}`, { params: code ? { code } : {} })
+      .then((r) => r.data.data.album),
+
   rsvp: (slug, payload) =>
     api.post(`/public/events/${slug}/rsvp`, payload).then((r) => r.data.data.rsvp),
 
