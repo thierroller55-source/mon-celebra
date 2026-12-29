@@ -1,7 +1,14 @@
+import path from 'node:path';
 import multer from 'multer';
 import { env } from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
-import { ALLOWED_AUDIO_MIME, ALLOWED_IMAGE_MIME, QUOTAS } from '../config/constants.js';
+import {
+  ALLOWED_ALBUM_IMAGE_EXT,
+  ALLOWED_ALBUM_IMAGE_MIME,
+  ALLOWED_AUDIO_MIME,
+  ALLOWED_IMAGE_MIME,
+  QUOTAS,
+} from '../config/constants.js';
 import { PLAN_CATALOG, PLAN_IDS } from '../config/plans.js';
 
 const storage = multer.memoryStorage();
@@ -30,7 +37,21 @@ function audioFilter(req, file, cb) {
   );
 }
 
+function albumFileFilter(req, file, cb) {
+  const ext = path.extname(String(file.originalname || '')).toLowerCase();
+  if (ALLOWED_ALBUM_IMAGE_MIME.includes(file.mimetype) || ALLOWED_ALBUM_IMAGE_EXT.includes(ext)) {
+    return cb(null, true);
+  }
+  return cb(
+    ApiError.badRequest(
+      'Format non autorisé. Formats acceptés : JPG, PNG, HEIC et WebP (10 Mo max par photo).',
+      'INVALID_FILE_TYPE',
+    ),
+  );
+}
+
 const maxSize = Math.min(env.MAX_FILE_SIZE_MB, QUOTAS.MAX_FILE_SIZE_MB) * 1024 * 1024;
+const albumMaxSize = QUOTAS.MAX_ALBUM_FILE_SIZE_MB * 1024 * 1024;
 const posterMaxSize = QUOTAS.MAX_POSTER_SIZE_MB * 1024 * 1024;
 // Multer doit accepter le maximum toutes formules confondues : le quota reel
 // est applique ensuite dans event.service.
@@ -58,11 +79,11 @@ export const uploadMultiple = multer({
   limits: { fileSize: maxSize, files: galleryHardLimit },
 }).array('photos', galleryHardLimit);
 
-/** Upload de plusieurs images pour un album (champ "photos"), max formule Pro. */
+/** Upload de plusieurs images pour un album (JPG/PNG/HEIC/WebP, 10 Mo max). */
 export const uploadAlbumPhotos = multer({
   storage,
-  fileFilter,
-  limits: { fileSize: maxSize, files: albumHardLimit },
+  fileFilter: albumFileFilter,
+  limits: { fileSize: albumMaxSize, files: albumHardLimit },
 }).array('photos', albumHardLimit);
 
 const audioMaxSize = QUOTAS.MAX_AUDIO_SIZE_MB * 1024 * 1024;

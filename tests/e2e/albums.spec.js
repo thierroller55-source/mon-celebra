@@ -64,6 +64,41 @@ const test = base.extend({
   ],
 });
 
+/** WebKit WPE headless ne tick pas rAF sur les onglets secondaires :
+ *  la verification de stabilite et le scroll de Playwright bloquent. Sous
+ *  WebKit on declenche donc un click DOM natif ; Chromium garde un vrai click
+ *  souris avec toute la verification d'actionnabilite. */
+async function click(locator, options = {}) {
+  if (test.info().project.name === 'webkit' && !options.force) {
+    await expect(locator).toBeVisible();
+    return locator.evaluate((el) => el.click());
+  }
+  return locator.click(options);
+}
+
+async function fill(locator, value) {
+  if (test.info().project.name === 'webkit') {
+    await expect(locator).toBeVisible();
+    return locator.evaluate((el, v) => {
+      const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+      Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    }, value);
+  }
+  return locator.fill(value);
+}
+
+async function setChecked(locator, checked) {
+  if (test.info().project.name === 'webkit') {
+    await expect(locator).toBeVisible();
+    return locator.evaluate((el, v) => {
+      if (el.checked !== v) el.click();
+    }, checked);
+  }
+  return checked ? locator.check() : locator.uncheck();
+}
+
 test.describe.configure({ mode: 'serial' });
 
 let seq = 0;
@@ -117,13 +152,21 @@ async function signup(page, base, { email, firstName = 'Awa', lastName = 'Diop',
 
 test('creation, import multiple, couverture, partage et galerie publique', async ({
   page,
-  context,
   browser,
   albumBase,
 }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.addInitScript(() => {
     window.__albumShareCalls = [];
+    window.__clipboard = '';
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (text) => {
+          window.__clipboard = text;
+        },
+        readText: async () => window.__clipboard,
+      },
+      configurable: true,
+    });
     Object.defineProperty(navigator, 'share', {
       value: async (data) => {
         window.__albumShareCalls.push(data);
@@ -135,48 +178,53 @@ test('creation, import multiple, couverture, partage et galerie publique', async
   await signup(page, albumBase, { email: uniqueEmail() });
   await page.goto(`${albumBase}/dashboard/albums`, { waitUntil: 'networkidle' });
   await expect(page.getByRole('heading', { name: 'Mes albums photo' })).toBeVisible();
-  await expect(page.getByText(/0 photos utilisées sur 30 \(30 restantes\)/)).toBeVisible();
+  await expect(page.getByText('Votre limite par album')).toBeVisible();
+  await expect(page.getByText(/30 photos par album/)).toBeVisible();
 
   // Creation depuis le dashboard
-  await page.getByRole('button', { name: 'Créer un album' }).first().click();
-  await page.getByPlaceholder('Ex. Mariage de Awa et Ibrahima').fill('Mariage de Awa');
-  await page.getByLabel('Date de l’événement').fill('2026-06-15');
-  await page.getByPlaceholder('Quelques mots sur cet album...').fill('Souvenirs inoubliables');
-  await page.getByRole('button', { name: 'Créer l’album', exact: true }).click();
+  await click(page.getByRole('button', { name: 'Créer un album' }).first());
+  await fill(page.getByPlaceholder('Ex. Mariage de Awa et Ibrahima'), 'Mariage de Awa');
+  await fill(page.getByLabel('Date de l’événement'), '2026-06-15');
+  await fill(page.getByPlaceholder('Quelques mots sur cet album...'), 'Souvenirs inoubliables');
+  await click(page.getByRole('button', { name: 'Créer l’album', exact: true }));
   await expect(page.getByRole('heading', { name: 'Mariage de Awa' })).toBeVisible();
-  await expect(page.locator('article').first().getByText('0 photos')).toBeVisible();
+  await expect(page.locator('article').first().getByText(/0\/30 photos/)).toBeVisible();
 
   // Gestion : import multiple, couverture, reorganisation, apercu
-  await page.getByRole('link', { name: 'Gérer' }).click();
+  await click(page.getByRole('link', { name: 'Gérer' }));
   await expect(page.getByRole('heading', { name: 'Ajouter des photos' })).toBeVisible();
   await page.locator('input[type="file"]').setInputFiles(await imageFiles(3));
   await expect(page.getByRole('heading', { name: 'Photos de l’album (3)' })).toBeVisible();
   await expect(page.getByText(/3 \/ 30 utilisées · 27 restantes/)).toBeVisible();
   await expect(page.getByText('Couverture', { exact: true })).toHaveCount(1);
 
-  await page.getByTitle('Définir comme couverture').nth(1).click();
+  await click(page.getByTitle('Définir comme couverture').nth(1));
   await expect(page.getByText('Photo de couverture mise à jour.')).toBeVisible();
-  await page.getByTitle('Déplacer après').first().click();
+  await click(page.getByTitle('Déplacer après').first());
   await expect(page.getByTitle('Agrandir').first()).toBeVisible();
-  await page.getByTitle('Agrandir').first().click();
+  await click(page.getByTitle('Agrandir').first());
   await expect(page.getByRole('dialog', { name: 'Aperçu de la photo' })).toBeVisible();
-  await page.getByRole('dialog', { name: 'Aperçu de la photo' }).getByRole('button', { name: 'Fermer' }).click();
+  await click(page.getByRole('dialog', { name: 'Aperçu de la photo' }).getByRole('button', { name: 'Fermer' }));
   await expect(page.getByRole('dialog', { name: 'Aperçu de la photo' })).toBeHidden();
 
   // Partage : copier, WhatsApp, partage natif
   const share = page.getByRole('heading', { name: 'Partager l’album' }).locator('..');
-  await share.getByRole('button', { name: 'Copier le lien' }).click();
-  const publicLink = await page.evaluate(() => navigator.clipboard.readText());
+  await click(share.getByRole('button', { name: 'Copier le lien' }));
+  const publicLink = await page.evaluate(() => window.__clipboard);
   expect(publicLink).toMatch(/^https:\/\/mon-celebra\.vercel\.app\/album\//);
   const slug = publicLink.split('/album/')[1];
+  expect(slug).toMatch(/^mariage-de-awa-[a-f0-9]{32}$/);
   await expect(share.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
     'href',
     new RegExp(encodeURIComponent(publicLink)),
   );
-  await share.getByRole('button', { name: 'Partager', exact: true }).click();
+  await click(share.getByRole('button', { name: 'Partager', exact: true }));
   const calls = await page.evaluate(() => window.__albumShareCalls);
   expect(calls).toHaveLength(1);
   expect(calls[0].url).toBe(publicLink);
+  await expect(page.getByText('QR code de l’album')).toBeVisible();
+  await expect(page.getByRole('img', { name: `QR code de l’album Mariage de Awa` })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Télécharger le QR code' })).toBeVisible();
 
   // Page publique sans compte, sur mobile
   const guest = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -185,20 +233,43 @@ test('creation, import multiple, couverture, partage et galerie publique', async
   await expect(pub.getByRole('heading', { name: 'Mariage de Awa' })).toBeVisible();
   await expect(pub.getByText('Souvenirs inoubliables')).toBeVisible();
   await expect(pub.locator('img[alt*="Mon Celebra"]').first()).toBeVisible();
+  await expect(pub.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   await expect(pub.getByRole('button', { name: 'Agrandir la photo 1' })).toBeVisible();
   expect(await pub.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(2);
 
-  await pub.getByRole('button', { name: 'Agrandir la photo 1' }).click();
+  const thumbSrc = await pub
+    .getByRole('button', { name: 'Agrandir la photo 1' })
+    .locator('img')
+    .getAttribute('src');
+
+  await click(pub.getByRole('button', { name: 'Agrandir la photo 1' }));
   await expect(pub.getByRole('dialog', { name: 'Aperçu grand format' })).toBeVisible();
+  const hdSrc = await pub.getByRole('dialog', { name: 'Aperçu grand format' }).locator('img').getAttribute('src');
+  expect(hdSrc).toBeTruthy();
+  expect(hdSrc).not.toBe(thumbSrc, 'plein ecran en HD, grille en miniature');
   await pub.keyboard.press('ArrowRight');
   await expect(pub.getByText('2 / 3')).toBeVisible();
   await pub.keyboard.press('Escape');
   await expect(pub.getByRole('dialog', { name: 'Aperçu grand format' })).toBeHidden();
 
-  await expect(pub.getByRole('link', { name: /Télécharger tout l’album/ })).toHaveAttribute(
-    'href',
-    /\/api\/public\/albums\//,
-  );
+  // Tablette : aucun debordement horizontal
+  await pub.setViewportSize({ width: 768, height: 1024 });
+  expect(await pub.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(2);
+  await pub.setViewportSize({ width: 390, height: 844 });
+
+  // Selection d'une photo, puis de toutes, et telechargement ZIP
+  await click(pub.getByRole('button', { name: 'Sélectionner la photo 1' }));
+  await expect(pub.getByRole('button', { name: 'Télécharger la sélection (1)' })).toBeEnabled();
+  const singleZip = pub.waitForEvent('download');
+  await click(pub.getByRole('button', { name: 'Télécharger la sélection (1)' }));
+  expect((await singleZip).suggestedFilename()).toMatch(/\.zip$/);
+
+  await click(pub.getByRole('button', { name: 'Tout sélectionner' }));
+  await expect(pub.getByRole('button', { name: 'Télécharger la sélection (3)' })).toBeEnabled();
+  const allZip = pub.waitForEvent('download');
+  await click(pub.getByRole('button', { name: 'Télécharger tout l’album (ZIP)' }));
+  expect((await allZip).suggestedFilename()).toMatch(/\.zip$/);
+
   await expect(pub.getByRole('link', { name: 'Télécharger la photo 1' })).toHaveAttribute(
     'href',
     /\/download/,
@@ -213,14 +284,14 @@ test('protection par code, desactivation et suppression cote admin', async ({ pa
     lastName: 'Sow',
   });
   await page.goto(`${albumBase}/dashboard/albums`, { waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: 'Créer un album' }).first().click();
-  await page.getByPlaceholder('Ex. Mariage de Awa et Ibrahima').fill('Album privé');
-  await page.getByLabel('Protéger l’album par un code d’accès').check();
-  await page.getByPlaceholder('Code (4 caractères minimum)').fill('2468');
-  await page.getByRole('button', { name: 'Créer l’album', exact: true }).click();
+  await click(page.getByRole('button', { name: 'Créer un album' }).first());
+  await fill(page.getByPlaceholder('Ex. Mariage de Awa et Ibrahima'), 'Album privé');
+  await setChecked(page.getByLabel('Protéger l’album par un code d’accès'), true);
+  await fill(page.getByPlaceholder('Code (4 caractères minimum)'), '2468');
+  await click(page.getByRole('button', { name: 'Créer l’album', exact: true }));
   await expect(page.getByRole('heading', { name: 'Album privé' })).toBeVisible();
 
-  await page.getByRole('link', { name: 'Gérer' }).click();
+  await click(page.getByRole('link', { name: 'Gérer' }));
   await page.locator('input[type="file"]').setInputFiles(await imageFiles(1));
   await expect(page.getByRole('heading', { name: 'Photos de l’album (1)' })).toBeVisible();
   const href = await page.getByRole('link', { name: 'Voir la page publique' }).getAttribute('href');
@@ -230,13 +301,24 @@ test('protection par code, desactivation et suppression cote admin', async ({ pa
   const pub = await guest.newPage();
   await pub.goto(`${albumBase}/album/${slug}`, { waitUntil: 'networkidle' });
   await expect(pub.getByRole('heading', { name: 'Album protégé' })).toBeVisible();
-  await pub.getByPlaceholder('Code d’accès').fill('0000');
-  await pub.getByRole('button', { name: 'Accéder à l’album' }).click();
+  await fill(pub.getByPlaceholder('Code d’accès'), '0000');
+  await click(pub.getByRole('button', { name: 'Accéder à l’album' }));
   await expect(pub.getByRole('heading', { name: 'Album protégé' })).toBeVisible();
-  await pub.getByPlaceholder('Code d’accès').fill('2468');
-  await pub.getByRole('button', { name: 'Accéder à l’album' }).click();
+  await fill(pub.getByPlaceholder('Code d’accès'), '2468');
+  await click(pub.getByRole('button', { name: 'Accéder à l’album' }));
   await expect(pub.getByRole('heading', { name: 'Album privé' })).toBeVisible();
   await expect(pub.getByRole('button', { name: 'Agrandir la photo 1' })).toBeVisible();
+  await expect(pub.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+
+  // Le proprietaire desactive le lien a tout moment, puis le reactivate
+  await setChecked(page.getByLabel('Album actif (accessible par le lien public)'), false);
+  await click(page.getByRole('button', { name: 'Enregistrer' }));
+  await expect(page.getByText('Le lien est désactivé : les invités ne peuvent plus y accéder.')).toBeVisible();
+  await pub.reload({ waitUntil: 'networkidle' });
+  await expect(pub.getByText('Album indisponible')).toBeVisible();
+  await expect(pub.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  await setChecked(page.getByLabel('Album actif (accessible par le lien public)'), true);
+  await click(page.getByRole('button', { name: 'Enregistrer' }));
 
   // Back-office : recherche, proprietaire, forfait, desactivation, suppression
   const adminPage = await browser.newPage({ viewport: { width: 1280, height: 800 } });
@@ -249,20 +331,20 @@ test('protection par code, desactivation et suppression cote admin', async ({ pa
   });
   await adminPage.goto(`${albumBase}/admin/albums`, { waitUntil: 'networkidle' });
   await expect(adminPage.getByRole('heading', { name: 'Albums photo' })).toBeVisible();
-  await adminPage.getByPlaceholder('Rechercher un album, un propriétaire...').fill('Album privé');
-  await adminPage.getByRole('button', { name: 'Rechercher' }).click();
+  await fill(adminPage.getByPlaceholder('Rechercher un album, un propriétaire...'), 'Album privé');
+  await click(adminPage.getByRole('button', { name: 'Rechercher' }));
   const row = adminPage.locator('tbody tr').filter({ hasText: 'Album privé' });
   await expect(row).toBeVisible();
   await expect(row).toContainText(user.email);
   await expect(row).toContainText('1 / 30');
   await expect(row).toContainText('free');
 
-  await row.getByRole('button', { name: 'Désactiver' }).click();
+  await click(row.getByRole('button', { name: 'Désactiver' }));
   await expect(row.getByText('Désactivé')).toBeVisible();
   await pub.reload({ waitUntil: 'networkidle' });
   await expect(pub.getByText('Album indisponible')).toBeVisible();
 
-  await row.getByRole('button', { name: 'Supprimer' }).click();
+  await click(row.getByRole('button', { name: 'Supprimer' }));
   await expect(adminPage.locator('tbody tr').filter({ hasText: 'Album privé' })).toHaveCount(0);
   await guest.close();
   await adminPage.close();
@@ -284,10 +366,9 @@ test('quota 30 bloque l import sans supprimer les photos, upgrade Pro debloque',
   );
 
   await page.goto(`${albumBase}/dashboard/albums`, { waitUntil: 'networkidle' });
-  await expect(page.getByText(/30 photos utilisées sur 30 \(0 restantes\)/)).toBeVisible();
-  await expect(page.getByText('Limite atteinte : les photos existantes sont conservées')).toBeVisible();
+  await expect(page.locator('article').first().getByText('30/30 photos')).toBeVisible();
 
-  await page.getByRole('link', { name: 'Gérer' }).click();
+  await click(page.getByRole('link', { name: 'Gérer' }));
   await expect(page.getByRole('heading', { name: 'Album quota' })).toBeVisible();
   await expect(page.getByText(/30 \/ 30 utilisées · 0 restantes/)).toBeVisible();
   await expect(page.getByText(/aucune photo existante n’est supprimée/)).toBeVisible();

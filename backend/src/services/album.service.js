@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import mongoose from 'mongoose';
+import path from 'node:path';
 import bcrypt from 'bcryptjs';
 
 import { Album } from '../models/Album.js';
@@ -8,11 +8,16 @@ import { User } from '../models/User.js';
 import { ApiError } from '../utils/ApiError.js';
 import { slugify } from '../utils/slugify.js';
 import { logger } from '../utils/logger.js';
-import { EVENT_STATUS } from '../config/constants.js';
+import { EVENT_STATUS, QUOTAS } from '../config/constants.js';
 import { DAY_MS, PLAN_CATALOG, PLAN_IDS, getEntitlements } from '../config/plans.js';
 import { countActiveEventPasses } from './plan.service.js';
-import { processImage } from './image.service.js';
-import { uploadImage, deleteImage, fetchImageBytes } from './storage.service.js';
+import { processAlbumPhoto } from './image.service.js';
+import {
+  assertOnlineAlbumStorage,
+  uploadImage,
+  deleteImage,
+  fetchImageBytes,
+} from './storage.service.js';
 import { buildZip } from './zip.service.js';
 
 const ACTIVE_EVENT_STATUSES = [
@@ -22,10 +27,10 @@ const ACTIVE_EVENT_STATUSES = [
 ];
 
 /**
- * Determines the effective album photo quota for an account (server-side,
- * non-bypassable): the best entitlement among the account plan and any active
- * Event Pass / legacy premium event owned by this user.
- * Total album photos across ALL albums of the owner are checked against it.
+ * Determines the effective photo limit per album (server-side, non-bypassable):
+ * the best entitlement among the account plan and any active Event Pass /
+ * legacy premium event owned by this user. The limit applies to EACH album
+ * independently (30 / 50 / 100 photos per album).
  */
 export async function getAlbumEntitlements(ownerId) {
   const user = await User.findById(ownerId).select('plan proUntil premiumUntil');
@@ -53,20 +58,14 @@ export async function getAlbumEntitlements(ownerId) {
   return best;
 }
 
-export async function countOwnerAlbumPhotos(ownerId) {
-  const [row] = await Album.aggregate([
-    { $match: { ownerId: new mongoose.Types.ObjectId(String(ownerId)) } },
-    { $project: { count: { $size: '$photos' } } },
-    { $group: { _id: null, total: { $sum: '$count' } } },
-  ]);
-  return row?.total || 0;
-}
-
-export async function getAlbumQuota(ownerId) {
-  const [entitlements, used] = await Promise.all([
-    getAlbumEntitlements(ownerId),
-    countOwnerAlbumPhotos(ownerId),
-  ]);
+export async function getAlbumQuota(albumOrOwner) {
+  const ownerId = albumOrOwner?.ownerId || albumOrOwner;
+  const used = Array.isArray(albumOrOwner?.photos)
+    ? albumOrOwner.photos.length
+    : Array.isArray(albumOrOwner)
+      ? albumOrOwner.length
+      : 0;
+  const entitlements = await getAlbumEntitlements(ownerId);
   const limit = entitlements.limits.maxAlbumPhotos;
   return {
     plan: entitlements.plan,
@@ -77,11 +76,11 @@ export async function getAlbumQuota(ownerId) {
   };
 }
 
-async function assertAlbumPhotoQuota(ownerId, incomingCount) {
-  const quota = await getAlbumQuota(ownerId);
+async function assertAlbumPhotoQuota(album, incomingCount) {
+  const quota = await getAlbumQuota(album);
   if (incomingCount > quota.remaining) {
     throw ApiError.forbidden(
-      `Limite de ${quota.limit} photos d'album atteinte (${quota.used} utilisées). Supprimez des photos ou passez à une formule supérieure pour continuer.`,
+      `Limite de ${quota.limit} photos par album atteinte (${quota.used}/${quota.limit}). Supprimez des photos ou passez à une formule supérieure pour continuer.`,
       'PLAN_LIMIT_ALBUM_PHOTOS',
       { quota },
     );
@@ -90,12 +89,13 @@ async function assertAlbumPhotoQuota(ownerId, incomingCount) {
 }
 
 async function generateUniqueAlbumSlug(name) {
-  const base = slugify(name).slice(0, 40) || 'album';
+  // 16 octets aleatoires (128 bits) : lien long impossible a deviner.
+  const base = slugify(name).slice(0, 30) || 'album';
   for (let attempt = 0; attempt < 5; attempt += 1) {
-    const slug = `${base}-${crypto.randomBytes(4).toString('hex')}`;
+    const slug = `${base}-${crypto.randomBytes(16).toString('hex')}`;
     if (!(await Album.exists({ slug }))) return slug;
   }
-  return `${base}-${crypto.randomBytes(8).toString('hex')}`;
+  return `${base}-${crypto.randomBytes(24).toString('hex')}`;
 }
 
 async function assertEventAllowed(eventId, ownerId) {
@@ -111,24 +111,42 @@ function formatAlbum(album, quota = null) {
   const obj = album.toObject ? album.toObject() : { ...album };
   delete obj.accessCodeHash;
   if (Array.isArray(obj.photos)) {
-    obj.photos = [...obj.photos].sort((a, b) => (a.order || 0) - (b.order || 0));
+    obj.photos = [...obj.photos]
+      .sort((a, b) => (a.order || 0) - (b.order || 0))
+      .map((photo) => ({
+        ...photo,
+        thumbUrl: photo.thumbUrl || photo.url,
+      }));
   }
   return { ...obj, quota };
 }
 
 export async function listAlbums(ownerId) {
-  const [albums, quota] = await Promise.all([
+  const [albums, entitlements] = await Promise.all([
     Album.find({ ownerId })
       .populate('eventId', 'title slug date category')
       .sort({ createdAt: -1 }),
-    getAlbumQuota(ownerId),
+    getAlbumEntitlements(ownerId),
   ]);
-  return { albums: albums.map((album) => formatAlbum(album)), quota };
+  const limit = entitlements.limits.maxAlbumPhotos;
+  const plan = entitlements.plan;
+  const buildQuota = (used) => ({
+    plan,
+    limit,
+    used,
+    remaining: Math.max(0, limit - used),
+    canAdd: used < limit,
+  });
+  const maxUsed = albums.reduce((max, album) => Math.max(max, album.photos?.length || 0), 0);
+  return {
+    albums: albums.map((album) => formatAlbum(album, buildQuota(album.photos?.length || 0))),
+    quota: buildQuota(maxUsed),
+  };
 }
 
 export async function getAlbum(album) {
   await album.populate('eventId', 'title slug date category');
-  return formatAlbum(album, await getAlbumQuota(album.ownerId));
+  return formatAlbum(album, await getAlbumQuota(album));
 }
 
 export async function createAlbum(ownerId, data) {
@@ -204,32 +222,66 @@ export async function updateAlbum(album, data) {
   return getAlbum(album);
 }
 
+/** Detecte un fichier HEIC/HEIF par MIME, extension ou signature "ftyp". */
+function isHeicFile(file) {
+  const mime = String(file?.mimetype || '').toLowerCase();
+  const ext = path.extname(String(file?.originalname || '')).toLowerCase();
+  if (['image/heic', 'image/heif', '.heic', '.heif'].includes(mime) || ['.heic', '.heif'].includes(ext)) {
+    return true;
+  }
+  const header = Buffer.isBuffer(file?.buffer) ? file.buffer.subarray(0, 16) : Buffer.alloc(0);
+  if (header.length < 12 || header.subarray(4, 8).toString('ascii') !== 'ftyp') return false;
+  return /heic|heix|mif1|hevc/.test(header.subarray(8, 16).toString('ascii'));
+}
+
 export async function addPhotos(album, files) {
   if (!files?.length) {
     throw ApiError.badRequest('Aucune photo reçue.', 'NO_FILE');
   }
-  const quota = await assertAlbumPhotoQuota(album.ownerId, files.length);
+  // En production, les photos d'album ne peuvent pas etre ecrites sur le
+  // disque ephemeral de l'hebergeur : Cloudinary est obligatoire.
+  assertOnlineAlbumStorage();
+  const quota = await assertAlbumPhotoQuota(album, files.length);
+  const maxBytes = QUOTAS.MAX_ALBUM_FILE_SIZE_MB * 1024 * 1024;
   const startOrder = album.photos.length;
   const folder = `moncelebra/users/${album.ownerId}/albums/${album._id}`;
   const stored = [];
+  const uploadedIds = [];
 
   try {
     for (let index = 0; index < files.length; index += 1) {
       const file = files[index];
-      const processed = await processImage(file.buffer);
-      const image = await uploadImage(processed.buffer, {
-        folder,
-        extension: processed.format,
-      });
+      if (file.size > maxBytes) {
+        throw ApiError.badRequest(
+          'Chaque photo doit faire 10 Mo maximum.',
+          'FILE_TOO_LARGE',
+        );
+      }
+      let processed;
+      try {
+        processed = await processAlbumPhoto(file.buffer, { heic: isHeicFile(file) });
+      } catch {
+        throw ApiError.badRequest(
+          'Impossible de lire cette image. Formats acceptés : JPG, PNG, HEIC et WebP.',
+          'INVALID_IMAGE',
+        );
+      }
+      const [image, thumb] = await Promise.all([
+        uploadImage(processed.full.buffer, { folder, extension: processed.full.format }),
+        uploadImage(processed.thumb.buffer, { folder, extension: processed.thumb.format }),
+      ]);
+      uploadedIds.push(image.publicId, thumb.publicId);
       stored.push({
         url: image.url,
         publicId: image.publicId,
+        thumbUrl: thumb.url,
+        thumbPublicId: thumb.publicId,
         order: startOrder + index,
         filename: String(file.originalname || '').slice(0, 200) || null,
       });
     }
   } catch (error) {
-    await Promise.allSettled(stored.map((photo) => deleteImage(photo.publicId)));
+    await Promise.allSettled(uploadedIds.map((id) => deleteImage(id)));
     throw error;
   }
 
@@ -237,11 +289,12 @@ export async function addPhotos(album, files) {
   if (!album.coverPhotoId && stored[0]) album.coverPhotoId = stored[0]._id;
   await album.save();
 
+  const nextQuota = await getAlbumQuota(album);
   return {
     added: stored.length,
     total: album.photos.length,
-    quota: await getAlbumQuota(album.ownerId),
-    album: formatAlbum(album),
+    quota: nextQuota,
+    album: formatAlbum(album, nextQuota),
   };
 }
 
@@ -249,9 +302,9 @@ export async function deletePhoto(album, photoId) {
   const photo = album.photos.id(photoId);
   if (!photo) throw ApiError.notFound('Photo introuvable.');
 
-  if (photo.publicId) {
-    await deleteImage(photo.publicId).catch(() => {});
-  }
+  await Promise.allSettled(
+    [photo.publicId, photo.thumbPublicId].filter(Boolean).map((id) => deleteImage(id)),
+  );
 
   album.photos.pull(photoId);
   album.photos.forEach((item, index) => {
@@ -262,10 +315,11 @@ export async function deletePhoto(album, photoId) {
   }
   await album.save();
 
+  const quota = await getAlbumQuota(album);
   return {
     total: album.photos.length,
-    quota: await getAlbumQuota(album.ownerId),
-    album: formatAlbum(album),
+    quota,
+    album: formatAlbum(album, quota),
   };
 }
 
@@ -289,7 +343,9 @@ export async function reorderPhotos(album, photoIds) {
 }
 
 export async function deleteAlbum(album) {
-  const publicIds = (album.photos || []).map((photo) => photo.publicId).filter(Boolean);
+  const publicIds = (album.photos || [])
+    .flatMap((photo) => [photo.publicId, photo.thumbPublicId])
+    .filter(Boolean);
   await Promise.allSettled(publicIds.map((id) => deleteImage(id)));
   await album.deleteOne();
 }
@@ -343,11 +399,12 @@ export async function downloadAlbumPhoto(album, photoId) {
   };
 }
 
-export async function downloadAlbumZip(album) {
-  const ordered = [...album.photos].sort((a, b) => (a.order || 0) - (b.order || 0));
+async function buildAlbumZip(album, photos) {
+  const ordered = [...photos].sort((a, b) => (a.order || 0) - (b.order || 0));
   const entries = [];
   for (let index = 0; index < ordered.length; index += 1) {
     const photo = ordered[index];
+    // Toujours la version haute qualite (pas la miniature) pour le telechargement.
     const buffer = await fetchImageBytes({ url: photo.url, publicId: photo.publicId });
     const ext = photoExtension(photo);
     entries.push({
@@ -359,4 +416,18 @@ export async function downloadAlbumZip(album) {
     buffer: buildZip(entries),
     filename: `${slugify(album.name) || 'album'}.zip`,
   };
+}
+
+export async function downloadAlbumZip(album) {
+  return buildAlbumZip(album, album.photos || []);
+}
+
+/** Archive ZIP d'une selection de photos (une, plusieurs ou toutes). */
+export async function downloadSelectedAlbumZip(album, photoIds) {
+  const wanted = new Set((photoIds || []).map(String));
+  const selected = (album.photos || []).filter((photo) => wanted.has(String(photo._id)));
+  if (!selected.length) {
+    throw ApiError.badRequest('Aucune photo selectionnee.', 'NO_PHOTO_SELECTED');
+  }
+  return buildAlbumZip(album, selected);
 }

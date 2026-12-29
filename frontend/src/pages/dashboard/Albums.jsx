@@ -62,8 +62,6 @@ export default function Albums() {
       .catch(() => {});
   }, [load]);
 
-  const quotaReached = quota.remaining <= 0;
-  const progress = Math.min(100, Math.round((quota.used / Math.max(1, quota.limit)) * 100));
   const upgradeUrl = buildWhatsAppUrl(buildContactMessage());
 
   const handleCreate = async (e) => {
@@ -130,17 +128,17 @@ export default function Albums() {
         </button>
       </div>
 
-      {/* Quota du compte, identique sur tous les albums */}
+      {/* Limite par album selon la formule active */}
       <section className="rounded-card border border-line bg-surface/85 p-4 shadow-card backdrop-blur-glass sm:p-5">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-label uppercase tracking-wide text-gold">Votre espace photos</p>
+            <p className="text-label uppercase tracking-wide text-gold">Votre limite par album</p>
             <p className="mt-1 text-body text-ink">
-              <strong>{quota.used}</strong> photos utilisées sur <strong>{quota.limit}</strong> ({quota.remaining} restantes)
+              Jusqu’à <strong>{quota.limit} photos par album</strong> avec la formule{' '}
+              <span className="capitalize">{quota.plan === 'event_pass' ? 'Pass Événement' : quota.plan}</span>.
             </p>
             <p className="text-sm text-muted">
-              Formule active : <span className="capitalize">{quota.plan === 'event_pass' ? 'Pass Événement' : quota.plan}</span>
-              {' · '}Le quota s’applique à l’ensemble de vos albums.
+              Gratuit : 30 · Pass Événement : 50 · Pro : 100. Chaque album affiche son propre compteur.
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
@@ -152,17 +150,6 @@ export default function Albums() {
             </a>
           </div>
         </div>
-        <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-surface-solid">
-          <div
-            className={`h-full rounded-full transition-all ${quotaReached ? 'bg-danger' : 'bg-gold'}`}
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-        {quotaReached && (
-          <p className="mt-2 text-sm font-medium text-danger">
-            Limite atteinte : les photos existantes sont conservées. Supprimez des photos ou passez à une formule supérieure pour continuer.
-          </p>
-        )}
       </section>
 
       {showForm && (
@@ -282,7 +269,7 @@ export default function Albums() {
                 <Link to={`/dashboard/albums/${album._id}`} className="block aspect-[4/3] w-full overflow-hidden bg-surface-solid">
                   {cover ? (
                     <img
-                      src={cover}
+                      src={album.coverPhoto?.thumbUrl || album.photos?.[0]?.thumbUrl || cover}
                       alt={album.name}
                       loading="lazy"
                       className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
@@ -300,7 +287,7 @@ export default function Albums() {
                       {album.name}
                     </h2>
                     <span className="shrink-0 rounded-full bg-gold/15 px-2.5 py-1 text-xs font-medium text-gold">
-                      {album.photoCount || album.photos?.length || 0} photos
+                      {album.quota?.used ?? album.photoCount ?? album.photos?.length ?? 0}/{album.quota?.limit ?? quota.limit} photos
                     </span>
                   </div>
                   <p className="mt-1 break-words text-sm text-muted">

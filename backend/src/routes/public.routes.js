@@ -26,6 +26,8 @@ const router = Router();
 router.get('/albums/:slug', getPublicAlbum);
 router.get('/albums/:slug/photos/:photoId/download', downloadPublicPhoto);
 router.get('/albums/:slug/download', downloadPublicAlbumZip);
+// Telechargement d'une selection (une / plusieurs / toutes) : POST pour passer les IDs.
+router.post('/albums/:slug/download', publicWriteLimiter, downloadPublicAlbumZip);
 
 router.get('/events/:slug', optionalAuth, getPublicEvent);
 router.get('/events/:slug/calendar.ics', getEventCalendar);

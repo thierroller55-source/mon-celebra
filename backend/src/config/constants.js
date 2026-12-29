@@ -97,6 +97,7 @@ export const QUOTAS = Object.freeze({
   MAX_ACTIVE_EVENTS: PLAN_CATALOG[PLAN_IDS.FREE].limits.maxActiveEvents,
   MAX_GALLERY_PHOTOS: PLAN_CATALOG[PLAN_IDS.FREE].limits.maxPhotosPerEvent,
   MAX_FILE_SIZE_MB: 3,
+  MAX_ALBUM_FILE_SIZE_MB: 10,
   MAX_POSTER_SIZE_MB: 10,
   MAX_AUDIO_SIZE_MB: 25,
 });
@@ -108,6 +109,24 @@ export const ALLOWED_IMAGE_MIME = Object.freeze([
 ]);
 
 export const ALLOWED_IMAGE_EXT = Object.freeze(['.jpg', '.jpeg', '.png', '.webp']);
+
+/** Formats et taille maximale des photos d'album (HEIC inclus, 10 Mo max). */
+export const ALLOWED_ALBUM_IMAGE_MIME = Object.freeze([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/heic',
+  'image/heif',
+]);
+
+export const ALLOWED_ALBUM_IMAGE_EXT = Object.freeze([
+  '.jpg',
+  '.jpeg',
+  '.png',
+  '.webp',
+  '.heic',
+  '.heif',
+]);
 
 /** Formats audio acceptes pour la musique d'ambiance. */
 export const ALLOWED_AUDIO_MIME = Object.freeze([

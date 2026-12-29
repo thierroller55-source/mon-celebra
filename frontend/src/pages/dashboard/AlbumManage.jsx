@@ -3,29 +3,30 @@ import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
-  Check,
   ExternalLink,
   GripVertical,
   ImagePlus,
   Loader2,
   Lock,
+  QrCode,
   Save,
   Star,
   Trash2,
   X,
 } from 'lucide-react';
+import QRCode from 'qrcode';
 import { useLocale } from '../../context/LocaleContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { albumService, publicAlbumUrl } from '../../services/album.service.js';
 import { eventService } from '../../services/event.service.js';
 import { getErrorMessage } from '../../services/api.js';
 import { formatDate } from '../../lib/date.js';
-import { copyText } from '../../lib/clipboard.js';
 import { buildContactMessage, buildWhatsAppUrl } from '../../lib/whatsapp.js';
 import AlbumShareButtons from '../../components/album/AlbumShareButtons.jsx';
 
-const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
-const MAX_FILE_BYTES = 3 * 1024 * 1024;
+const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']);
+const ALLOWED_EXT = ['.jpg', '.jpeg', '.png', '.webp', '.heic', '.heif'];
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 export default function AlbumManage() {
   const { id } = useParams();
@@ -112,26 +113,55 @@ export default function AlbumManage() {
     }
   };
 
+  const [qrDataUrl, setQrDataUrl] = useState('');
+
+  useEffect(() => {
+    if (!album?.slug) return undefined;
+    let mounted = true;
+    const url = publicAlbumUrl(album.slug);
+    QRCode.toDataURL(url, { width: 320, margin: 1, errorCorrectionLevel: 'M', color: { dark: '#1F2937', light: '#FFFFFF' } })
+      .then((dataUrl) => {
+        if (mounted) setQrDataUrl(dataUrl);
+      })
+      .catch(() => {
+        if (mounted) setQrDataUrl('');
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [album?.slug]);
+
+  const downloadQr = () => {
+    if (!qrDataUrl || !album) return;
+    const link = document.createElement('a');
+    link.href = qrDataUrl;
+    link.download = `${album.slug}-qr.png`;
+    link.click();
+  };
+
   const handleFiles = async (event) => {
     const picked = Array.from(event.target.files || []);
     event.target.value = '';
     if (!picked.length) return;
 
-    const invalid = picked.find((f) => !ALLOWED_MIME.has(f.type) && !/\.(jpe?g|png|webp)$/i.test(f.name));
+    const invalid = picked.find((file) => {
+      const name = String(file.name || '').toLowerCase();
+      return !ALLOWED_MIME.has(file.type) && !ALLOWED_EXT.some((ext) => name.endsWith(ext));
+    });
     if (invalid) {
-      toast.error('Formats acceptés : JPG, JPEG, PNG et WEBP.');
+      toast.error('Formats acceptés : JPG, PNG, HEIC et WebP.');
       return;
     }
-    const tooBig = picked.find((f) => f.size > MAX_FILE_BYTES);
+    const tooBig = picked.find((file) => file.size > MAX_FILE_BYTES);
     if (tooBig) {
-      toast.error('Chaque photo doit faire 3 Mo maximum.');
+      toast.error('Chaque photo doit faire 10 Mo maximum.');
       return;
     }
     if (picked.length > quota.remaining) {
       toast.error(
         quotaReached
           ? 'Votre limite de photos est atteinte. Supprimez des photos ou passez à une formule supérieure.'
-          : `Il ne vous reste que ${quota.remaining} photo(s) disponible(s) sur votre formule.`,
+          : `Il ne vous reste que ${quota.remaining} photo(s) disponible(s) sur cet album.`,
       );
       return;
     }
@@ -264,7 +294,7 @@ export default function AlbumManage() {
       <section className="rounded-card border border-line bg-surface/85 p-4 shadow-card">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-label uppercase tracking-wide text-gold">Quota photos du compte</p>
+            <p className="text-label uppercase tracking-wide text-gold">Quota photos de cet album</p>
             <p className="mt-1 text-body text-ink">
               <strong>{quota.used}</strong> / {quota.limit} utilisées · <strong>{quota.remaining}</strong> restantes
             </p>
@@ -288,13 +318,13 @@ export default function AlbumManage() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="font-heading text-lg font-semibold text-ink">Ajouter des photos</h2>
-            <p className="text-sm text-muted">JPG, JPEG, PNG ou WEBP · 3 Mo max par photo · optimisation automatique</p>
+            <p className="text-sm text-muted">JPG, PNG, HEIC ou WebP · 10 Mo max par photo · miniatures automatiques · données GPS supprimées</p>
           </div>
           <div>
             <input
               ref={fileRef}
               type="file"
-              accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+              accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif"
               multiple
               className="hidden"
               onChange={handleFiles}
@@ -351,7 +381,7 @@ export default function AlbumManage() {
                     className="block aspect-square w-full overflow-hidden"
                     title="Agrandir"
                   >
-                    <img src={photo.url} alt={photo.filename || `Photo ${index + 1}`} loading="lazy" className="h-full w-full object-cover" />
+                    <img src={photo.thumbUrl || photo.url} alt={photo.filename || `Photo ${index + 1}`} loading="lazy" className="h-full w-full object-cover" />
                   </button>
                   {isCover && (
                     <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-xs font-semibold text-ink">
@@ -462,28 +492,39 @@ export default function AlbumManage() {
             Toute personne disposant du lien peut consulter la galerie sans créer de compte.
             {' '}{album.isProtected ? 'Un code d’accès est requis.' : ''}
           </p>
-          <div className="mt-3 flex items-center gap-2 rounded-xl border border-line bg-surface-solid/60 p-2">
-            <span className="min-w-0 flex-1 break-all text-sm text-ink">{publicAlbumUrl(album.slug)}</span>
-            <button
-              type="button"
-              onClick={async () => {
-                const ok = await copyText(publicAlbumUrl(album.slug));
-                toast[ok ? 'success' : 'error'](ok ? 'Lien copié !' : 'Copie impossible.');
-              }}
-              className="btn-outline min-h-[40px] shrink-0 px-2"
-              title="Copier"
-            >
-              <Check size={15} />
-            </button>
-          </div>
-          {album.isProtected && (
-            <p className="mt-2 text-sm text-muted">
-              💡 Le code d’accès n’est pas affiché par sécurité : transmettez-le séparément à vos invités, ou définissez-en un nouveau dans les paramètres.
-            </p>
-          )}
           <div className="mt-4">
             <AlbumShareButtons slug={album.slug} />
           </div>
+          <div className="mt-5 border-t border-line pt-4">
+            <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-ink">
+              <QrCode size={16} className="text-gold" /> QR code de l’album
+            </p>
+            {qrDataUrl ? (
+              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+                <img
+                  src={qrDataUrl}
+                  alt={`QR code de l’album ${album.name}`}
+                  className="h-36 w-36 rounded-xl border border-line bg-white p-2"
+                />
+                <div className="space-y-2">
+                  <p className="text-sm text-muted">À imprimer ou partager pour ouvrir l’album directement.</p>
+                  <button type="button" onClick={downloadQr} className="btn-outline min-h-[44px] px-3 text-sm">
+                    Télécharger le QR code
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <p className="text-sm text-muted">QR code indisponible sur cet appareil.</p>
+            )}
+          </div>
+          {album.isProtected && (
+            <p className="mt-3 text-sm text-muted">
+              Le code d’accès n’est pas inclus dans le lien : transmettez-le séparément à vos invités.
+            </p>
+          )}
+          <p className="mt-3 text-sm text-muted">
+            {form.isActive ? 'Le lien est actif. Vous pouvez le désactiver dans les paramètres.' : 'Le lien est désactivé : les invités ne peuvent plus y accéder.'}
+          </p>
         </div>
       </div>
 

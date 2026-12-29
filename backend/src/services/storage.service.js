@@ -4,6 +4,7 @@ import path from 'node:path';
 import cloudinary from 'cloudinary';
 import { env } from '../config/env.js';
 import { logger } from '../utils/logger.js';
+import { ApiError } from '../utils/ApiError.js';
 
 const cloudinaryV2 = cloudinary.v2;
 
@@ -21,6 +22,22 @@ if (env.cloudinary.enabled) {
 
 export function isCloudinaryEnabled() {
   return env.cloudinary.enabled;
+}
+
+/**
+ * Les photos d'album doivent etre stockees dans un service en ligne : le disque
+ * de Vercel/Render est ephemeral. En production, on refuse tout upload d'album
+ * si Cloudinary n'est pas configure (en dev/test, le stockage local reste
+ * autorise pour faire tourner la suite de tests sans cle externe).
+ */
+export function assertOnlineAlbumStorage() {
+  if (env.isProduction && !env.cloudinary.enabled) {
+    throw new ApiError(
+      503,
+      'Le stockage en ligne des albums n’est pas configuré. Réessayez plus tard.',
+      'STORAGE_NOT_CONFIGURED',
+    );
+  }
 }
 
 function randomName(extension) {

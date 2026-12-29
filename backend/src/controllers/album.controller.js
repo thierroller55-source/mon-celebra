@@ -63,8 +63,12 @@ export const downloadPublicPhoto = asyncHandler(async (req, res) => {
 });
 
 export const downloadPublicAlbumZip = asyncHandler(async (req, res) => {
-  const album = await findAccessibleAlbum(req.params.slug, req.query.code);
-  const file = await albumService.downloadAlbumZip(album);
+  const code = req.query.code || req.body?.code || '';
+  const album = await findAccessibleAlbum(req.params.slug, code);
+  const photoIds = Array.isArray(req.body?.photoIds) ? req.body.photoIds : null;
+  const file = photoIds
+    ? await albumService.downloadSelectedAlbumZip(album, photoIds)
+    : await albumService.downloadAlbumZip(album);
   res.set('Content-Type', 'application/zip');
   res.set('Content-Disposition', `attachment; filename="${file.filename}"`);
   res.set('Cache-Control', 'private, no-store');

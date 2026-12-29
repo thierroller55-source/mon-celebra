@@ -4,6 +4,9 @@ const albumPhotoSchema = new mongoose.Schema(
   {
     url: { type: String, required: true },
     publicId: { type: String, default: null },
+    // Miniature leger pour la grille ; "url" reste la version haute qualite.
+    thumbUrl: { type: String, default: null },
+    thumbPublicId: { type: String, default: null },
     order: { type: Number, default: 0 },
     filename: { type: String, trim: true, maxlength: 200, default: null },
   },

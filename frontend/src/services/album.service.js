@@ -18,6 +18,11 @@ export function albumPhotoDownloadUrl(slug, photoId, code = '') {
   return code ? `${base}?code=${encodeURIComponent(code)}` : base;
 }
 
+function filenameFromDisposition(header, fallback) {
+  const match = /filename="?([^";]+)"?/i.exec(header || '');
+  return match?.[1] || fallback;
+}
+
 export const albumService = {
   list: () => api.get('/albums').then((r) => r.data.data),
   get: (id) => api.get(`/albums/${id}`).then((r) => r.data.data.album),
@@ -48,4 +53,15 @@ export const albumService = {
         params: code ? { code } : {},
       })
       .then((r) => r.data.data.album),
+  downloadPublicZip: async (slug, photoIds = [], code = '') => {
+    const res = await api.post(
+      `/public/albums/${encodeURIComponent(slug)}/download`,
+      { photoIds, code: code || undefined },
+      { responseType: 'blob' },
+    );
+    return {
+      blob: res.data,
+      filename: filenameFromDisposition(res.headers?.['content-disposition'], 'album.zip'),
+    };
+  },
 };

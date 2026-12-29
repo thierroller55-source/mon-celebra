@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
+  CheckSquare,
   ChevronLeft,
   ChevronRight,
   Download,
-  Lock,
   Loader2,
+  Lock,
+  Square,
   X,
 } from 'lucide-react';
 import { publicService } from '../../services/public.service.js';
-import { albumPhotoDownloadUrl } from '../../services/album.service.js';
+import { albumPhotoDownloadUrl, albumService } from '../../services/album.service.js';
 import { getErrorMessage } from '../../services/api.js';
 import { formatDate } from '../../lib/date.js';
 import { useLocale } from '../../context/LocaleContext.jsx';
@@ -30,6 +32,9 @@ export default function AlbumPublic() {
   const [needsCode, setNeedsCode] = useState(false);
   const [codeInput, setCodeInput] = useState('');
   const [lightbox, setLightbox] = useState(null);
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -38,8 +43,8 @@ export default function AlbumPublic() {
     try {
       const data = await publicService.getAlbum(slug, code);
       setAlbum(data);
+      setSelectedIds(new Set());
       document.title = `${data.name} - ${APP_NAME}`;
-      if (data.isProtected) applyNoindex();
     } catch (err) {
       if (err?.response?.data?.code === 'ACCESS_CODE_REQUIRED') {
         setNeedsCode(true);
@@ -54,6 +59,8 @@ export default function AlbumPublic() {
   }, [slug, code]);
 
   useEffect(() => {
+    // Toutes les pages /album/:slug, y compris chargement, code et erreur.
+    applyNoindex();
     load();
     return () => {
       document.title = APP_NAME;
@@ -61,6 +68,46 @@ export default function AlbumPublic() {
   }, [load]);
 
   const photos = album?.photos || [];
+  const selectedCount = selectedIds.size;
+  const allSelected = photos.length > 0 && selectedCount === photos.length;
+
+  const togglePhoto = (photoId) => {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      if (next.has(photoId)) next.delete(photoId);
+      else next.add(photoId);
+      return next;
+    });
+  };
+
+  const toggleAll = () => {
+    setSelectedIds((current) => {
+      if (photos.length > 0 && current.size === photos.length) return new Set();
+      return new Set(photos.map((photo) => photo._id));
+    });
+  };
+
+  const downloadSelection = async (photoIds = null) => {
+    if (!album) return;
+    setDownloading(true);
+    setDownloadError('');
+    try {
+      const ids = Array.isArray(photoIds) ? photoIds : photos.map((photo) => photo._id);
+      const { blob, filename } = await albumService.downloadPublicZip(album.slug, ids, code);
+      const href = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = href;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(href);
+    } catch (err) {
+      setDownloadError(getErrorMessage(err));
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   const navigatePhoto = useCallback(
     (delta) => {
@@ -145,7 +192,7 @@ export default function AlbumPublic() {
     );
   }
 
-  const cover = album.coverPhoto?.url || photos[0]?.url;
+  const cover = album.coverPhoto?.thumbUrl || album.coverPhoto?.url || photos[0]?.thumbUrl || photos[0]?.url;
 
   return (
     <div className="mx-auto w-full max-w-6xl min-w-0 px-3 pb-16 pt-4 sm:px-4 sm:pt-6">
@@ -189,15 +236,36 @@ export default function AlbumPublic() {
             )}
           </div>
           {photos.length > 0 && (
-            <div className="mt-4">
-              <a
-                href={`/api/public/albums/${encodeURIComponent(album.slug)}/download${code ? `?code=${encodeURIComponent(code)}` : ''}`}
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleAll}
                 className="btn-outline min-h-[44px] px-4 text-sm"
               >
-                <Download size={16} /> Télécharger tout l’album (ZIP)
-              </a>
+                {allSelected ? <CheckSquare size={16} /> : <Square size={16} />}
+                <span>{allSelected ? 'Tout désélectionner' : 'Tout sélectionner'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => downloadSelection()}
+                disabled={downloading}
+                className="btn-outline min-h-[44px] px-4 text-sm"
+              >
+                {downloading && selectedCount === 0 ? <Loader2 className="animate-spin" size={16} /> : <Download size={16} />}
+                <span>Télécharger tout l’album (ZIP)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => downloadSelection(Array.from(selectedIds))}
+                disabled={downloading || selectedCount === 0}
+                className="btn-primary min-h-[44px] px-4 text-sm disabled:opacity-50"
+              >
+                {downloading && selectedCount > 0 ? <Loader2 className="animate-spin" size={16} /> : <Download size={16} />}
+                <span>Télécharger la sélection ({selectedCount})</span>
+              </button>
             </div>
           )}
+          {downloadError && <p className="mt-2 text-sm text-danger">{downloadError}</p>}
         </div>
       </section>
 
@@ -205,36 +273,54 @@ export default function AlbumPublic() {
         <p className="mt-12 text-center text-body text-muted">Cet album ne contient pas encore de photos.</p>
       ) : (
         <section className="mt-8">
-          <h2 className="mb-4 font-heading text-xl font-semibold text-ink">La galerie</h2>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-heading text-xl font-semibold text-ink">La galerie</h2>
+            <p className="text-sm text-muted">
+              {selectedCount > 0 ? `${selectedCount} photo(s) sélectionnée(s)` : 'Sélectionnez une ou plusieurs photos pour les télécharger.'}
+            </p>
+          </div>
           <div className="columns-1 gap-3 sm:columns-2 lg:columns-3 [&>*]:mb-3">
-            {photos.map((photo, index) => (
-              <div
-                key={photo._id}
-                className="group relative break-inside-avoid overflow-hidden rounded-card border border-line bg-surface-solid shadow-card"
-              >
-                <button
-                  type="button"
-                  onClick={() => setLightbox(index)}
-                  className="block w-full"
-                  aria-label={`Agrandir la photo ${index + 1}`}
+            {photos.map((photo, index) => {
+              const selected = selectedIds.has(photo._id);
+              return (
+                <div
+                  key={photo._id}
+                  className={`group relative break-inside-avoid overflow-hidden rounded-card border bg-surface-solid shadow-card ${selected ? 'border-gold ring-2 ring-gold/40' : 'border-line'}`}
                 >
-                  <img
-                    src={photo.url}
-                    alt={photo.filename || `Photo ${index + 1}`}
-                    loading="lazy"
-                    className="h-auto w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                  />
-                </button>
-                <a
-                  href={albumPhotoDownloadUrl(album.slug, photo._id, code)}
-                  className="absolute bottom-2 right-2 inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition hover:bg-gold hover:text-ink"
-                  title="Télécharger cette photo"
-                  aria-label={`Télécharger la photo ${index + 1}`}
-                >
-                  <Download size={17} />
-                </a>
-              </div>
-            ))}
+                  <button
+                    type="button"
+                    onClick={() => setLightbox(index)}
+                    className="block w-full"
+                    aria-label={`Agrandir la photo ${index + 1}`}
+                  >
+                    <img
+                      src={photo.thumbUrl || photo.url}
+                      alt={photo.filename || `Photo ${index + 1}`}
+                      loading="lazy"
+                      className="h-auto w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                    />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => togglePhoto(photo._id)}
+                    className={`absolute left-2 top-2 inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full backdrop-blur-sm transition ${selected ? 'bg-gold text-ink' : 'bg-black/55 text-white hover:bg-gold hover:text-ink'}`}
+                    aria-label={selected ? `Désélectionner la photo ${index + 1}` : `Sélectionner la photo ${index + 1}`}
+                    aria-pressed={selected}
+                    title={selected ? 'Désélectionner' : 'Sélectionner'}
+                  >
+                    {selected ? <CheckSquare size={18} /> : <Square size={18} />}
+                  </button>
+                  <a
+                    href={albumPhotoDownloadUrl(album.slug, photo._id, code)}
+                    className="absolute bottom-2 right-2 inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition hover:bg-gold hover:text-ink"
+                    title="Télécharger cette photo"
+                    aria-label={`Télécharger la photo ${index + 1}`}
+                  >
+                    <Download size={17} />
+                  </a>
+                </div>
+              );
+            })}
           </div>
         </section>
       )}

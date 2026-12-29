@@ -2,6 +2,9 @@ import './helpers/mongo.js';
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 import app from '../src/app.js';
@@ -22,6 +25,8 @@ async function pngBuffer(color = { r: 190, g: 150, b: 90 }) {
   }).png().toBuffer();
 }
 
+const FIXTURE_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures');
+
 function photoForm(files) {
   const form = new FormData();
   for (const [index, buffer] of files.entries()) {
@@ -31,6 +36,12 @@ function photoForm(files) {
       `photo-${index + 1}.png`,
     );
   }
+  return form;
+}
+
+function customPhotoForm(file, { type = 'image/png', name = 'photo.png' } = {}) {
+  const form = new FormData();
+  form.append('photos', new Blob([file], { type }), name);
   return form;
 }
 
@@ -82,6 +93,7 @@ test('album : creation, photos, couverture, reorganisation, page publique et tel
   assert.equal(album.quota.used, 0);
   assert.equal(album.quota.remaining, 30);
   assert.ok(album.slug.startsWith('mariage-de-awa-'));
+  assert.match(album.slug, /-[a-f0-9]{32}$/, 'slug long et impossible a deviner');
   assert.equal(album.photoCount, 0);
 
   const upload = await uploadPhotos(
@@ -98,6 +110,7 @@ test('album : creation, photos, couverture, reorganisation, page publique et tel
     photos.every((p) => p.publicId.includes(`users/${user._id}/albums/${album._id}`)),
     `stockage organise user/album: ${JSON.stringify(photos.map((p) => p.publicId))}`,
   );
+  assert.ok(photos.every((p) => p.thumbUrl && p.thumbUrl !== p.url && p.thumbPublicId), 'miniatures generees');
 
   // Reorganisation + choix de la couverture
   const reversed = [photos[2]._id, photos[1]._id, photos[0]._id];
@@ -133,6 +146,17 @@ test('album : creation, photos, couverture, reorganisation, page publique et tel
   assert.match(zip.headers.get('content-type') || '', /application\/zip/);
   const zipBytes = Buffer.from(await zip.arrayBuffer());
   assert.equal(zipBytes.readUInt32LE(0), 0x04034b50, 'en-tete ZIP valide');
+
+  const selection = await fetch(`${baseUrl}/public/albums/${album.slug}/download`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ photoIds: [photos[0]._id, photos[1]._id] }),
+  });
+  assert.equal(selection.status, 200);
+  assert.match(selection.headers.get('content-type') || '', /application\/zip/);
+  const selectionBytes = Buffer.from(await selection.arrayBuffer());
+  assert.equal(selectionBytes.readUInt32LE(0), 0x04034b50, 'ZIP de selection valide');
+  assert.ok(selectionBytes.length < zipBytes.length, 'la selection contient moins de photos que tout l’album');
 
   // Suppression d'une photo + recalcul couverture et quota
   const removed = await api.delete(`/albums/${album._id}/photos/${photos[2]._id}`);
@@ -183,30 +207,34 @@ test('album : protection par code, desactivation et isolation du proprietaire', 
   assert.equal(on.status, 200);
 });
 
-test('quota album : 30 gratuit / 50 Pass Evenement / 100 Pro, sans supprimer les photos existantes', async () => {
+test('quota album : 30 par album gratuit / 50 Pass Evenement / 100 Pro, sans supprimer les photos existantes', async () => {
   const { api, user } = await createUserClient(baseUrl);
   const first = (await api.post('/albums', { name: 'Album A' })).body.data.album;
   const second = (await api.post('/albums', { name: 'Album B' })).body.data.album;
 
   const batch = await Promise.all(Array.from({ length: 10 }, () => pngBuffer()));
-  // Le quota s'applique au compte entier : 30 photos reparties sur 2 albums.
-  for (const [albumId, times] of [[first._id, 2], [second._id, 1]]) {
-    for (let i = 0; i < times; i += 1) {
-      const res = await uploadPhotos(api.getToken(), albumId, batch);
-      assert.equal(res.status, 201, JSON.stringify(res.body));
-    }
+  // Le quota s'applique par album : chaque album peut atteindre 30 photos.
+  for (let i = 0; i < 3; i += 1) {
+    const res = await uploadPhotos(api.getToken(), first._id, batch);
+    assert.equal(res.status, 201, JSON.stringify(res.body));
   }
   const full = await api.get(`/albums/${first._id}`);
   assert.equal(full.body.data.album.quota.used, 30);
+  assert.equal(full.body.data.album.quota.limit, 30);
   assert.equal(full.body.data.album.quota.remaining, 0);
-  assert.equal(full.body.data.album.photos.length, 20);
+  assert.equal(full.body.data.album.photos.length, 30);
 
   const blocked = await uploadPhotos(api.getToken(), first._id, [await pngBuffer()]);
   assert.equal(blocked.status, 403);
   assert.equal(blocked.body.code, 'PLAN_LIMIT_ALBUM_PHOTOS');
   assert.equal(blocked.body.details?.quota?.used, 30);
 
-  // Pass Evenement sur un evenement du compte -> 50 photos
+  // Le second album reste independant et accepte ses propres photos.
+  const otherAlbumUpload = await uploadPhotos(api.getToken(), second._id, batch);
+  assert.equal(otherAlbumUpload.status, 201, JSON.stringify(otherAlbumUpload.body));
+  assert.equal(otherAlbumUpload.body.data.quota.used, 10);
+
+  // Pass Evenement sur un evenement du compte -> 50 photos par album
   const event = await api.post('/events', {
     category: 'graduation',
     title: 'Soiree Pass',
@@ -230,7 +258,7 @@ test('quota album : 30 gratuit / 50 Pass Evenement / 100 Pro, sans supprimer les
   assert.equal(passFull.status, 403);
   assert.equal(passFull.body.code, 'PLAN_LIMIT_ALBUM_PHOTOS');
 
-  // Upgrade Pro -> 100, puis downgrade : les photos restent intactes
+  // Upgrade Pro -> 100, puis downgrade : aucune photo n'est supprimee
   const activate = await admin.post('/admin/plans/activate', {
     userId: user._id,
     planRequested: 'pro',
@@ -251,10 +279,55 @@ test('quota album : 30 gratuit / 50 Pass Evenement / 100 Pro, sans supprimer les
   const afterDowngrade = await api.get(`/albums/${first._id}`);
   assert.equal(afterDowngrade.body.data.album.quota.limit, 30);
   assert.equal(afterDowngrade.body.data.album.quota.used, 52);
-  assert.equal(afterDowngrade.body.data.album.photos.length, 42);
+  assert.equal(afterDowngrade.body.data.album.photos.length, 52);
   const blockedAfter = await uploadPhotos(api.getToken(), first._id, [await pngBuffer()]);
   assert.equal(blockedAfter.status, 403);
   assert.equal(blockedAfter.body.code, 'PLAN_LIMIT_ALBUM_PHOTOS');
+});
+
+test('album : HEIC, limite 10 Mo, formats invalides et sans metadonnees GPS', async () => {
+  const { api } = await createUserClient(baseUrl);
+  const album = (await api.post('/albums', { name: 'Album HEIC' })).body.data.album;
+
+  // Exemple libheif (HEIC/HEVC) decode cote serveur sans libvips HEVC.
+  const heic = fs.readFileSync(path.join(FIXTURE_DIR, 'example.heic'));
+  const heicUpload = await fetch(`${baseUrl}/albums/${album._id}/photos`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${api.getToken()}` },
+    body: customPhotoForm(heic, { type: 'image/heic', name: 'iphone.heic' }),
+  });
+  assert.equal(heicUpload.status, 201);
+  const heicBody = await heicUpload.json();
+  assert.ok(heicBody.data, JSON.stringify(heicBody));
+  assert.equal(heicBody.data.added, 1);
+  assert.ok(heicBody.data.album.photos[0].thumbUrl);
+
+  const badType = await fetch(`${baseUrl}/albums/${album._id}/photos`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${api.getToken()}` },
+    body: customPhotoForm(Buffer.from('not an image'), { type: 'application/pdf', name: 'doc.pdf' }),
+  });
+  assert.equal(badType.status, 400);
+
+  const huge = Buffer.alloc(10 * 1024 * 1024 + 1, 1);
+  const tooBig = await fetch(`${baseUrl}/albums/${album._id}/photos`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${api.getToken()}` },
+    body: customPhotoForm(huge, { type: 'image/png', name: 'grosse.png' }),
+  });
+  assert.equal(tooBig.status, 400);
+  assert.equal((await tooBig.json()).code, 'UPLOAD_ERROR');
+
+  // Verifie qu'aucune metadonnee (dont GPS) ne subsiste dans l'image stockee.
+  const photo = heicBody.data.album.photos[0];
+  const stored = await fetch(
+    `${baseUrl.replace(/\/api$/, '')}${new URL(photo.url, 'http://localhost').pathname}`,
+  );
+  assert.equal(stored.status, 200);
+  const meta = await sharp(Buffer.from(await stored.arrayBuffer())).metadata();
+  assert.equal(meta.exif, undefined, 'EXIF / GPS supprimes');
+  assert.equal(meta.xmp, undefined, 'XMP supprime');
+  assert.equal(meta.icc, undefined, 'profil ICC supprime');
 });
 
 test('admin : liste, recherche, desactivation et suppression des albums', async () => {
