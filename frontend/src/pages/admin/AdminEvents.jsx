@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Search, Loader2, Trash2, ExternalLink } from 'lucide-react';
 import { adminService } from '../../services/admin.service.js';
 import { getErrorMessage } from '../../services/api.js';
@@ -11,7 +11,11 @@ export default function AdminEvents() {
   const [events, setEvents] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, pages: 1, total: 0 });
   const [search, setSearch] = useState('');
-  const [status, setStatus] = useState('');
+  const [searchParams] = useSearchParams();
+  const [status, setStatus] = useState(() => {
+    const requested = searchParams.get('status');
+    return requested && requested in EVENT_STATUS_LABELS ? requested : '';
+  });
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);

@@ -18,8 +18,8 @@ const CARDS = [
   { key: 'users', label: 'Utilisateurs', icon: Users, to: '/admin/utilisateurs' },
   { key: 'events', label: 'Evenements', icon: CalendarDays, to: '/admin/evenements' },
   { key: 'albums', label: 'Albums photo', icon: Images, to: '/admin/albums' },
-  { key: 'publishedEvents', label: 'Publies', icon: CheckCircle2 },
-  { key: 'rsvps', label: 'Confirmations RSVP', icon: ClipboardCheck },
+  { key: 'publishedEvents', label: 'Publies', icon: CheckCircle2, to: '/admin/evenements?status=published' },
+  { key: 'rsvps', label: 'Confirmations RSVP', icon: ClipboardCheck, to: '/admin/evenements' },
   { key: 'pendingMessages', label: 'Messages en attente', icon: MessageSquare, to: '/admin/evenements' },
   { key: 'openReports', label: 'Signalements ouverts', icon: Flag, to: '/admin/signalements' },
 ];
