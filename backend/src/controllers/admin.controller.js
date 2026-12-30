@@ -187,8 +187,14 @@ export const listEvents = asyncHandler(async (req, res) => {
 export const deleteEvent = asyncHandler(async (req, res) => {
   const event = await Event.findById(req.params.id);
   if (!event) throw ApiError.notFound('Evenement introuvable.');
-  await eventService.deleteEvent(event);
-  res.json({ success: true, data: { message: 'Evenement supprime.' } });
+
+  if (req.query.permanent === 'true') {
+    await eventService.deleteEvent(event);
+    return res.json({ success: true, data: { message: 'Evenement supprime definitivement.' } });
+  }
+
+  const trashed = await eventService.trashEvent(event);
+  res.json({ success: true, data: { event: trashed, message: 'Evenement deplace dans la corbeille.' } });
 });
 
 /* -------------------------------- Albums --------------------------------- */

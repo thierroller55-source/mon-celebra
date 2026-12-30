@@ -4,6 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import app from '../src/app.js';
 import { Event } from '../src/models/Event.js';
+import { User } from '../src/models/User.js';
+import { signAccessToken } from '../src/services/auth.service.js';
 import { seedCatalog } from './helpers/seed.js';
 import { createUserClient } from './helpers/accounts.js';
 import { connectTestDB, disconnectTestDB, stopMongo } from './helpers/mongo.js';
@@ -142,4 +144,48 @@ test('corbeille : purge automatique apres 30 jours', async () => {
 
   const gone = await Event.findById(event._id);
   assert.equal(gone, null);
+});
+
+test('admin : suppression logique puis definitive', async () => {
+  const { api: client } = await createUserClient(baseUrl);
+  const token = client.getToken();
+
+  const created = await api('/events', {
+    method: 'POST',
+    body: JSON.stringify({ category: 'soiree', title: 'Evenement admin', details: {} }),
+  }, token);
+  const event = created.body.data.event;
+
+  const adminUser = await User.create({
+    firstName: 'Admin',
+    lastName: 'Test',
+    email: `admin-trash-${Date.now()}@test.local`,
+    passwordHash: await User.hashPassword('Str0ng!Pass'),
+    role: 'admin',
+    emailVerified: true,
+  });
+  const adminToken = signAccessToken(adminUser);
+
+  // Suppression logique par defaut
+  const soft = await api(`/admin/events/${event._id}`, { method: 'DELETE' }, adminToken);
+  assert.equal(soft.status, 200, JSON.stringify(soft.body));
+  const trashedEvent = await Event.findById(event._id);
+  assert.equal(trashedEvent.isDeleted, true);
+
+  // Visible dans la corbeille admin
+  const trashList = await api('/admin/events?trashed=true', {}, adminToken);
+  assert.ok(trashList.body.data.events.find((e) => e._id === event._id));
+
+  // Masque de la liste admin par defaut
+  const normalList = await api('/admin/events', {}, adminToken);
+  assert.ok(!normalList.body.data.events.find((e) => e._id === event._id));
+
+  // Suppression definitive
+  const permanent = await api(
+    `/admin/events/${event._id}?permanent=true`,
+    { method: 'DELETE' },
+    adminToken,
+  );
+  assert.equal(permanent.status, 200, JSON.stringify(permanent.body));
+  assert.equal(await Event.findById(event._id), null);
 });

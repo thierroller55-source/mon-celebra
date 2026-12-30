@@ -11,7 +11,10 @@ export const adminService = {
   deleteUser: (id) => api.delete(`/admin/users/${id}`).then((r) => r.data.data),
 
   events: (params) => api.get('/admin/events', { params }).then((r) => r.data.data),
-  deleteEvent: (id) => api.delete(`/admin/events/${id}`).then((r) => r.data.data),
+  deleteEvent: (id, { permanent = false } = {}) =>
+    api
+      .delete(`/admin/events/${id}`, { params: permanent ? { permanent: 'true' } : {} })
+      .then((r) => r.data.data),
 
   albums: (params) => api.get('/admin/albums', { params }).then((r) => r.data.data),
   setAlbumActive: (id, isActive) =>

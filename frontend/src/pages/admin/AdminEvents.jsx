@@ -45,12 +45,16 @@ export default function AdminEvents() {
   }, [load]);
 
   const handleDelete = async (event) => {
-    if (!window.confirm(`Supprimer "${event.title}" et toutes ses donnees ?`)) return;
+    const isTrashed = trashed || event.isDeleted;
+    const message = isTrashed
+      ? `Attention ! Suppression définitive de "${event.title}" et de toutes ses données ? Cette action est irréversible.`
+      : `Déplacer "${event.title}" dans la corbeille ? L'organisateur pourra le restaurer pendant 30 jours.`;
+    if (!window.confirm(message)) return;
     setBusyId(event._id);
     try {
-      await adminService.deleteEvent(event._id);
+      await adminService.deleteEvent(event._id, { permanent: isTrashed });
       setEvents((list) => list.filter((e) => e._id !== event._id));
-      toast.success('Evenement supprime.');
+      toast.success(isTrashed ? 'Evenement supprime definitivement.' : 'Evenement deplace dans la corbeille.');
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
