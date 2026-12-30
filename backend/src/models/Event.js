@@ -186,6 +186,10 @@ const eventSchema = new mongoose.Schema(
     },
     publishedAt: { type: Date, default: null },
 
+    // Corbeille : suppression logique pendant 30 jours avant purge definitive.
+    isDeleted: { type: Boolean, default: false, index: true },
+    deletedAt: { type: Date, default: null },
+
     settings: { type: settingsSchema, default: () => ({}) },
     stats: { type: statsSchema, default: () => ({}) },
   },

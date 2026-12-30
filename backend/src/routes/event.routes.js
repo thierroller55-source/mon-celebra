@@ -4,7 +4,7 @@ import {
   requireRegisteredAccount,
   requireVerifiedEmail,
 } from '../middleware/auth.js';
-import { requireEventOwner } from '../middleware/ownership.js';
+import { requireEventOwner, requireTrashedEventOwner } from '../middleware/ownership.js';
 import { validate } from '../middleware/validate.js';
 import { posterWriteLimiter } from '../middleware/rateLimiter.js';
 import { uploadMultiple, uploadPoster, uploadAudio } from '../middleware/upload.js';
@@ -14,10 +14,13 @@ import { guestbookModerationSchema } from '../validators/guestbook.schema.js';
 import { hostRsvpResponseSchema } from '../validators/rsvp.schema.js';
 import {
   listEvents,
+  listTrashedEvents,
   createEvent,
   getEvent,
   updateEvent,
   deleteEvent,
+  restoreEvent,
+  permanentDeleteEvent,
   publishEvent,
   unpublishEvent,
   addPhotos,
@@ -51,11 +54,14 @@ const router = Router();
 router.use(verifyToken, requireRegisteredAccount, requireVerifiedEmail);
 
 router.get('/', listEvents);
+router.get('/trash', listTrashedEvents);
 router.post('/', validate(createEventSchema), createEvent);
 
 router.get('/:id', requireEventOwner, getEvent);
 router.put('/:id', requireEventOwner, validate(updateEventSchema), updateEvent);
 router.delete('/:id', requireEventOwner, deleteEvent);
+router.post('/:id/restore', requireTrashedEventOwner, restoreEvent);
+router.delete('/trash/:id', requireTrashedEventOwner, permanentDeleteEvent);
 
 router.post('/:id/publish', requireEventOwner, publishEvent);
 router.post('/:id/unpublish', requireEventOwner, unpublishEvent);

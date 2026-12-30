@@ -147,7 +147,7 @@ export const getAlbumSharePage = asyncHandler(async (req, res) => {
 
 export const getEventSharePage = asyncHandler(async (req, res) => {
   const slug = String(req.params.slug || '').trim().toLowerCase();
-  const event = slug ? await Event.findOne({ slug }) : null;
+  const event = slug ? await Event.findOne({ slug, isDeleted: { $ne: true } }) : null;
   const pageUrl = eventPageUrl(event, slug);
 
   if (!isSocialBot(req.get('user-agent'))) {

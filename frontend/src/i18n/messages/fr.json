@@ -124,7 +124,7 @@
     "duplicate": "Dupliquer",
     "archive": "Archiver",
     "restore": "Restaurer",
-    "deleteConfirm": "Supprimer \"{title}\" ? Cette action est définitive.",
+    "deleteConfirm": "Déplacer \"{title}\" dans la corbeille ? Vous pourrez le restaurer pendant 30 jours.",
     "copyLinkTitle": "Copier le lien",
     "account": "Mon compte",
     "status": {
@@ -133,6 +133,20 @@
       "archived": "Archivé"
     },
     "musicUnavailable": "La musique de cet événement n'est pas disponible. Vérifiez le fichier ou le lien."
+  },
+  "trash": {
+    "title": "Corbeille",
+    "subtitle": "Événements supprimés temporairement. Restaurez-les avant leur suppression définitive.",
+    "back": "Retour",
+    "empty": "La corbeille est vide.",
+    "eventDate": "Date de l'événement",
+    "deletedAt": "Supprimé le",
+    "daysLeft": "{count} jours restants",
+    "restore": "Restaurer",
+    "deleteForever": "Supprimer définitivement",
+    "restored": "Votre événement a été restauré avec succès !",
+    "permanentlyDeleted": "Événement supprimé définitivement.",
+    "permanentConfirm": "Attention ! Cette suppression est définitive. Vous ne pourrez plus récupérer cet événement ni ses données associées. Voulez-vous continuer ?"
   },
   "account": {
     "title": "Mon compte",

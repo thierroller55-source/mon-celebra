@@ -11,8 +11,27 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 export const requireEventOwner = asyncHandler(async (req, res, next) => {
   const event = await Event.findById(req.params.id);
 
-  if (!event) {
+  if (!event || event.isDeleted) {
     throw ApiError.notFound('Evenement introuvable.');
+  }
+
+  if (String(event.ownerId) !== String(req.user.id)) {
+    throw ApiError.forbidden("Vous n'avez pas acces a cet evenement.");
+  }
+
+  req.event = event;
+  next();
+});
+
+/**
+ * Anti-IDOR pour la corbeille : charge un evenement supprime (isDeleted) et
+ * verifie qu'il appartient a l'utilisateur authentifie.
+ */
+export const requireTrashedEventOwner = asyncHandler(async (req, res, next) => {
+  const event = await Event.findById(req.params.id);
+
+  if (!event || !event.isDeleted) {
+    throw ApiError.notFound('Evenement introuvable dans la corbeille.');
   }
 
   if (String(event.ownerId) !== String(req.user.id)) {

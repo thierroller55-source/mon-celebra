@@ -46,6 +46,7 @@ import AdminCategories from '../pages/admin/AdminCategories.jsx';
 import AdminTemplates from '../pages/admin/AdminTemplates.jsx';
 import AdminPlans from '../pages/admin/AdminPlans.jsx';
 import MonCompte from '../pages/dashboard/MonCompte.jsx';
+import Trash from '../pages/dashboard/Trash.jsx';
 
 const DesignSystemPage = lazy(() => import('../pages/dev/DesignSystemPage.jsx'));
 
@@ -98,6 +99,7 @@ function renderRouteTree() {
           <Route path="albums" element={<Albums />} />
           <Route path="albums/:id" element={<AlbumManage />} />
           <Route path="compte" element={<MonCompte />} />
+          <Route path="corbeille" element={<Trash />} />
         </Route>
       </Route>
 

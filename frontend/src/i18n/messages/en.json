@@ -124,7 +124,7 @@
     "duplicate": "Duplicate",
     "archive": "Archive",
     "restore": "Restore",
-    "deleteConfirm": "Delete \"{title}\"? This action is permanent.",
+    "deleteConfirm": "Move \"{title}\" to the trash? You can restore it for 30 days.",
     "copyLinkTitle": "Copy link",
     "account": "My account",
     "status": {
@@ -133,6 +133,20 @@
       "archived": "Archived"
     },
     "musicUnavailable": "This event's music is unavailable. Check the file or link."
+  },
+  "trash": {
+    "title": "Trash",
+    "subtitle": "Temporarily deleted events. Restore them before permanent deletion.",
+    "back": "Back",
+    "empty": "The trash is empty.",
+    "eventDate": "Event date",
+    "deletedAt": "Deleted on",
+    "daysLeft": "{count} days left",
+    "restore": "Restore",
+    "deleteForever": "Delete permanently",
+    "restored": "Your event has been restored successfully!",
+    "permanentlyDeleted": "Event permanently deleted.",
+    "permanentConfirm": "Warning! This deletion is permanent. You will not be able to recover this event or its associated data. Do you want to continue?"
   },
   "account": {
     "title": "My account",

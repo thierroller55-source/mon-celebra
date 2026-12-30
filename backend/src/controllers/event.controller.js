@@ -13,7 +13,15 @@ import { checkEventShare as runShareCheck } from '../services/socialPreview.serv
 import { QUOTAS } from '../config/constants.js';
 
 export const listEvents = asyncHandler(async (req, res) => {
-  const events = await Event.find({ ownerId: req.user.id }).sort({ createdAt: -1 });
+  const events = await Event.find({
+    ownerId: req.user.id,
+    isDeleted: { $ne: true },
+  }).sort({ createdAt: -1 });
+  res.json({ success: true, data: { events } });
+});
+
+export const listTrashedEvents = asyncHandler(async (req, res) => {
+  const events = await eventService.listTrashedEvents(req.user.id);
   res.json({ success: true, data: { events } });
 });
 
@@ -33,8 +41,18 @@ export const updateEvent = asyncHandler(async (req, res) => {
 });
 
 export const deleteEvent = asyncHandler(async (req, res) => {
+  const event = await eventService.trashEvent(req.event);
+  res.json({ success: true, data: { event } });
+});
+
+export const restoreEvent = asyncHandler(async (req, res) => {
+  const event = await eventService.restoreEvent(req.event);
+  res.json({ success: true, data: { event } });
+});
+
+export const permanentDeleteEvent = asyncHandler(async (req, res) => {
   await eventService.deleteEvent(req.event);
-  res.json({ success: true, data: { message: 'Evenement supprime.' } });
+  res.json({ success: true, data: { message: 'Evenement supprime definitivement.' } });
 });
 
 export const publishEvent = asyncHandler(async (req, res) => {

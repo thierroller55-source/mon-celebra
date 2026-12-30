@@ -55,6 +55,7 @@ export async function countActiveEventPasses(ownerId, now = new Date()) {
   return Event.countDocuments({
     ownerId,
     plan: EVENT_PLANS.EVENT_PASS,
+    isDeleted: { $ne: true },
     status: { $in: ACTIVE_EVENT_STATUSES },
     $or: [{ premiumUntil: null }, { premiumUntil: { $gt: graceCutoff } }],
   });

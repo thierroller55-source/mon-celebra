@@ -22,7 +22,11 @@ import { GuestbookMessage } from '../models/GuestbookMessage.js';
 import { logger } from '../utils/logger.js';
 
 function findPublishedEvent(slug, { withAccessCode = false } = {}) {
-  const query = Event.findOne({ slug, status: EVENT_STATUS.PUBLISHED });
+  const query = Event.findOne({
+    slug,
+    status: EVENT_STATUS.PUBLISHED,
+    isDeleted: { $ne: true },
+  });
   if (withAccessCode) query.select('+accessCodeHash');
   return query;
 }
@@ -32,7 +36,9 @@ export const getPublicEvent = asyncHandler(async (req, res) => {
   const { slug } = req.params;
   const code = req.query.code ? String(req.query.code) : '';
 
-  const event = await Event.findOne({ slug }).select('+accessCodeHash').populate('templateId');
+  const event = await Event.findOne({ slug, isDeleted: { $ne: true } })
+    .select('+accessCodeHash')
+    .populate('templateId');
 
   if (!event) {
     throw ApiError.notFound('Evenement introuvable.', 'EVENT_NOT_FOUND');

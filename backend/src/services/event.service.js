@@ -40,6 +40,7 @@ async function assertActiveEventQuota(ownerId, entitlements) {
   const [activeCount, activePasses] = await Promise.all([
     Event.countDocuments({
       ownerId,
+      isDeleted: { $ne: true },
       status: { $in: ACTIVE_STATUSES },
     }),
     entitlements.plan === PLAN_IDS.PRO ? 0 : countActiveEventPasses(ownerId),
@@ -221,6 +222,48 @@ export async function deleteEvent(event) {
   ]);
 
   await event.deleteOne();
+}
+
+/** Deplace l'evenement dans la corbeille sans toucher aux donnees. */
+export async function trashEvent(event) {
+  event.isDeleted = true;
+  event.deletedAt = new Date();
+  await event.save();
+  return event;
+}
+
+/** Retire l'evenement de la corbeille et le remet dans les evenements actifs. */
+export async function restoreEvent(event) {
+  event.isDeleted = false;
+  event.deletedAt = null;
+  await event.save();
+  return event;
+}
+
+export async function listTrashedEvents(ownerId) {
+  return Event.find({ ownerId, isDeleted: true }).sort({ deletedAt: -1 });
+}
+
+/**
+ * Supprime definitivement les evenements corbeilles depuis plus de
+ * `retentionDays` jours. Appelee periodiquement par le serveur.
+ */
+export async function purgeExpiredTrashedEvents({ now = new Date(), retentionDays = 30 } = {}) {
+  const cutoff = new Date(now.getTime() - retentionDays * 24 * 60 * 60 * 1000);
+  const expired = await Event.find({
+    isDeleted: true,
+    deletedAt: { $lt: cutoff },
+  }).select('_id');
+
+  let purged = 0;
+  for (const doc of expired) {
+    const event = await Event.findById(doc._id);
+    if (event) {
+      await deleteEvent(event);
+      purged += 1;
+    }
+  }
+  return purged;
 }
 
 export async function setMainImage(event, file) {

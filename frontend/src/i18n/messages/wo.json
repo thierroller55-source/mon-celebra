@@ -124,7 +124,7 @@
     "duplicate": "Defaat",
     "archive": "Denk",
     "restore": "Delloo",
-    "deleteConfirm": "Dindi \"{title}\" ? Jëf ji du dellu.",
+    "deleteConfirm": "Dindi \"{title}\" ci korbeel ? Mën nga ko delloo 30 fan yi.",
     "copyLinkTitle": "Kopiye lëkkal bi",
     "account": "Sama kont",
     "status": {
@@ -133,6 +133,20 @@
       "archived": "Denk na"
     },
     "musicUnavailable": "Muusig bu evenman bii amul. Xoolal fichier bi walla lëkkal bi."
+  },
+  "trash": {
+    "title": "Korbeel",
+    "subtitle": "Evenman yu ñu dindi ci bun sa jël ci biir 30 fan yi.",
+    "back": "Dellu",
+    "empty": "Korbeel bi doo nañu ci kanam.",
+    "eventDate": "Jàmmukaay evenman bi",
+    "deletedAt": "Dindi nañu ko",
+    "daysLeft": "{count} fan sant",
+    "restore": "Delloo",
+    "deleteForever": "Dindi bu jàmm",
+    "restored": "Evenman bi dellu na !",
+    "permanentlyDeleted": "Evenman bi dindi nañu ko bu jàmm.",
+    "permanentConfirm": "Xam-xam ! Jëf jii du dellu. Mën nga denc evenman bi ak xibaaram yi. Danga bëgg a kontinye ?"
   },
   "account": {
     "title": "Sama kont",

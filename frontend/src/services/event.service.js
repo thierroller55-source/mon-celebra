@@ -10,6 +10,11 @@ export const eventService = {
   create: (payload) => api.post('/events', payload).then((r) => r.data.data.event),
   update: (id, payload) => api.put(`/events/${id}`, payload).then((r) => r.data.data.event),
   remove: (id) => api.delete(`/events/${id}`).then((r) => r.data),
+  listTrash: () => api.get('/events/trash').then((r) => r.data.data.events),
+  restore: (id) =>
+    api.post(`/events/${id}/restore`).then((r) => r.data.data.event),
+  permanentDelete: (id) =>
+    api.delete(`/events/trash/${id}`).then((r) => r.data),
   publish: (id) =>
     api.post(`/events/${id}/publish`, undefined, { timeout: HEAVY_TIMEOUT }).then((r) => r.data.data.event),
   unpublish: (id) =>
