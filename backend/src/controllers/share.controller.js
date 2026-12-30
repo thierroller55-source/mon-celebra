@@ -1,4 +1,5 @@
 import { Event } from '../models/Event.js';
+import { Album } from '../models/Album.js';
 import { env } from '../config/env.js';
 import { APP_NAME } from '../config/brand.js';
 import { EVENT_STATUS, EVENT_VISIBILITY } from '../config/constants.js';
@@ -18,12 +19,17 @@ import {
   OG_IMAGE_WIDTH,
   refreshEventShareImage,
 } from '../services/ogImage.service.js';
+import { refreshAlbumShareImage } from '../services/album.service.js';
 
 const DEFAULT_SHARE_IMAGE = '/og-default.jpg';
 
 function eventPageUrl(event, slug) {
   const language = ['fr', 'en', 'wo'].includes(event?.language) ? event.language : 'fr';
   return `${env.clientUrl}/${language}/e/${encodeURIComponent(slug)}`;
+}
+
+function albumPageUrl(slug) {
+  return `${env.clientUrl}/album/${encodeURIComponent(slug)}`;
 }
 
 function defaultImageUrl() {
@@ -61,11 +67,84 @@ function renderGeneric(res, { event, pageUrl, status = 200 }) {
     );
 }
 
+function renderAlbumGeneric(res, { pageUrl, status = 200 }) {
+  setShareCache(res, { indexable: false });
+  res
+    .status(status)
+    .type('html')
+    .send(
+      renderShareHtml({
+        title: `Album photo ${APP_NAME}`,
+        description: "Découvrez cet album photo sur Mon Celebra.",
+        pageUrl,
+        imageUrl: defaultImageUrl(),
+        imageWidth: OG_IMAGE_WIDTH,
+        imageHeight: OG_IMAGE_HEIGHT,
+        imageAlt: `Album photo ${APP_NAME}`,
+        language: 'fr',
+        robots: 'noindex, nofollow',
+      }),
+    );
+}
+
 /**
  * Apercu Open Graph pour les robots sociaux.
  * - robot : HTML avec les balises OG (200 generique si non publiable).
  * - navigateur : redirection vers la page publique de la SPA.
  */
+
+export const getAlbumSharePage = asyncHandler(async (req, res) => {
+  const slug = String(req.params.slug || '').trim().toLowerCase();
+  const album = slug ? await Album.findOne({ slug, isActive: true }) : null;
+  const pageUrl = albumPageUrl(slug);
+
+  if (!isSocialBot(req.get('user-agent'))) {
+    res.set('Cache-Control', 'no-store');
+    res.redirect(302, pageUrl);
+    return;
+  }
+
+  if (!album) {
+    renderAlbumGeneric(res, { pageUrl, status: 404 });
+    return;
+  }
+
+  // Album protege ou sans photo : apercu neutre avec l'image par defaut « Mon Celebra ».
+  // Le titre et la description de l'album ne sont pas divulgues.
+  if (album.isProtected || !album.coverPhoto) {
+    renderAlbumGeneric(res, { pageUrl, status: 200 });
+    return;
+  }
+
+  if (!album.share?.imageUrl) {
+    try {
+      await refreshAlbumShareImage(album);
+    } catch (error) {
+      logger.warn(`Generation OG album impossible pour ${slug}: ${error.message}`);
+    }
+  }
+
+  const title = album.name || `Album photo ${APP_NAME}`;
+  const description = album.description || "Découvrez cet album photo sur Mon Celebra.";
+  const imageUrl = album.share?.imageUrl || defaultImageUrl();
+
+  setShareCache(res, { indexable: false });
+  res.type('html').send(
+    renderShareHtml({
+      title,
+      description,
+      pageUrl,
+      imageUrl,
+      imageWidth: OG_IMAGE_WIDTH,
+      imageHeight: OG_IMAGE_HEIGHT,
+      imageType: 'image/jpeg',
+      imageAlt: title,
+      language: 'fr',
+      robots: 'noindex, nofollow',
+    }),
+  );
+});
+
 export const getEventSharePage = asyncHandler(async (req, res) => {
   const slug = String(req.params.slug || '').trim().toLowerCase();
   const event = slug ? await Event.findOne({ slug }) : null;

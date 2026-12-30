@@ -17,7 +17,7 @@ import { formatDate } from '../../lib/date.js';
 import { useLocale } from '../../context/LocaleContext.jsx';
 import BrandLogo from '../../components/brand/BrandLogo.jsx';
 import AlbumShareButtons from '../../components/album/AlbumShareButtons.jsx';
-import { applyNoindex } from '../../lib/seo.js';
+import { applyAlbumSeo, applyNoindex } from '../../lib/seo.js';
 import { APP_NAME } from '../../lib/brand.js';
 
 export default function AlbumPublic() {
@@ -44,7 +44,7 @@ export default function AlbumPublic() {
       const data = await publicService.getAlbum(slug, code);
       setAlbum(data);
       setSelectedIds(new Set());
-      document.title = `${data.name} - ${APP_NAME}`;
+      applyAlbumSeo(data);
     } catch (err) {
       if (err?.response?.data?.code === 'ACCESS_CODE_REQUIRED') {
         setNeedsCode(true);

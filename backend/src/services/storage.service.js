@@ -162,10 +162,25 @@ export async function deleteAudio(publicId) {
 export async function fetchImageBytes({ url, publicId }) {
   if (!url) throw new Error('Image introuvable.');
 
-  if (!env.cloudinary.enabled && publicId && !/^https?:\/\//i.test(publicId)) {
-    const target = safeLocalPath(publicId);
-    if (!target) throw new Error('Chemin image invalide.');
-    return fs.readFile(target);
+  if (!env.cloudinary.enabled) {
+    // En stockage local, l'URL publique peut pointer vers un autre port que
+    // celui du serveur qui genere l'image OG : on lit directement le fichier.
+    let relative = publicId && !/^https?:\/\//i.test(publicId) ? publicId : null;
+    if (!relative) {
+      try {
+        const parsed = new URL(url);
+        if (parsed.origin === new URL(env.PUBLIC_BASE_URL).origin) {
+          relative = decodeURIComponent(parsed.pathname.replace(/^\/uploads\//, ''));
+        }
+      } catch {
+        relative = null;
+      }
+    }
+    if (relative) {
+      const target = safeLocalPath(relative);
+      if (!target) throw new Error('Chemin image invalide.');
+      return fs.readFile(target);
+    }
   }
 
   const response = await fetch(url);

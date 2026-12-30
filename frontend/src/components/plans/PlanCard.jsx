@@ -1,19 +1,19 @@
 import { useTranslation } from 'react-i18next';
 import GlassCard from '../design-system/GlassCard.jsx';
 
-export default function PlanCard({ title, subtitle, priceFcfa, features = [], ctaLabel, ctaHref, onCta, highlighted = false, className = '' }) {
+export default function PlanCard({ title, subtitle, priceFcfa, features = [], ctaLabel, ctaHref, onCta, highlighted = false, badge, className = '' }) {
   const { t, i18n } = useTranslation();
   const priceLocale = i18n.language === 'en' ? 'en-US' : 'fr-FR';
   const priceLabel = priceFcfa === null || priceFcfa === undefined
-    ? t('planCard.soon')
+    ? t('planCard.free')
     : `${priceFcfa.toLocaleString(priceLocale)} FCFA`;
   const actionClassName = `${highlighted ? 'btn-primary' : 'btn-outline'} mt-6 w-full`;
 
   return (
     <GlassCard className={`flex flex-col p-6 ${highlighted ? 'border-gold/60 shadow-gold' : ''} ${className}`}>
-      {highlighted && (
+      {(badge || highlighted) && (
         <span className="mb-3 self-start rounded-pill border border-gold/40 bg-gold/10 px-3 py-1 font-ui text-label font-semibold uppercase tracking-label text-gold">
-          {t('planCard.popular')}
+          {badge || t('planCard.popular')}
         </span>
       )}
       <h3 className="text-2xl font-bold">{title}</h3>

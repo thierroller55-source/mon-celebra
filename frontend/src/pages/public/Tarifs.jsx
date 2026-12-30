@@ -5,19 +5,23 @@ import fr from '../../i18n/messages/fr.json';
 import en from '../../i18n/messages/en.json';
 import wo from '../../i18n/messages/wo.json';
 import { PLAN_CATALOG, PUBLIC_PLAN_IDS } from '../../lib/plans.js';
+import { getEntitlements } from '../../lib/plans.js';
 import PlanCard from '../../components/plans/PlanCard.jsx';
 import PaymentMethods from '../../components/plans/PaymentMethods.jsx';
 import PaymentChoiceModal from '../../components/plans/PaymentChoiceModal.jsx';
 import GlassCard from '../../components/design-system/GlassCard.jsx';
 import { upgradeService } from '../../services/upgrade.service.js';
 import { getPaymentMethods } from '../../lib/paymentMethods.js';
+import { useAuth } from '../../hooks/useAuth.js';
 
 export default function Tarifs() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [paymentInfo, setPaymentInfo] = useState(null);
   const [selectedPlan, setSelectedPlan] = useState(null);
   const paymentMethods = getPaymentMethods(paymentInfo);
+  const currentPlanId = getEntitlements(user).plan;
 
   useEffect(() => {
     let active = true;
@@ -49,7 +53,8 @@ export default function Tarifs() {
 
       <div className="grid gap-4 md:grid-cols-3">
         {plans.map((plan) => {
-          const highlighted = plan.id === 'event_pass';
+          const isCurrent = plan.id === currentPlanId;
+          const highlighted = isCurrent || (!user && plan.id === 'event_pass');
           const price = plan.priceFcfa === null ? null : plan.priceFcfa;
           const planName = planNames[plan.id] || plan.id;
           let ctaLabel = t('pricing.cta.startFree');
@@ -57,9 +62,12 @@ export default function Tarifs() {
           let onCta = () => navigate('/dashboard/creer');
 
           if (plan.id === 'event_pass' || plan.id === 'pro') {
-            ctaLabel = t('pricing.cta.pay');
+            ctaLabel = isCurrent ? t('pricing.cta.manage') : t('pricing.cta.pay');
             ctaHref = null;
-            onCta = () => setSelectedPlan({ name: planName, priceFcfa: price });
+            onCta = () => (isCurrent ? navigate('/dashboard/compte') : setSelectedPlan({ id: plan.id, name: planName, priceFcfa: price }));
+          } else if (isCurrent) {
+            ctaLabel = t('pricing.cta.current');
+            onCta = () => navigate('/dashboard');
           }
 
           const features = [
@@ -69,6 +77,7 @@ export default function Tarifs() {
                 ? t('pricing.features.passEvents')
                 : t('pricing.features.proEvents'),
             t('pricing.features.photos', { count: plan.limits.maxPhotosPerEvent }),
+            t('pricing.features.albumPhotos', { count: plan.limits.maxAlbumPhotos }),
             plan.features.advancedRsvp
               ? t('pricing.features.rsvpAdvanced')
               : t('pricing.features.rsvpSimple'),
@@ -90,6 +99,7 @@ export default function Tarifs() {
               subtitle={t(`pricing.planSubtitles.${plan.id}`)}
               priceFcfa={price}
               highlighted={highlighted}
+              badge={isCurrent ? t('pricing.currentPlan') : undefined}
               ctaLabel={ctaLabel}
               ctaHref={ctaHref}
               onCta={onCta}
@@ -108,15 +118,21 @@ export default function Tarifs() {
                 <th className="px-4 py-3 text-left font-ui text-label font-semibold uppercase tracking-label text-muted">
                   {t('pricing.comparison.feature')}
                 </th>
-                <th className="px-4 py-3 text-left font-ui text-label font-semibold uppercase tracking-label text-muted">
-                  {planNames.free}
-                </th>
-                <th className="px-4 py-3 text-left font-ui text-label font-semibold uppercase tracking-label text-muted">
-                  {planNames.event_pass}
-                </th>
-                <th className="px-4 py-3 text-left font-ui text-label font-semibold uppercase tracking-label text-muted">
-                  {planNames.pro}
-                </th>
+                {PUBLIC_PLAN_IDS.map((id) => (
+                  <th
+                    key={id}
+                    className={`px-4 py-3 text-left font-ui text-label font-semibold uppercase tracking-label ${
+                      id === currentPlanId ? 'text-gold' : 'text-muted'
+                    }`}
+                  >
+                    {planNames[id]}
+                    {id === currentPlanId && (
+                      <span className="ml-2 rounded-pill border border-gold/40 bg-gold/10 px-2 py-0.5 text-[10px] normal-case tracking-normal">
+                        {t('pricing.currentPlan')}
+                      </span>
+                    )}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
@@ -131,9 +147,16 @@ export default function Tarifs() {
           </table>
         </GlassCard>
         <div className="space-y-3 md:hidden">
-          {[planNames.free, planNames.event_pass, planNames.pro].map((name, col) => (
-            <GlassCard key={name} className="p-4">
-              <h3 className="mb-2 text-xl font-bold">{name}</h3>
+          {PUBLIC_PLAN_IDS.map((id, col) => (
+            <GlassCard key={id} className={id === currentPlanId ? 'border-gold/60 p-4' : 'p-4'}>
+              <h3 className="mb-2 flex flex-wrap items-center gap-2 text-xl font-bold">
+                {planNames[id]}
+                {id === currentPlanId && (
+                  <span className="rounded-pill border border-gold/40 bg-gold/10 px-2 py-0.5 text-xs font-semibold text-gold">
+                    {t('pricing.currentPlan')}
+                  </span>
+                )}
+              </h3>
               <dl className="space-y-1">
                 {comparisonRows.map((row, i) => (
                   <div key={i} className="flex flex-col gap-1 border-b border-line/60 py-2 last:border-0">
@@ -154,6 +177,8 @@ export default function Tarifs() {
         <p className="mt-2 text-muted">{t('pricing.payment.text')}</p>
         <PaymentMethods methods={paymentMethods} />
       </GlassCard>
+
+      <p className="mt-6 text-center text-sm text-muted">{t('pricing.albumNote')}</p>
 
       <PaymentChoiceModal
         open={Boolean(selectedPlan)}

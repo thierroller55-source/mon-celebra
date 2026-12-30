@@ -18,6 +18,7 @@ import {
   deleteImage,
   fetchImageBytes,
 } from './storage.service.js';
+import { composeAlbumOgImage, withShareVersion } from './ogImage.service.js';
 import { buildZip } from './zip.service.js';
 
 const ACTIVE_EVENT_STATUSES = [
@@ -215,9 +216,11 @@ export async function updateAlbum(album, data) {
     );
   }
 
+  const protectionChanged = nextProtected !== album.isProtected;
   allowed.isProtected = nextProtected;
 
   Object.assign(album, allowed);
+  if (allowed.coverPhotoId || protectionChanged) await invalidateAlbumShareImage(album);
   await album.save();
   return getAlbum(album);
 }
@@ -232,6 +235,50 @@ function isHeicFile(file) {
   const header = Buffer.isBuffer(file?.buffer) ? file.buffer.subarray(0, 16) : Buffer.alloc(0);
   if (header.length < 12 || header.subarray(4, 8).toString('ascii') !== 'ftyp') return false;
   return /heic|heix|mif1|hevc/.test(header.subarray(8, 16).toString('ascii'));
+}
+
+
+/**
+ * Invalide l'image Open Graph de l'album et incremente sa version pour forcer
+ * le rafraichissement des caches WhatsApp/Facebook au prochain partage.
+ */
+export async function invalidateAlbumShareImage(album) {
+  const previousPublicId = album.share?.imagePublicId;
+  const version = (Number(album.share?.version) || 0) + 1;
+  album.set('share', {
+    imageUrl: null,
+    imagePublicId: null,
+    version,
+    updatedAt: null,
+  });
+  if (previousPublicId) await deleteImage(previousPublicId).catch(() => {});
+}
+
+/**
+ * Genere et stocke l'image Open Graph de l'album (couverture choisie, sinon
+ * premiere photo). Format JPEG 1200x630 < 300 Ko, sans metadonnees (donc sans
+ * GPS), stockee en ligne (jamais dans le code / Vercel).
+ */
+export async function refreshAlbumShareImage(album) {
+  const version = Math.max(1, Number(album.share?.version) || 0);
+  const image = await composeAlbumOgImage(album);
+  const stored = await uploadImage(image.buffer, {
+    folder: `moncelebra/albums/${album._id}/share`,
+    extension: 'jpg',
+  });
+  album.set('share', {
+    imageUrl: withShareVersion(stored.url, version),
+    imagePublicId: stored.publicId,
+    version,
+    updatedAt: new Date(),
+  });
+  try {
+    await album.save();
+  } catch (error) {
+    await deleteImage(stored.publicId).catch(() => {});
+    throw error;
+  }
+  return album;
 }
 
 export async function addPhotos(album, files) {
@@ -286,6 +333,7 @@ export async function addPhotos(album, files) {
   }
 
   album.photos.push(...stored);
+  await invalidateAlbumShareImage(album);
   if (!album.coverPhotoId && stored[0]) album.coverPhotoId = stored[0]._id;
   await album.save();
 
@@ -313,6 +361,7 @@ export async function deletePhoto(album, photoId) {
   if (String(album.coverPhotoId || '') === String(photoId)) {
     album.coverPhotoId = album.photos[0]?._id || null;
   }
+  await invalidateAlbumShareImage(album);
   await album.save();
 
   const quota = await getAlbumQuota(album);
@@ -343,9 +392,10 @@ export async function reorderPhotos(album, photoIds) {
 }
 
 export async function deleteAlbum(album) {
-  const publicIds = (album.photos || [])
-    .flatMap((photo) => [photo.publicId, photo.thumbPublicId])
-    .filter(Boolean);
+  const publicIds = [
+    ...(album.photos || []).flatMap((photo) => [photo.publicId, photo.thumbPublicId]),
+    album.share?.imagePublicId,
+  ].filter(Boolean);
   await Promise.allSettled(publicIds.map((id) => deleteImage(id)));
   await album.deleteOne();
 }

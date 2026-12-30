@@ -248,7 +248,8 @@
     "posterTooLarge": "This image is larger than 10 MB. Please choose a lighter file.",
     "posterRights": "I confirm that I have the right to use this visual.",
     "posterRightsHint": "Do not upload an image found online without permission.",
-    "posterRightsRequired": "Please confirm that you have the right to use this poster."
+    "posterRightsRequired": "Please confirm that you have the right to use this poster.",
+    "posterShareHint": "The poster or cover photo you choose will be visible to anyone who receives the event link (WhatsApp, Facebook, etc.). Without a poster, the first gallery photo is used, otherwise the default Mon Celebra image."
   },
   "publicPage": {
     "loading": "Loading the event...",
@@ -384,7 +385,7 @@
   },
   "preview": {
     "title": "Share preview",
-    "hint": "Check what your guests will see on WhatsApp and social networks.",
+    "hint": "Check what your guests will see on WhatsApp and social networks. The poster or cover photo you choose will be visible to anyone who receives the link.",
     "check": "Check preview",
     "refresh": "Refresh preview",
     "updated": "Preview refreshed.",
@@ -461,7 +462,10 @@
     },
     "cta": {
       "startFree": "Start for free",
-      "pay": "Pay now"
+      "pay": "Pay now",
+      "current": "Current plan",
+      "upgrade": "Choose this plan",
+      "manage": "Manage my account"
     },
     "features": {
       "freeEvents": "10 active events",
@@ -476,7 +480,8 @@
       "branding": "“Created with Mon Celebra” branding visible",
       "shareLink": "Share link",
       "customQr": "Custom QR code",
-      "plainQr": "Standard QR code"
+      "plainQr": "Standard QR code",
+      "albumPhotos": "{count} photos per album"
     },
     "comparison": {
       "title": "Comparison table",
@@ -505,6 +510,12 @@
           "5",
           "20",
           "50"
+        ],
+        [
+          "Photos per album",
+          "30",
+          "50",
+          "100"
         ],
         [
           "RSVP",
@@ -578,7 +589,9 @@
       "text": "Start for free. Upgrade to Premium when you are ready.",
       "create": "Create an event",
       "contact": "Contact"
-    }
+    },
+    "currentPlan": "Your current plan",
+    "albumNote": "Album limits: Free 30 photos/album · Event Pass 50 photos/album · Pro 100 photos/album. The same limits are enforced server-side."
   },
   "templateDetail": {
     "loading": "Loading template...",
@@ -613,7 +626,8 @@
   },
   "planCard": {
     "popular": "Most popular",
-    "soon": "Coming soon"
+    "soon": "Coming soon",
+    "free": "Free"
   },
   "dev": {
     "designSystem": "Design system",

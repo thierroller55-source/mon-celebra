@@ -13,6 +13,16 @@ const albumPhotoSchema = new mongoose.Schema(
   { _id: true },
 );
 
+const shareSchema = new mongoose.Schema(
+  {
+    imageUrl: { type: String, default: null },
+    imagePublicId: { type: String, default: null },
+    version: { type: Number, default: 0 },
+    updatedAt: { type: Date, default: null },
+  },
+  { _id: false },
+);
+
 const albumSchema = new mongoose.Schema(
   {
     ownerId: {
@@ -35,6 +45,7 @@ const albumSchema = new mongoose.Schema(
     isProtected: { type: Boolean, default: false },
     accessCodeHash: { type: String, select: false, default: null },
     coverPhotoId: { type: mongoose.Schema.Types.ObjectId, default: null },
+    share: { type: shareSchema, default: () => ({}) },
     photos: { type: [albumPhotoSchema], default: [] },
     views: { type: Number, default: 0 },
   },

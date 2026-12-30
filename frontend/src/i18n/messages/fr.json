@@ -248,7 +248,8 @@
     "posterTooLarge": "Cette image dépasse 10 Mo. Choisissez un fichier plus léger.",
     "posterRights": "Je confirme avoir le droit d'utiliser ce visuel.",
     "posterRightsHint": "N'importez pas d'image trouvée sur Internet sans autorisation.",
-    "posterRightsRequired": "Cochez la case pour confirmer que vous avez le droit d'utiliser cette affiche."
+    "posterRightsRequired": "Cochez la case pour confirmer que vous avez le droit d'utiliser cette affiche.",
+    "posterShareHint": "L'affiche ou la photo de couverture choisie sera visible par toute personne qui reçoit le lien de l'événement (aperçu WhatsApp, Facebook, etc.). Sans affiche, la première photo de la galerie est utilisée, sinon l'image par défaut Mon Celebra."
   },
   "publicPage": {
     "loading": "Chargement de l'événement...",
@@ -384,7 +385,7 @@
   },
   "preview": {
     "title": "Aperçu du partage",
-    "hint": "Vérifiez ce que verront vos invités sur WhatsApp et les réseaux sociaux.",
+    "hint": "Vérifiez ce que verront vos invités sur WhatsApp et les réseaux sociaux. L’affiche ou la photo de couverture choisie sera visible par toute personne qui reçoit le lien.",
     "check": "Vérifier l'aperçu",
     "refresh": "Actualiser l'aperçu",
     "updated": "Aperçu actualisé.",
@@ -461,7 +462,10 @@
     },
     "cta": {
       "startFree": "Commencer gratuitement",
-      "pay": "Payer maintenant"
+      "pay": "Payer maintenant",
+      "current": "Formule actuelle",
+      "upgrade": "Choisir cette formule",
+      "manage": "Gérer mon compte"
     },
     "features": {
       "freeEvents": "10 événements actifs",
@@ -476,7 +480,8 @@
       "branding": "Marque « Créé avec Mon Celebra » visible",
       "shareLink": "Lien de partage",
       "customQr": "QR code personnalisé",
-      "plainQr": "QR code non personnalisé"
+      "plainQr": "QR code non personnalisé",
+      "albumPhotos": "{count} photos par album"
     },
     "comparison": {
       "title": "Tableau comparatif",
@@ -505,6 +510,12 @@
           "5",
           "20",
           "50"
+        ],
+        [
+          "Photos par album",
+          "30",
+          "50",
+          "100"
         ],
         [
           "RSVP",
@@ -578,7 +589,9 @@
       "text": "Commencez gratuitement. Passez au Premium quand vous êtes prêt.",
       "create": "Créer un événement",
       "contact": "Contact"
-    }
+    },
+    "currentPlan": "Votre formule actuelle",
+    "albumNote": "Limites album : Gratuit 30 photos/album · Pass Événement 50 photos/album · Pro 100 photos/album. Les mêmes limites sont appliquées côté serveur."
   },
   "templateDetail": {
     "loading": "Chargement du modèle...",
@@ -613,7 +626,8 @@
   },
   "planCard": {
     "popular": "Le plus choisi",
-    "soon": "Bientôt"
+    "soon": "Bientôt",
+    "free": "Gratuit"
   },
   "dev": {
     "designSystem": "Design system",

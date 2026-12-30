@@ -17,7 +17,6 @@ import { eventService } from '../../services/event.service.js';
 import { getErrorMessage } from '../../services/api.js';
 import { formatDate } from '../../lib/date.js';
 import { copyText } from '../../lib/clipboard.js';
-import { buildContactMessage, buildWhatsAppUrl } from '../../lib/whatsapp.js';
 import AlbumShareButtons from '../../components/album/AlbumShareButtons.jsx';
 
 const DEFAULT_QUOTA = { plan: 'free', limit: 30, used: 0, remaining: 30 };
@@ -61,8 +60,6 @@ export default function Albums() {
       .then(setEvents)
       .catch(() => {});
   }, [load]);
-
-  const upgradeUrl = buildWhatsAppUrl(buildContactMessage());
 
   const handleCreate = async (e) => {
     e.preventDefault();
@@ -145,9 +142,9 @@ export default function Albums() {
             <Link to={lp('/tarifs')} className="btn-outline min-h-[44px] px-3 text-sm">
               <Sparkles size={15} /> Voir les formules
             </Link>
-            <a href={upgradeUrl} target="_blank" rel="noopener noreferrer" className="btn-outline min-h-[44px] px-3 text-sm">
+            <Link to={lp('/tarifs')} className="btn-outline min-h-[44px] px-3 text-sm">
               Passer Premium
-            </a>
+            </Link>
           </div>
         </div>
       </section>

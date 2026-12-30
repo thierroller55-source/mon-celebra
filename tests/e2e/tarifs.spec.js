@@ -142,3 +142,60 @@ for (const device of devices) {
     });
   });
 }
+
+test('Tarifs : prix, limites par album et message WhatsApp pré-rempli par formule', async ({ page }) => {
+  await mockPaymentInfo(page);
+  await page.goto('/fr/tarifs');
+
+  const expected = [
+    { title: 'Gratuit', price: 'Gratuit', album: '30 photos par album' },
+    { title: 'Pass Événement', price: '2 500 FCFA', album: '50 photos par album' },
+    { title: 'Pro', price: '3 000 FCFA', album: '100 photos par album' },
+  ];
+  for (const { title, price, album } of expected) {
+    const card = cardWithTitle(page, title);
+    await expect(card.locator('p.numeric')).toHaveText(price);
+    await expect(card).toContainText(album);
+  }
+
+  const passCard = cardWithTitle(page, 'Pass Événement');
+  await passCard.getByRole('button', { name: 'Payer maintenant' }).click();
+  const dialog = page.getByRole('dialog');
+  const whatsapp = dialog.getByRole('link', { name: /Confirmer via WhatsApp/ });
+  await expect(whatsapp).toBeVisible();
+  const normalize = (text) => text.replace(/[\u202f\u00a0\s]/g, ' ');
+  const message = normalize(decodedMessage(await whatsapp.getAttribute('href')));
+  expect(message).toContain('Pass Événement');
+  expect(message).toContain('2 500 FCFA');
+  await page.keyboard.press('Escape');
+
+  await cardWithTitle(page, 'Pro').getByRole('button', { name: 'Payer maintenant' }).click();
+  const proMessage = normalize(
+    decodedMessage(await dialog.getByRole('link', { name: /Confirmer via WhatsApp/ }).getAttribute('href')),
+  );
+  expect(proMessage).toContain('Pro');
+  expect(proMessage).toContain('3 000 FCFA');
+});
+
+test('Tarifs : met en évidence la formule actuelle de l’utilisateur', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('celebra_session', '1'));
+  await page.route('**/api/auth/refresh', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        data: {
+          accessToken: 'test-token',
+          user: { id: 'u1', firstName: 'Awa', lastName: 'Diop', plan: 'pro', proUntil: null },
+        },
+      }),
+    }),
+  );
+  await mockPaymentInfo(page);
+  await page.goto('/fr/tarifs');
+
+  const proCard = cardWithTitle(page, 'Pro');
+  await expect(proCard).toContainText('Votre formule actuelle');
+  await expect(proCard.getByRole('button', { name: 'Gérer mon compte' })).toBeVisible();
+  await expect(cardWithTitle(page, 'Gratuit')).not.toContainText('Votre formule actuelle');
+});

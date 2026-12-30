@@ -87,6 +87,44 @@ export function applyEventSeo(event) {
   upsertMeta('name', 'robots', isPrivate ? 'noindex, nofollow' : 'index, follow');
 }
 
+/** Applique les metadonnees Open Graph d'un album public (partage + robots). */
+export function applyAlbumSeo(album) {
+  const slug = album?.slug;
+  const pageUrl = `${PUBLIC_BASE}/album/${slug}`;
+  const isProtected = Boolean(album?.isProtected);
+  const defaultImage = `${PUBLIC_BASE}/og-default.jpg`;
+  const title = isProtected || !album ? `Album photo ${APP_NAME}` : album.name || `Album photo ${APP_NAME}`;
+  const description = isProtected || !album
+    ? 'Découvrez cet album photo sur Mon Celebra.'
+    : album.description || 'Découvrez cet album photo sur Mon Celebra.';
+  const shareVersion = Number(album?.share?.version) || 0;
+  const rawImage = isProtected || !album?.photos?.length
+    ? defaultImage
+    : (album.share?.imageUrl || defaultImage);
+  const image = shareVersion && rawImage !== defaultImage
+    ? `${rawImage}${rawImage.includes('?') ? '&' : '?'}v=${shareVersion}`
+    : rawImage;
+
+  document.title = isProtected ? `Album photo - ${APP_NAME}` : `${title} - ${APP_NAME}`;
+  upsertMeta('name', 'description', description);
+  upsertMeta('property', 'og:site_name', APP_NAME);
+  upsertMeta('property', 'og:title', title);
+  upsertMeta('property', 'og:description', description);
+  upsertMeta('property', 'og:type', 'website');
+  upsertMeta('property', 'og:url', pageUrl);
+  upsertMeta('property', 'og:image', image);
+  upsertMeta('property', 'og:image:type', 'image/jpeg');
+  upsertMeta('property', 'og:image:width', '1200');
+  upsertMeta('property', 'og:image:height', '630');
+  upsertMeta('property', 'og:image:alt', title);
+  upsertMeta('name', 'twitter:card', 'summary_large_image');
+  upsertMeta('name', 'twitter:title', title);
+  upsertMeta('name', 'twitter:description', description);
+  upsertMeta('name', 'twitter:image', image);
+  upsertMeta('name', 'twitter:image:alt', title);
+  upsertMeta('name', 'robots', 'noindex, nofollow');
+}
+
 /** Remet les metadonnees par defaut (pages privees / non evenementielles). */
 export function applyNoindex() {
   upsertMeta('name', 'robots', 'noindex, nofollow');

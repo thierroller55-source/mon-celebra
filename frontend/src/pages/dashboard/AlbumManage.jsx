@@ -21,7 +21,6 @@ import { albumService, publicAlbumUrl } from '../../services/album.service.js';
 import { eventService } from '../../services/event.service.js';
 import { getErrorMessage } from '../../services/api.js';
 import { formatDate } from '../../lib/date.js';
-import { buildContactMessage, buildWhatsAppUrl } from '../../lib/whatsapp.js';
 import AlbumShareButtons from '../../components/album/AlbumShareButtons.jsx';
 
 const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']);
@@ -204,7 +203,7 @@ export default function AlbumManage() {
     try {
       const updated = await albumService.update(id, { coverPhotoId: photoId });
       setAlbum((current) => ({ ...current, ...updated }));
-      toast.success('Photo de couverture mise à jour.');
+      toast.success('Photo de couverture mise à jour. Elle apparaîtra dans l’aperçu du lien partagé.');
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
@@ -299,9 +298,9 @@ export default function AlbumManage() {
               <strong>{quota.used}</strong> / {quota.limit} utilisées · <strong>{quota.remaining}</strong> restantes
             </p>
           </div>
-          <a href={buildWhatsAppUrl(buildContactMessage())} target="_blank" rel="noopener noreferrer" className="btn-outline min-h-[44px] px-3 text-sm">
+          <Link to="/tarifs" className="btn-outline min-h-[44px] px-3 text-sm">
             Augmenter ma limite
-          </a>
+          </Link>
         </div>
         <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-surface-solid">
           <div className={`h-full rounded-full ${quotaReached ? 'bg-danger' : 'bg-gold'}`} style={{ width: `${progressPct}%` }} />
@@ -491,6 +490,11 @@ export default function AlbumManage() {
           <p className="text-body text-muted">
             Toute personne disposant du lien peut consulter la galerie sans créer de compte.
             {' '}{album.isProtected ? 'Un code d’accès est requis.' : ''}
+          </p>
+          <p className="mt-2 rounded-card border border-gold/25 bg-gold/10 px-3 py-2 text-sm text-ink">
+            La photo de couverture (celle que vous choisissez avec l’icône ★, sinon la première photo)
+            sera visible par toute personne qui reçoit le lien, notamment dans l’aperçu WhatsApp et
+            sur les réseaux sociaux.
           </p>
           <div className="mt-4">
             <AlbumShareButtons slug={album.slug} />

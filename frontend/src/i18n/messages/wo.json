@@ -248,7 +248,8 @@
     "posterTooLarge": "Nii ëpp na 10 Mo. Tannal benn xeet bu woyof.",
     "posterRights": "Dama nangu ne am naa sañ-sañ ci jëfandikoo nii mel.",
     "posterRightsHint": "Bul yebal nataal bu ñu gis ci internet bu amul sañ-sañ.",
-    "posterRightsRequired": "Waxal ne am naa sañ-sañ ci jëfandikoo afiis bii."
+    "posterRightsRequired": "Waxal ne am naa sañ-sañ ci jëfandikoo afiis bii.",
+    "posterShareHint": "Afiis bi walla nataal bu ñu tànn ci cover bi dina feeñ ku nekk ku am lien bu evenman bi (WhatsApp, Facebook, ak yeneen). Bu amul afiis, nataal bu njëkk ci galerie bi lañu jëfandikoo, walla nataal bu Mon Celebra bu njëkk."
   },
   "publicPage": {
     "loading": "Evenman bi mu ngi ñów...",
@@ -384,7 +385,7 @@
   },
   "preview": {
     "title": "Xool bu partaas",
-    "hint": "Xoolal li sa gan di gis ci WhatsApp ak réseaux sociaux yi.",
+    "hint": "Xoolal li sa gan di gis ci WhatsApp ak réseaux sociaux yi. Afiis bi walla nataal bu ñu tànn ci cover bi dina feeñ ku nekk ku am lien bi.",
     "check": "Xoolal aperçu bi",
     "refresh": "Yeesal aperçu bi",
     "updated": "Aperçu bi yeesal nañu koo.",
@@ -461,7 +462,10 @@
     },
     "cta": {
       "startFree": "Njëkk ci lu amul prix",
-      "pay": "Fayal léegi"
+      "pay": "Fayal léegi",
+      "current": "Formule bi tey",
+      "upgrade": "Tànn formule bii",
+      "manage": "Yor sama kont"
     },
     "features": {
       "freeEvents": "10 evenman yu di dox",
@@ -476,7 +480,8 @@
       "branding": "“Defe ci Mon Celebra” feeñ na",
       "shareLink": "Lien bu ñu partaase",
       "customQr": "QR code bu sax",
-      "plainQr": "QR code bu bees"
+      "plainQr": "QR code bu bees",
+      "albumPhotos": "{count} nataal ci album"
     },
     "comparison": {
       "title": "Taabal bu ñu méngale",
@@ -505,6 +510,12 @@
           "5",
           "20",
           "50"
+        ],
+        [
+          "Nataal ci album",
+          "30",
+          "50",
+          "100"
         ],
         [
           "RSVP",
@@ -578,7 +589,9 @@
       "text": "Njëkk ci lu amul prix. Jullu ci Premium bu nga bëggee.",
       "create": "Defal evenman",
       "contact": "Jules"
-    }
+    },
+    "currentPlan": "Sa formule bi tey",
+    "albumNote": "Limitu album: Gratuit 30 nataal/album · Pass Evenman 50 nataal/album · Pro 100 nataal/album. Limitu yi ñoo ko def ci serveur bi itam."
   },
   "templateDetail": {
     "loading": "Yaram modèl bi...",
@@ -613,7 +626,8 @@
   },
   "planCard": {
     "popular": "Li ñu gën a tànn",
-    "soon": "Ci njëkk la"
+    "soon": "Ci njëkk la",
+    "free": "Bënn"
   },
   "dev": {
     "designSystem": "Design system",

@@ -25,6 +25,10 @@ function escapeXml(value) {
 }
 
 function shareSource(event) {
+  // Photo de couverture choisie par le proprietaire, sinon premiere photo.
+  if (event?.coverImage?.url) {
+    return { url: event.coverImage.url, publicId: event.coverImage.publicId };
+  }
   if (event?.poster?.composedUrl) {
     return {
       url: event.poster.composedUrl,
@@ -46,7 +50,21 @@ function shareSource(event) {
       publicId: event.design.coverImage.publicId,
     };
   }
+  const firstGallery = (event?.gallery || []).find((photo) => photo?.url);
+  if (firstGallery) {
+    return { url: firstGallery.url, publicId: firstGallery.publicId };
+  }
   return null;
+}
+
+function albumShareSource(album) {
+  if (!album) return null;
+  const coverId = album.coverPhotoId ? String(album.coverPhotoId) : null;
+  const photos = Array.isArray(album.photos) ? album.photos : [];
+  const selected = coverId ? photos.find((p) => String(p._id) === coverId) : null;
+  const first = selected || [...photos].sort((a, b) => (a.order || 0) - (b.order || 0))[0];
+  if (!first?.url) return null;
+  return { url: first.url, publicId: first.publicId };
 }
 
 function buildFallbackBackground() {
@@ -66,10 +84,7 @@ function buildFallbackBackground() {
   );
 }
 
-function buildOverlaySvg(event) {
-  const eyebrow = escapeXml(buildOgImageEyebrow(event));
-  const lines = buildOgImageLines(event).map(escapeXml);
-  const subline = escapeXml(buildOgImageSubline(event));
+function buildOverlaySvg({ eyebrow, lines, subline }) {
   const longestLine = Math.max(1, ...lines.map((line) => line.length));
   const fontSize = longestLine > 30 ? 46 : longestLine > 24 ? 54 : 64;
   const lineHeight = Math.round(fontSize * 1.08);
@@ -106,27 +121,16 @@ function buildOverlaySvg(event) {
   );
 }
 
-async function loadSourceImage(event) {
-  const source = shareSource(event);
-  if (!source) return null;
-  try {
-    return await fetchImageBytes(source);
-  } catch (error) {
-    logger.warn(`Image OG source indisponible pour ${event?.slug}: ${error.message}`);
-    return null;
-  }
-}
-
-async function buildBaseImage(event) {
-  const source = await loadSourceImage(event);
+async function buildBaseImageFromSource(source, slug) {
   if (source) {
     try {
-      return await sharp(source)
+      const bytes = await fetchImageBytes(source);
+      return await sharp(bytes)
         .rotate()
         .resize(OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT, { fit: 'cover', position: 'centre' })
         .toBuffer();
     } catch (error) {
-      logger.warn(`Image OG source illisible pour ${event?.slug}: ${error.message}`);
+      logger.warn(`Image OG source indisponible pour ${slug || 'share'}: ${error.message}`);
     }
   }
   return sharp(buildFallbackBackground()).png().toBuffer();
@@ -146,11 +150,51 @@ async function renderJpeg(base, overlay) {
   return candidate;
 }
 
+function eventOverlay(event) {
+  return buildOverlaySvg({
+    eyebrow: escapeXml(buildOgImageEyebrow(event)),
+    lines: buildOgImageLines(event).map(escapeXml),
+    subline: escapeXml(buildOgImageSubline(event)),
+  });
+}
+
+function albumOverlay(album) {
+  const subline = album?.date
+    ? escapeXml(
+        new Intl.DateTimeFormat('fr-FR', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+          timeZone: 'Africa/Dakar',
+        }).format(new Date(album.date)),
+      )
+    : '';
+  return buildOverlaySvg({
+    eyebrow: 'ALBUM PHOTO',
+    lines: [escapeXml(album?.name || 'Album photo')],
+    subline,
+  });
+}
+
 export async function composeOgImage(event) {
   const [base, overlay] = await Promise.all([
-    buildBaseImage(event),
-    Promise.resolve(buildOverlaySvg(event)),
+    buildBaseImageFromSource(shareSource(event), event?.slug),
+    Promise.resolve(eventOverlay(event)),
   ]);
+  const buffer = await renderJpeg(base, overlay);
+
+  return {
+    buffer,
+    format: 'jpeg',
+    width: OG_IMAGE_WIDTH,
+    height: OG_IMAGE_HEIGHT,
+    bytes: buffer.length,
+  };
+}
+
+export async function composeAlbumOgImage(album) {
+  const base = await buildBaseImageFromSource(albumShareSource(album), album?.slug);
+  const overlay = albumOverlay(album);
   const buffer = await renderJpeg(base, overlay);
 
   return {
