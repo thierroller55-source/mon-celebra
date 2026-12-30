@@ -1,21 +1,33 @@
 import { api } from './api.js';
 
+// Les endpoints qui traitent des images/audio cote serveur (sharp, Cloudinary)
+// peuvent depasser le timeout global de 20 s sur les gros fichiers.
+const HEAVY_TIMEOUT = 120000;
+
 export const eventService = {
   list: () => api.get('/events').then((r) => r.data.data.events),
   get: (id) => api.get(`/events/${id}`).then((r) => r.data.data.event),
   create: (payload) => api.post('/events', payload).then((r) => r.data.data.event),
   update: (id, payload) => api.put(`/events/${id}`, payload).then((r) => r.data.data.event),
   remove: (id) => api.delete(`/events/${id}`).then((r) => r.data),
-  publish: (id) => api.post(`/events/${id}/publish`).then((r) => r.data.data.event),
-  unpublish: (id) => api.post(`/events/${id}/unpublish`).then((r) => r.data.data.event),
+  publish: (id) =>
+    api.post(`/events/${id}/publish`, undefined, { timeout: HEAVY_TIMEOUT }).then((r) => r.data.data.event),
+  unpublish: (id) =>
+    api.post(`/events/${id}/unpublish`, undefined, { timeout: HEAVY_TIMEOUT }).then((r) => r.data.data.event),
   refreshShare: (id) =>
-    api.post(`/events/${id}/share/refresh`).then((r) => r.data.data.event),
+    api
+      .post(`/events/${id}/share/refresh`, undefined, { timeout: HEAVY_TIMEOUT })
+      .then((r) => r.data.data.event),
   checkShare: (id) =>
-    api.post(`/events/${id}/share/check`).then((r) => r.data.data.preview),
+    api
+      .post(`/events/${id}/share/check`, undefined, { timeout: HEAVY_TIMEOUT })
+      .then((r) => r.data.data.preview),
   addPhotos: (id, files) => {
     const formData = new FormData();
     files.forEach((file) => formData.append('photos', file));
-    return api.post(`/events/${id}/photos`, formData).then((r) => r.data.data);
+    return api
+      .post(`/events/${id}/photos`, formData, { timeout: HEAVY_TIMEOUT })
+      .then((r) => r.data.data);
   },
   removePhoto: (id, photoId) =>
     api.delete(`/events/${id}/photos/${photoId}`).then((r) => r.data.data),
@@ -23,7 +35,7 @@ export const eventService = {
     const formData = new FormData();
     formData.append('image', file);
     return api
-      .post(`/events/${id}/main-image`, formData)
+      .post(`/events/${id}/main-image`, formData, { timeout: HEAVY_TIMEOUT })
       .then((r) => r.data.data.event);
   },
   removeMainImage: (id) =>
@@ -37,10 +49,14 @@ export const eventService = {
     formData.append('image', file);
     formData.append('rightsConfirmed', rightsConfirmed ? 'true' : 'false');
     if (qr) formData.append('qr', JSON.stringify(qr));
-    return api.post(`/events/${id}/poster`, formData).then((r) => r.data.data);
+    return api
+      .post(`/events/${id}/poster`, formData, { timeout: HEAVY_TIMEOUT })
+      .then((r) => r.data.data);
   },
   updatePosterSettings: (id, payload) =>
-    api.put(`/events/${id}/poster`, payload).then((r) => r.data.data),
+    api
+      .put(`/events/${id}/poster`, payload, { timeout: HEAVY_TIMEOUT })
+      .then((r) => r.data.data),
   removeEventPoster: (id) =>
     api.delete(`/events/${id}/poster`).then((r) => r.data.data.event),
   uploadMusic: (id, { file, url, filename, duration, mimeType } = {}) => {
@@ -50,7 +66,9 @@ export const eventService = {
     if (filename) formData.append('filename', filename);
     if (mimeType) formData.append('mimeType', mimeType);
     if (duration != null) formData.append('duration', String(duration));
-    return api.post(`/events/${id}/music`, formData).then((r) => r.data.data.event);
+    return api
+      .post(`/events/${id}/music`, formData, { timeout: HEAVY_TIMEOUT })
+      .then((r) => r.data.data.event);
   },
   removeMusic: (id) =>
     api.delete(`/events/${id}/music`).then((r) => r.data.data.event),

@@ -240,6 +240,8 @@ export async function composePosterBuffer({
     format = 'jpeg';
   }
 
+  const readability = await inspectPosterQr(buffer, qrUrl);
+
   return {
     buffer,
     format,
@@ -252,6 +254,7 @@ export async function composePosterBuffer({
       x: layout.qrX / outputWidth,
       y: layout.qrY / outputHeight,
     },
+    ...readability,
   };
 }
 
@@ -341,7 +344,11 @@ export async function composeAndStorePoster(
     });
   }
 
-  return event;
+  return {
+    event,
+    qrReadable: composed.qrReadable,
+    decodedUrl: composed.decodedUrl,
+  };
 }
 
 export async function importEventPoster(
@@ -384,15 +391,11 @@ export async function importEventPoster(
   );
   await Promise.allSettled([...new Set(stale)].map((id) => deleteImage(id)));
 
-  const readability = await inspectPosterQr(
-    await fetchImageBytes({
-      url: event.poster.composedUrl,
-      publicId: event.poster.composedPublicId,
-    }),
-    buildPosterQrUrl(event),
-  );
-
-  return { event, ...readability };
+  return {
+    event: result.event,
+    qrReadable: result.qrReadable,
+    decodedUrl: result.decodedUrl,
+  };
 }
 
 export async function updateEventPosterSettings(
@@ -420,15 +423,11 @@ export async function updateEventPosterSettings(
     caption,
   });
 
-  const readability = await inspectPosterQr(
-    await fetchImageBytes({
-      url: result.poster.composedUrl,
-      publicId: result.poster.composedPublicId,
-    }),
-    buildPosterQrUrl(event),
-  );
-
-  return { event: result, ...readability };
+  return {
+    event: result.event,
+    qrReadable: result.qrReadable,
+    decodedUrl: result.decodedUrl,
+  };
 }
 
 export async function removeEventPoster(event) {

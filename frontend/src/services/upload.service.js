@@ -8,8 +8,12 @@ export const uploadService = {
   image: (file) => {
     const formData = new FormData();
     formData.append('image', file);
-    return api.post('/uploads/image', formData).then((r) => r.data.data);
+    return api
+      .post('/uploads/image', formData, { timeout: 120000 })
+      .then((r) => r.data.data);
   },
   remove: (publicId) =>
-    api.delete('/uploads/image', { data: { publicId } }).then((r) => r.data.data),
+    api
+      .delete('/uploads/image', { data: { publicId }, timeout: 120000 })
+      .then((r) => r.data.data),
 };
