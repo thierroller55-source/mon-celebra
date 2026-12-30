@@ -224,7 +224,7 @@ test('creation, import multiple, couverture, partage et galerie publique', async
   expect(calls[0].url).toBe(publicLink);
   await expect(page.getByText('QR code de l’album')).toBeVisible();
   await expect(page.getByRole('img', { name: `QR code de l’album Mariage de Awa` })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Télécharger le QR code' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Partager l’affiche' })).toBeVisible();
 
   // Page publique sans compte, sur mobile
   const guest = await browser.newContext({ viewport: { width: 390, height: 844 } });

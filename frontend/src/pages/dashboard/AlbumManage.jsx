@@ -3,6 +3,9 @@ import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
+  Check,
+  Copy,
+  Download,
   ExternalLink,
   GripVertical,
   ImagePlus,
@@ -10,6 +13,7 @@ import {
   Lock,
   QrCode,
   Save,
+  Share2,
   Star,
   Trash2,
   X,
@@ -17,10 +21,12 @@ import {
 import QRCode from 'qrcode';
 import { useLocale } from '../../context/LocaleContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
+import { api, getErrorMessage } from '../../services/api.js';
 import { albumService, publicAlbumUrl } from '../../services/album.service.js';
 import { eventService } from '../../services/event.service.js';
-import { getErrorMessage } from '../../services/api.js';
 import { formatDate } from '../../lib/date.js';
+import { copyText } from '../../lib/clipboard.js';
+import { ALBUM_SHARE_TEXT } from '../../lib/albumShare.js';
 import AlbumShareButtons from '../../components/album/AlbumShareButtons.jsx';
 
 const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']);
@@ -42,6 +48,9 @@ export default function AlbumManage() {
   const [progress, setProgress] = useState(0);
   const [busyPhotoId, setBusyPhotoId] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [posterBusy, setPosterBusy] = useState(false);
+  const [posterPreview, setPosterPreview] = useState(null);
+  const [posterLinkCopied, setPosterLinkCopied] = useState(false);
   const [form, setForm] = useState({
     name: '',
     description: '',
@@ -130,12 +139,78 @@ export default function AlbumManage() {
     };
   }, [album?.slug]);
 
-  const downloadQr = () => {
-    if (!qrDataUrl || !album) return;
-    const link = document.createElement('a');
-    link.href = qrDataUrl;
-    link.download = `${album.slug}-qr.png`;
-    link.click();
+  /**
+   * Recupere l'affiche verticale 1080x1920 generee par le backend (couverture,
+   * titre, QR code vers la page publique et logo Mon Celebra) puis :
+   * - mobile/tablette : menu de partage natif avec le fichier image ;
+   * - sinon : affiche l'image a l'ecran avec un bouton « Copier le lien ».
+   */
+  const sharePoster = async () => {
+    if (!album || posterBusy) return;
+    const url = publicAlbumUrl(album.slug);
+    setPosterBusy(true);
+    try {
+      const res = await api.get(`/albums/${id}/poster`, {
+        responseType: 'blob',
+        params: { url },
+      });
+      const blob = res.data;
+      const file =
+        typeof File === 'function'
+          ? new File([blob], `affiche-${album.slug}.jpg`, { type: 'image/jpeg' })
+          : null;
+
+      let shared = false;
+      if (file && typeof navigator.share === 'function') {
+        const title = `Album ${album.name} - Mon Celebra`;
+        const candidates = [
+          { files: [file], title, text: ALBUM_SHARE_TEXT, url },
+          { files: [file], title, text: ALBUM_SHARE_TEXT },
+          { files: [file] },
+        ];
+        for (const data of candidates) {
+          const supported =
+            typeof navigator.canShare === 'function' ? navigator.canShare(data) : true;
+          if (!supported) continue;
+          try {
+            await navigator.share(data);
+            shared = true;
+            break;
+          } catch (err) {
+            if (err?.name === 'AbortError') {
+              shared = true;
+              break;
+            }
+          }
+        }
+      }
+
+      if (!shared) {
+        setPosterLinkCopied(false);
+        setPosterPreview(URL.createObjectURL(blob));
+      }
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setPosterBusy(false);
+    }
+  };
+
+  const closePosterPreview = () => {
+    setPosterPreview((current) => {
+      if (current) URL.revokeObjectURL(current);
+      return null;
+    });
+    setPosterLinkCopied(false);
+  };
+
+  const copyPosterLink = async () => {
+    if (!album) return;
+    const ok = await copyText(publicAlbumUrl(album.slug));
+    if (ok) {
+      setPosterLinkCopied(true);
+      setTimeout(() => setPosterLinkCopied(false), 2200);
+    }
   };
 
   const handleFiles = async (event) => {
@@ -511,9 +586,18 @@ export default function AlbumManage() {
                   className="h-36 w-36 rounded-xl border border-line bg-white p-2"
                 />
                 <div className="space-y-2">
-                  <p className="text-sm text-muted">À imprimer ou partager pour ouvrir l’album directement.</p>
-                  <button type="button" onClick={downloadQr} className="btn-outline min-h-[44px] px-3 text-sm">
-                    Télécharger le QR code
+                  <p className="text-sm text-muted">
+                    Partagez l’affiche verticale : photo de couverture, titre et QR code
+                    qui ouvre directement l’album.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={sharePoster}
+                    disabled={posterBusy}
+                    className="btn-outline min-h-[44px] px-3 text-sm"
+                  >
+                    {posterBusy ? <Loader2 className="animate-spin" size={16} /> : <Share2 size={16} />}
+                    <span>{posterBusy ? 'Préparation...' : 'Partager l’affiche'}</span>
                   </button>
                 </div>
               </div>
@@ -555,6 +639,50 @@ export default function AlbumManage() {
             className="max-h-[85dvh] max-w-full rounded-lg object-contain"
             onClick={(e) => e.stopPropagation()}
           />
+        </div>
+      )}
+
+      {/* Aperçu de l'affiche (partage de fichier non disponible) */}
+      {posterPreview && (
+        <div
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/90 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Aperçu de l’affiche"
+          onClick={closePosterPreview}
+        >
+          <button
+            type="button"
+            onClick={closePosterPreview}
+            className="absolute right-3 top-3 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-white/15 text-white"
+            aria-label="Fermer"
+          >
+            <X size={22} />
+          </button>
+          <img
+            src={posterPreview}
+            alt={`Affiche de l’album ${album.name}`}
+            className="max-h-[70dvh] w-auto max-w-full rounded-lg object-contain"
+            onClick={(e) => e.stopPropagation()}
+          />
+          <div className="flex flex-wrap items-center justify-center gap-2" onClick={(e) => e.stopPropagation()}>
+            <button type="button" onClick={copyPosterLink} className="btn-primary min-h-[44px] px-4 text-sm">
+              {posterLinkCopied ? <Check size={16} /> : <Copy size={16} />}
+              <span>{posterLinkCopied ? 'Lien copié !' : 'Copier le lien'}</span>
+            </button>
+            <a
+              href={posterPreview}
+              download={`affiche-${album.slug}.jpg`}
+              className="btn-outline min-h-[44px] px-4 text-sm"
+            >
+              <Download size={16} />
+              <span>Télécharger l’affiche</span>
+            </a>
+          </div>
+          <p className="max-w-md text-center text-sm text-white/70">
+            Le partage de fichier n’est pas disponible sur cet appareil : vous pouvez
+            enregistrer l’affiche ou copier le lien de l’album.
+          </p>
         </div>
       )}
     </div>

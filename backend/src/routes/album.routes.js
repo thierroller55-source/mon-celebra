@@ -22,6 +22,7 @@ import {
   uploadPhotos,
   deletePhoto,
   reorderPhotos,
+  getAlbumPoster,
 } from '../controllers/album.controller.js';
 
 const router = Router();
@@ -32,6 +33,7 @@ router.get('/', listAlbums);
 router.post('/', validate(createAlbumSchema), createAlbum);
 
 router.get('/:id', requireAlbumOwner, getAlbum);
+router.get('/:id/poster', requireAlbumOwner, getAlbumPoster);
 router.patch('/:id', requireAlbumOwner, validate(updateAlbumSchema), updateAlbum);
 router.delete('/:id', requireAlbumOwner, deleteAlbum);
 

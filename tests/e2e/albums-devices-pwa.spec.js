@@ -256,7 +256,7 @@ for (const profile of PROFILES) {
       for (const name of [
         'Copier le lien',
         'WhatsApp',
-        'Télécharger le QR code',
+        'Partager l’affiche',
         'Importer des photos',
         'Enregistrer',
       ]) {

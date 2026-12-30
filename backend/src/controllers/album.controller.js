@@ -2,6 +2,7 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 import { ApiError } from '../utils/ApiError.js';
 import * as albumService from '../services/album.service.js';
 import { findAccessibleAlbum } from '../services/album.service.js';
+import { composeAlbumPoster } from '../services/albumPoster.service.js';
 
 export const listAlbums = asyncHandler(async (req, res) => {
   const data = await albumService.listAlbums(req.user.id);
@@ -44,6 +45,27 @@ export const deletePhoto = asyncHandler(async (req, res) => {
 export const reorderPhotos = asyncHandler(async (req, res) => {
   const album = await albumService.reorderPhotos(req.album, req.body.photoIds);
   res.json({ success: true, data: { album } });
+});
+
+/** Affiche verticale 1080x1920 (couverture + titre + QR + logo) a partager. */
+export const getAlbumPoster = asyncHandler(async (req, res) => {
+  // Le frontend peut fournir l'URL publique exacte (meme domaine que les
+  // boutons de partage) ; on n'accepte qu'un chemin /album/<slug> valide.
+  let targetUrl = null;
+  const candidate = String(req.query.url || '').trim();
+  if (candidate && candidate.length <= 500) {
+    try {
+      const parsed = new URL(candidate);
+      if (parsed.pathname === `/album/${req.album.slug}`) targetUrl = candidate;
+    } catch {
+      targetUrl = null;
+    }
+  }
+  const poster = await composeAlbumPoster(req.album, targetUrl);
+  res.set('Content-Type', 'image/jpeg');
+  res.set('Content-Disposition', `inline; filename="affiche-${req.album.slug}.jpg"`);
+  res.set('Cache-Control', 'private, max-age=300');
+  res.send(poster.buffer);
 });
 
 /* ------------------------------ Public ---------------------------------- */
