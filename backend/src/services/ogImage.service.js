@@ -57,7 +57,7 @@ function shareSource(event) {
   return null;
 }
 
-function albumShareSource(album) {
+export function albumShareSource(album) {
   if (!album) return null;
   const coverId = album.coverPhotoId ? String(album.coverPhotoId) : null;
   const photos = Array.isArray(album.photos) ? album.photos : [];
@@ -204,6 +204,21 @@ export async function composeAlbumOgImage(album) {
     height: OG_IMAGE_HEIGHT,
     bytes: buffer.length,
   };
+}
+
+/** Invalide l'image OG d'un evenement apres un changement de galerie/couverture. */
+export async function invalidateEventShareImage(event) {
+  const previousPublicId = event.share?.imagePublicId;
+  const version = (Number(event.share?.version) || 0) + 1;
+  event.set('share', {
+    imageUrl: null,
+    imagePublicId: null,
+    version,
+    updatedAt: null,
+  });
+  await event.save();
+  if (previousPublicId) await deleteImage(previousPublicId).catch(() => {});
+  return event;
 }
 
 export function withShareVersion(url, version) {

@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import path from 'node:path';
 import bcrypt from 'bcryptjs';
+import sharp from 'sharp';
 
 import { Album } from '../models/Album.js';
 import { Event } from '../models/Event.js';
@@ -431,21 +432,33 @@ export async function getPublicAlbum(slug, code = '') {
   return plain;
 }
 
-function photoExtension(photo) {
-  const source = String(photo?.publicId || photo?.url || '');
-  const match = source.match(/\.(webp|jpe?g|png)(?:\?|$)/i);
-  return match ? match[1].toLowerCase() : 'webp';
+/**
+ * Les photos sont stockees en WebP sans metadonnees (les HEIC sont deja
+ * decoding a l'import). A l'export, on fournit toujours du JPG compatible
+ * avec la galerie Photos (iOS) et les galeries Android, avec une extension .jpg.
+ */
+async function toJpegBuffer(buffer) {
+  const meta = await sharp(buffer).metadata();
+  if (meta.format === 'jpeg') return buffer;
+  return sharp(buffer)
+    .rotate()
+    .jpeg({ quality: 90, mozjpeg: true })
+    .toBuffer();
+}
+
+function photoFilename(album, order) {
+  const name = slugify(album.name) || 'album';
+  return `${String(order + 1).padStart(3, '0')}-${name}.jpg`;
 }
 
 export async function downloadAlbumPhoto(album, photoId) {
   const photo = album.photos.id(photoId);
   if (!photo) throw ApiError.notFound('Photo introuvable.');
   const buffer = await fetchImageBytes({ url: photo.url, publicId: photo.publicId });
-  const ext = photoExtension(photo);
   return {
-    buffer,
-    filename: `${slugify(album.name) || 'album'}-${(photo.order || 0) + 1}.${ext === 'jpeg' ? 'jpg' : ext}`,
-    contentType: ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : ext === 'png' ? 'image/png' : 'image/webp',
+    buffer: await toJpegBuffer(buffer),
+    filename: photoFilename(album, photo.order || 0),
+    contentType: 'image/jpeg',
   };
 }
 
@@ -456,10 +469,9 @@ async function buildAlbumZip(album, photos) {
     const photo = ordered[index];
     // Toujours la version haute qualite (pas la miniature) pour le telechargement.
     const buffer = await fetchImageBytes({ url: photo.url, publicId: photo.publicId });
-    const ext = photoExtension(photo);
     entries.push({
-      name: `${String(index + 1).padStart(3, '0')}-${slugify(album.name) || 'album'}.${ext === 'jpeg' ? 'jpg' : ext}`,
-      buffer,
+      name: photoFilename(album, photo.order ?? index),
+      buffer: await toJpegBuffer(buffer),
     });
   }
   return {

@@ -10,6 +10,7 @@ import { uploadImage, deleteImage, deleteAudio } from './storage.service.js';
 import { deletePosterAssets, removeEventPoster } from './poster.service.js';
 import {
   deleteEventShareImage,
+  invalidateEventShareImage,
   refreshEventShareImage,
 } from './ogImage.service.js';
 import { logger } from '../utils/logger.js';
@@ -279,7 +280,13 @@ export async function addPhotos(event, files) {
   );
 
   event.gallery.push(...stored);
-  await event.save();
+  if (event.status === EVENT_STATUS.PUBLISHED) {
+    await invalidateEventShareImage(event).catch((error) => {
+      logger.warn(`Apercu OG non invalide pour ${event.slug}: ${error.message}`);
+    });
+  } else {
+    await event.save();
+  }
   return { added: stored.length, total: event.gallery.length };
 }
 
@@ -292,7 +299,13 @@ export async function removePhoto(event, photoId) {
   }
 
   event.gallery.pull(photoId);
-  await event.save();
+  if (event.status === EVENT_STATUS.PUBLISHED) {
+    await invalidateEventShareImage(event).catch((error) => {
+      logger.warn(`Apercu OG non invalide pour ${event.slug}: ${error.message}`);
+    });
+  } else {
+    await event.save();
+  }
   return { total: event.gallery.length };
 }
 

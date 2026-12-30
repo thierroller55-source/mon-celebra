@@ -19,6 +19,17 @@ import BrandLogo from '../../components/brand/BrandLogo.jsx';
 import AlbumShareButtons from '../../components/album/AlbumShareButtons.jsx';
 import { applyAlbumSeo, applyNoindex } from '../../lib/seo.js';
 import { APP_NAME } from '../../lib/brand.js';
+import {
+  DOWNLOAD_BATCH_SIZE,
+  chunkPhotos,
+  fetchPhotoFile,
+  isAppleTouchDevice,
+  isMobileOrTabletDevice,
+  photoFilename,
+  saveBlobDirect,
+  saveFileDirect,
+  supportsFileSharing,
+} from '../../lib/albumDownload.js';
 
 export default function AlbumPublic() {
   const { slug } = useParams();
@@ -34,7 +45,9 @@ export default function AlbumPublic() {
   const [lightbox, setLightbox] = useState(null);
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [downloading, setDownloading] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState(null);
   const [downloadError, setDownloadError] = useState('');
+  const [downloadNotice, setDownloadNotice] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -87,23 +100,131 @@ export default function AlbumPublic() {
     });
   };
 
+  const isApple = isAppleTouchDevice();
+  const isTouch = isMobileOrTabletDevice();
+  const canShareFiles = supportsFileSharing();
+
+  const shareBatch = async (files) => {
+    const nav = typeof navigator === 'undefined' ? null : navigator;
+    if (!nav?.canShare?.({ files })) {
+      if (files.length === 1) return false;
+      // iOS limite parfois le nombre de fichiers partageables d'un coup.
+      const half = Math.ceil(files.length / 2);
+      await shareBatch(files.slice(0, half));
+      await shareBatch(files.slice(half));
+      return true;
+    }
+    await nav.share({ files });
+    return true;
+  };
+
   const downloadSelection = async (photoIds = null) => {
     if (!album) return;
+    const ids = Array.isArray(photoIds) ? photoIds : photos.map((photo) => photo._id);
+    if (!ids.length) return;
     setDownloading(true);
     setDownloadError('');
+    setDownloadNotice('');
+    setDownloadProgress({ done: 0, total: ids.length });
+
+    // Ordinateur : on garde l'archive ZIP pour plusieurs photos.
+    if (!isTouch) {
+      try {
+        const { blob, filename } = await albumService.downloadPublicZip(album.slug, ids, code);
+        saveBlobDirect(blob, filename);
+        setDownloadNotice(`Archive « ${filename} » téléchargée (${ids.length} photo${ids.length > 1 ? 's' : ''}).`);
+      } catch (err) {
+        setDownloadError(getErrorMessage(err));
+      } finally {
+        setDownloading(false);
+        setDownloadProgress(null);
+      }
+      return;
+    }
+
+    // Téléphone / tablette : jamais de ZIP, photos JPG une par une, lots de 10.
+    const ordered = photos.filter((photo) => ids.includes(photo._id));
+    const total = ordered.length;
+    let done = 0;
+    let cancelled = false;
+    const useShare = isApple && canShareFiles;
+
     try {
-      const ids = Array.isArray(photoIds) ? photoIds : photos.map((photo) => photo._id);
-      const { blob, filename } = await albumService.downloadPublicZip(album.slug, ids, code);
-      const href = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = href;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(href);
+      for (const batch of chunkPhotos(ordered, DOWNLOAD_BATCH_SIZE)) {
+        const files = [];
+        for (let index = 0; index < batch.length; index += 1) {
+          const photo = batch[index];
+          const globalIndex = photos.findIndex((item) => item._id === photo._id);
+          try {
+            files.push(
+              await fetchPhotoFile(albumPhotoDownloadUrl(album.slug, photo._id, code), globalIndex),
+            );
+          } catch (err) {
+            setDownloadError(err.message);
+          }
+        }
+        if (!files.length) break;
+
+        if (useShare) {
+          try {
+            await shareBatch(files);
+          } catch (err) {
+            if (err?.name === 'AbortError') {
+              cancelled = true;
+              break;
+            }
+            // Partage indisponible (navigation depuis WhatsApp, restriction navigateur) :
+            // on enregistre les fichiers directement a la place.
+            for (const file of files) {
+              await saveFileDirect(file, 250);
+              done += 1;
+              setDownloadProgress({ done, total });
+            }
+            continue;
+          }
+        } else {
+          for (const file of files) {
+            await saveFileDirect(file, 250);
+            done += 1;
+            setDownloadProgress({ done, total });
+          }
+          continue;
+        }
+
+        done += files.length;
+        setDownloadProgress({ done, total });
+      }
+
+      const target = useShare ? 'Photos' : 'votre galerie';
+      if (cancelled) {
+        setDownloadNotice(`Partage interrompu : ${done}/${total} photo${total > 1 ? 's' : ''} enregistrée${done > 1 ? 's' : ''}.`);
+      } else if (done === total) {
+        setDownloadNotice(`${done}/${total} photo${total > 1 ? 's' : ''} enregistrée${done > 1 ? 's' : ''} dans ${target} !`);
+      } else if (done > 0) {
+        setDownloadNotice(`${done}/${total} photo${total > 1 ? 's' : ''} enregistrée${done > 1 ? 's' : ''} dans ${target}.`);
+      }
     } catch (err) {
       setDownloadError(getErrorMessage(err));
+    } finally {
+      setDownloading(false);
+      setDownloadProgress(null);
+    }
+  };
+
+  const downloadSinglePhoto = async (photo, index) => {
+    if (!(isApple && canShareFiles)) return;
+    setDownloading(true);
+    setDownloadError('');
+    setDownloadNotice('');
+    try {
+      const file = await fetchPhotoFile(
+        albumPhotoDownloadUrl(album.slug, photo._id, code),
+        index,
+      );
+      await shareBatch([file]);
+      setDownloadNotice('1/1 photo enregistrée dans Photos !');
+    } catch (err) {
+      if (err?.name !== 'AbortError') setDownloadError(getErrorMessage(err));
     } finally {
       setDownloading(false);
     }
@@ -252,7 +373,11 @@ export default function AlbumPublic() {
                 className="btn-outline min-h-[44px] px-4 text-sm"
               >
                 {downloading && selectedCount === 0 ? <Loader2 className="animate-spin" size={16} /> : <Download size={16} />}
-                <span>Télécharger tout l’album (ZIP)</span>
+                <span>
+                  {isTouch
+                    ? (isApple && canShareFiles ? 'Enregistrer toutes les photos' : 'Télécharger toutes les photos')
+                    : 'Télécharger tout l’album (ZIP)'}
+                </span>
               </button>
               <button
                 type="button"
@@ -261,9 +386,30 @@ export default function AlbumPublic() {
                 className="btn-primary min-h-[44px] px-4 text-sm disabled:opacity-50"
               >
                 {downloading && selectedCount > 0 ? <Loader2 className="animate-spin" size={16} /> : <Download size={16} />}
-                <span>Télécharger la sélection ({selectedCount})</span>
+                <span>
+                  {isTouch && isApple && canShareFiles
+                    ? `Enregistrer la sélection (${selectedCount})`
+                    : `Télécharger la sélection (${selectedCount})`}
+                </span>
               </button>
             </div>
+          )}
+          {isTouch && photos.length > 0 && (
+            <p className="mt-3 text-sm text-muted" data-testid="download-help">
+              {isApple && canShareFiles
+                ? `Choisissez « Enregistrer les images » pour ajouter les photos à Photos (par lots de ${DOWNLOAD_BATCH_SIZE} maximum).`
+                : `Les photos sont enregistrées une par une en JPG dans votre galerie, par lots de ${DOWNLOAD_BATCH_SIZE} maximum.`}
+            </p>
+          )}
+          {downloadProgress && (
+            <p className="mt-2 text-sm font-medium text-gold" role="status" data-testid="download-progress">
+              {downloadProgress.done}/{downloadProgress.total}
+            </p>
+          )}
+          {downloadNotice && (
+            <p className="mt-2 text-sm font-medium text-success" role="status" data-testid="download-notice">
+              {downloadNotice}
+            </p>
           )}
           {downloadError && <p className="mt-2 text-sm text-danger">{downloadError}</p>}
         </div>
@@ -310,14 +456,28 @@ export default function AlbumPublic() {
                   >
                     {selected ? <CheckSquare size={18} /> : <Square size={18} />}
                   </button>
-                  <a
-                    href={albumPhotoDownloadUrl(album.slug, photo._id, code)}
-                    className="absolute bottom-2 right-2 inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition hover:bg-gold hover:text-ink"
-                    title="Télécharger cette photo"
-                    aria-label={`Télécharger la photo ${index + 1}`}
-                  >
-                    <Download size={17} />
-                  </a>
+                  {isApple && canShareFiles ? (
+                    <button
+                      type="button"
+                      onClick={() => downloadSinglePhoto(photo, index)}
+                      disabled={downloading}
+                      className="absolute bottom-2 right-2 inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition hover:bg-gold hover:text-ink"
+                      title="Enregistrer cette photo"
+                      aria-label={`Enregistrer la photo ${index + 1}`}
+                    >
+                      <Download size={17} />
+                    </button>
+                  ) : (
+                    <a
+                      href={albumPhotoDownloadUrl(album.slug, photo._id, code)}
+                      download={photoFilename(album.name, photo.order ?? index)}
+                      className="absolute bottom-2 right-2 inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition hover:bg-gold hover:text-ink"
+                      title="Télécharger cette photo"
+                      aria-label={`Télécharger la photo ${index + 1}`}
+                    >
+                      <Download size={17} />
+                    </a>
+                  )}
                 </div>
               );
             })}
@@ -341,13 +501,28 @@ export default function AlbumPublic() {
               {lightbox + 1} / {photos.length}
             </span>
             <div className="flex items-center gap-2">
-              <a
-                href={albumPhotoDownloadUrl(album.slug, photos[lightbox]._id, code)}
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-white/15 text-white hover:bg-gold hover:text-ink"
-                title="Télécharger"
-              >
-                <Download size={18} />
-              </a>
+              {isApple && canShareFiles ? (
+                <button
+                  type="button"
+                  onClick={() => downloadSinglePhoto(photos[lightbox], lightbox)}
+                  disabled={downloading}
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-white/15 text-white hover:bg-gold hover:text-ink"
+                  title="Enregistrer dans Photos"
+                  aria-label="Enregistrer la photo"
+                >
+                  <Download size={18} />
+                </button>
+              ) : (
+                <a
+                  href={albumPhotoDownloadUrl(album.slug, photos[lightbox]._id, code)}
+                  download={photoFilename(album.name, photos[lightbox].order ?? lightbox)}
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-white/15 text-white hover:bg-gold hover:text-ink"
+                  title="Télécharger"
+                  aria-label="Télécharger la photo"
+                >
+                  <Download size={18} />
+                </a>
+              )}
               <button
                 type="button"
                 onClick={() => setLightbox(null)}

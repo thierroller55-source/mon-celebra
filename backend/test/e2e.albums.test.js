@@ -138,8 +138,12 @@ test('album : creation, photos, couverture, reorganisation, page publique et tel
 
   const single = await fetch(`${baseUrl}/public/albums/${album.slug}/photos/${photos[0]._id}/download`);
   assert.equal(single.status, 200);
-  assert.match(single.headers.get('content-disposition') || '', /attachment/);
-  assert.ok((await single.arrayBuffer()).byteLength > 0);
+  assert.match(single.headers.get('content-type') || '', /^image\/jpeg$/);
+  assert.match(single.headers.get('content-disposition') || '', /attachment; filename="[^"]+\.jpg"/);
+  const singleBytes = Buffer.from(await single.arrayBuffer());
+  const singleMeta = await sharp(singleBytes).metadata();
+  assert.equal(singleMeta.format, 'jpeg', 'la photo telechargee est un JPG compatible galerie');
+  assert.equal(singleMeta.exif, undefined, 'aucune metadonnee GPS');
 
   const zip = await fetch(`${baseUrl}/public/albums/${album.slug}/download`);
   assert.equal(zip.status, 200);
