@@ -25,7 +25,14 @@ function escapeXml(value) {
 }
 
 function shareSource(event) {
-  // Photo de couverture choisie par le proprietaire, sinon premiere photo.
+  // Photo de couverture choisie par le proprietaire dans les details
+  // de la categorie (coverImage), sinon affiche/galerie.
+  if (event?.details?.coverImage?.url) {
+    return {
+      url: event.details.coverImage.url,
+      publicId: event.details.coverImage.publicId,
+    };
+  }
   if (event?.coverImage?.url) {
     return { url: event.coverImage.url, publicId: event.coverImage.publicId };
   }
