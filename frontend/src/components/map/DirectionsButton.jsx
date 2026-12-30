@@ -21,6 +21,7 @@ export default function DirectionsButton({ location, className = '' }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const containerRef = useRef(null);
+  const menuRef = useRef(null);
 
   const { latitude, longitude } = location || {};
   const positioned = hasGeo(latitude, longitude);
@@ -37,10 +38,16 @@ export default function DirectionsButton({ location, className = '' }) {
     const handleKey = (event) => {
       if (event.key === 'Escape') setOpen(false);
     };
-    document.addEventListener('mousedown', handleClick);
+    // Le menu est dans le flux sur mobile : on le fait remonter dans le champ
+    // visible en gardant une marge pour la banniere « Installer l'app » fixe.
+    const frame = requestAnimationFrame(() => {
+      menuRef.current?.scrollIntoView({ block: 'nearest' });
+    });
+    document.addEventListener('pointerdown', handleClick);
     document.addEventListener('keydown', handleKey);
     return () => {
-      document.removeEventListener('mousedown', handleClick);
+      cancelAnimationFrame(frame);
+      document.removeEventListener('pointerdown', handleClick);
       document.removeEventListener('keydown', handleKey);
     };
   }, [open]);
@@ -57,6 +64,7 @@ export default function DirectionsButton({ location, className = '' }) {
     } catch {
       /* presse-papier indisponible */
     }
+    setOpen(false);
   };
 
   const apps = [
@@ -94,46 +102,39 @@ export default function DirectionsButton({ location, className = '' }) {
       </button>
 
       {open && (
-        <>
+        <div
+          ref={menuRef}
+          role="menu"
+          className="z-[45] mt-1 max-h-[min(70dvh,24rem)] scroll-mb-44 overflow-y-auto rounded-card border border-line bg-surface text-ink shadow-card lg:absolute lg:inset-x-0 lg:bottom-auto lg:left-0 lg:right-0 lg:top-full lg:mt-2 lg:max-h-[min(60dvh,24rem)] lg:scroll-mb-0"
+        >
+          {apps.map((app) => (
+            <a
+              key={app.key}
+              role="menuitem"
+              href={app.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-[44px] items-center gap-2 px-4 py-3 text-body hover:bg-gold/10"
+              onClick={() => setOpen(false)}
+            >
+              <Navigation size={18} className="shrink-0 text-gold" />
+              <span className="min-w-0 break-words">{app.label}</span>
+            </a>
+          ))}
           <button
             type="button"
-            aria-label={t('common.close')}
-            className="fixed inset-0 z-20 cursor-default sm:hidden"
-            onClick={() => setOpen(false)}
-          />
-          <div
-            role="menu"
-            className="fixed inset-x-3 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-[45] max-h-[min(70dvh,24rem)] overflow-y-auto rounded-card border border-line bg-surface text-ink shadow-glass sm:absolute sm:inset-x-0 sm:bottom-auto sm:left-0 sm:right-0 sm:top-full sm:mt-2 sm:max-h-[min(60dvh,24rem)]"
+            role="menuitem"
+            className="flex min-h-[44px] w-full items-center gap-2 border-t border-line px-4 py-3 text-left text-body hover:bg-gold/10"
+            onClick={handleCopy}
           >
-            {apps.map((app) => (
-              <a
-                key={app.key}
-                role="menuitem"
-                href={app.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex min-h-[44px] items-center gap-2 px-4 py-3 text-body hover:bg-gold/10"
-                onClick={() => setOpen(false)}
-              >
-                <Navigation size={18} className="shrink-0 text-gold" />
-                <span className="min-w-0 break-words">{app.label}</span>
-              </a>
-            ))}
-            <button
-              type="button"
-              role="menuitem"
-              className="flex min-h-[44px] w-full items-center gap-2 border-t border-line px-4 py-3 text-left text-body hover:bg-gold/10"
-              onClick={handleCopy}
-            >
-              {copied ? (
-                <Check size={18} className="shrink-0 text-gold" />
-              ) : (
-                <Copy size={18} className="shrink-0 text-gold" />
-              )}
-              <span className="min-w-0 break-words">{copied ? t('publicPage.addressCopied') : t('publicPage.copyAddress')}</span>
-            </button>
-          </div>
-        </>
+            {copied ? (
+              <Check size={18} className="shrink-0 text-gold" />
+            ) : (
+              <Copy size={18} className="shrink-0 text-gold" />
+            )}
+            <span className="min-w-0 break-words">{copied ? t('publicPage.addressCopied') : t('publicPage.copyAddress')}</span>
+          </button>
+        </div>
       )}
     </div>
   );
