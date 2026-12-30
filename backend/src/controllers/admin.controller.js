@@ -36,6 +36,7 @@ export const getStats = asyncHandler(async (req, res) => {
     users,
     totalEvents,
     publishedEvents,
+    trashedEvents,
     albums,
     totalRsvps,
     pendingMessages,
@@ -43,13 +44,15 @@ export const getStats = asyncHandler(async (req, res) => {
     eventsByCategory,
   ] = await Promise.all([
     User.countDocuments({ isGuest: { $ne: true } }),
-    Event.countDocuments(),
-    Event.countDocuments({ status: EVENT_STATUS.PUBLISHED }),
+    Event.countDocuments({ isDeleted: { $ne: true } }),
+    Event.countDocuments({ isDeleted: { $ne: true }, status: EVENT_STATUS.PUBLISHED }),
+    Event.countDocuments({ isDeleted: true }),
     Album.countDocuments(),
     Rsvp.countDocuments(),
     GuestbookMessage.countDocuments({ status: GUESTBOOK_STATUS.PENDING }),
     Report.countDocuments({ status: 'open' }),
     Event.aggregate([
+      { $match: { isDeleted: { $ne: true } } },
       { $group: { _id: '$category', count: { $sum: 1 } } },
       { $sort: { count: -1 } },
     ]),
@@ -62,6 +65,7 @@ export const getStats = asyncHandler(async (req, res) => {
         users,
         events: totalEvents,
         publishedEvents,
+        trashedEvents,
         albums,
         rsvps: totalRsvps,
         pendingMessages,
@@ -155,6 +159,11 @@ export const deleteUser = asyncHandler(async (req, res) => {
 export const listEvents = asyncHandler(async (req, res) => {
   const { page, limit, skip } = parsePagination(req);
   const filter = {};
+  if (req.query.trashed === 'true') {
+    filter.isDeleted = true;
+  } else {
+    filter.isDeleted = { $ne: true };
+  }
   if (req.query.status) filter.status = req.query.status;
   if (req.query.category) filter.category = req.query.category;
   const search = req.query.search?.trim();

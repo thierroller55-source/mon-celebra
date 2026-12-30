@@ -16,6 +16,7 @@ export default function AdminEvents() {
     const requested = searchParams.get('status');
     return requested && requested in EVENT_STATUS_LABELS ? requested : '';
   });
+  const [trashed, setTrashed] = useState(() => searchParams.get('trashed') === 'true');
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
@@ -28,6 +29,7 @@ export default function AdminEvents() {
         limit: 10,
         search: search || undefined,
         status: status || undefined,
+        trashed: trashed ? true : undefined,
       });
       setEvents(data.events);
       setPagination(data.pagination);
@@ -36,7 +38,7 @@ export default function AdminEvents() {
     } finally {
       setLoading(false);
     }
-  }, [page, search, status, toast]);
+  }, [page, search, status, trashed, toast]);
 
   useEffect(() => {
     load();
@@ -89,6 +91,18 @@ export default function AdminEvents() {
             </option>
           ))}
         </select>
+        <label className="inline-flex min-h-[44px] items-center gap-2 text-sm text-ink">
+          <input
+            type="checkbox"
+            className="h-5 w-5 accent-[var(--gold)]"
+            checked={trashed}
+            onChange={(e) => {
+              setTrashed(e.target.checked);
+              setPage(1);
+            }}
+          />
+          Corbeille
+        </label>
         <button type="submit" className="btn-outline w-full justify-center sm:w-auto">
           <Search size={15} /> Rechercher
         </button>
@@ -112,12 +126,19 @@ export default function AdminEvents() {
                         {event.ownerId ? `${event.ownerId.firstName} ${event.ownerId.lastName}` : '-'}
                       </p>
                     </div>
-                    <span
-                      className={`shrink-0 rounded-full px-2.5 py-1 text-label ${
-                        event.status === 'published' ? 'bg-success/10 text-success' : 'bg-surface-solid/60 text-muted'
-                      }`}
-                    >
-                      {EVENT_STATUS_LABELS[event.status] || event.status}
+                    <span className="flex shrink-0 flex-col items-end gap-1">
+                      {event.isDeleted && (
+                        <span className="rounded-full bg-danger/10 px-2.5 py-1 text-label font-semibold text-danger">
+                          Corbeille
+                        </span>
+                      )}
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-label ${
+                          event.status === 'published' ? 'bg-success/10 text-success' : 'bg-surface-solid/60 text-muted'
+                        }`}
+                      >
+                        {EVENT_STATUS_LABELS[event.status] || event.status}
+                      </span>
                     </span>
                   </div>
                   <dl className="mt-3 grid grid-cols-1 gap-x-3 gap-y-2 text-sm min-[360px]:grid-cols-2">
@@ -131,7 +152,7 @@ export default function AdminEvents() {
                     </div>
                   </dl>
                   <div className="mt-4 flex flex-wrap gap-2">
-                    {event.status === 'published' && (
+                    {event.status === 'published' && !event.isDeleted && (
                       <Link
                         to={`/e/${event.slug}`}
                         target="_blank"
@@ -181,22 +202,29 @@ export default function AdminEvents() {
                     </td>
                     <td className="px-4 py-3 capitalize text-muted">{event.category}</td>
                     <td className="px-4 py-3">
-                      <span
-                        className={`rounded-full px-2.5 py-1 text-label ${
-                          event.status === 'published'
-                            ? 'bg-success/10 text-success'
-                            : 'bg-surface-solid/60 text-muted'
-                        }`}
-                      >
-                        {EVENT_STATUS_LABELS[event.status] || event.status}
-                      </span>
+                      <div className="flex flex-col gap-1">
+                        {event.isDeleted && (
+                          <span className="w-fit rounded-full bg-danger/10 px-2.5 py-1 text-label font-semibold text-danger">
+                            Corbeille
+                          </span>
+                        )}
+                        <span
+                          className={`w-fit rounded-full px-2.5 py-1 text-label ${
+                            event.status === 'published'
+                              ? 'bg-success/10 text-success'
+                              : 'bg-surface-solid/60 text-muted'
+                          }`}
+                        >
+                          {EVENT_STATUS_LABELS[event.status] || event.status}
+                        </span>
+                      </div>
                     </td>
                     <td className="px-4 py-3 text-muted">
                       {event.stats?.rsvpYes ?? 0} oui / {event.stats?.rsvpMaybe ?? 0} ?
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-1">
-                        {event.status === 'published' && (
+                        {event.status === 'published' && !event.isDeleted && (
                           <Link
                             to={`/e/${event.slug}`}
                             target="_blank"

@@ -8,6 +8,7 @@ import {
   ClipboardCheck,
   MessageSquare,
   Flag,
+  Trash2,
   Loader2,
 } from 'lucide-react';
 import { adminService } from '../../services/admin.service.js';
@@ -19,6 +20,7 @@ const CARDS = [
   { key: 'events', label: 'Evenements', icon: CalendarDays, to: '/admin/evenements' },
   { key: 'albums', label: 'Albums photo', icon: Images, to: '/admin/albums' },
   { key: 'publishedEvents', label: 'Publies', icon: CheckCircle2, to: '/admin/evenements?status=published' },
+  { key: 'trashedEvents', label: 'Corbeille', icon: Trash2, to: '/admin/evenements?trashed=true' },
   { key: 'rsvps', label: 'Confirmations RSVP', icon: ClipboardCheck, to: '/admin/evenements' },
   { key: 'pendingMessages', label: 'Messages en attente', icon: MessageSquare, to: '/admin/evenements' },
   { key: 'openReports', label: 'Signalements ouverts', icon: Flag, to: '/admin/signalements' },
