@@ -185,13 +185,43 @@ const AUDIO_EXT_BY_MIME = {
 };
 
 const BLOCKED_AUDIO_HOSTS = [
-  'youtube.com',
-  'youtu.be',
   'spotify.com',
   'deezer.com',
   'soundcloud.com',
   'music.apple.com',
 ];
+
+function extractYouTubeId(value) {
+  try {
+    const url = new URL(value);
+    const host = url.hostname.replace(/^www\./i, '').toLowerCase();
+    if (host === 'youtu.be') {
+      const id = url.pathname.split('/').filter(Boolean)[0];
+      return /^[A-Za-z0-9_-]{6,}$/.test(id || '') ? id : null;
+    }
+    if (
+      host === 'youtube.com' ||
+      host.endsWith('.youtube.com') ||
+      host === 'youtube-nocookie.com'
+    ) {
+      if (url.pathname === '/watch') {
+        const id = url.searchParams.get('v');
+        return /^[A-Za-z0-9_-]{6,}$/.test(id || '') ? id : null;
+      }
+      const parts = url.pathname.split('/').filter(Boolean);
+      if ((parts[0] === 'embed' || parts[0] === 'shorts' || parts[0] === 'live') && parts[1]) {
+        return /^[A-Za-z0-9_-]{6,}$/.test(parts[1]) ? parts[1] : null;
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function isYouTubeMusicUrl(value) {
+  return Boolean(extractYouTubeId(value));
+}
 
 function normalizeDuration(value) {
   const duration = Number(value);
@@ -209,6 +239,17 @@ function parseAudioLink(raw) {
     throw ApiError.badRequest('Le lien audio doit utiliser http ou https.', 'INVALID_AUDIO_URL');
   }
   const host = url.hostname.replace(/^www\./i, '').toLowerCase();
+  if (
+    host === 'youtu.be' ||
+    host === 'youtube.com' ||
+    host.endsWith('.youtube.com') ||
+    host === 'youtube-nocookie.com'
+  ) {
+    if (!isYouTubeMusicUrl(url.href)) {
+      throw ApiError.badRequest('Lien YouTube invalide.', 'AUDIO_LINK_NOT_DIRECT');
+    }
+    return url;
+  }
   const isStreaming = BLOCKED_AUDIO_HOSTS.some(
     (domain) => host === domain || host.endsWith(`.${domain}`),
   );
@@ -287,17 +328,35 @@ export const uploadEventMusic = asyncHandler(async (req, res) => {
       );
     }
     const url = parseAudioLink(raw);
-    const probe = await assertDirectAudioLink(url.href);
-    music = {
-      url: url.href,
-      publicId: null,
-      provider: 'external',
-      available: probe.available,
-      filename: req.body?.filename?.slice(0, 200) || url.pathname.split('/').pop() || null,
-      mimeType: req.body?.mimeType || null,
-      duration: normalizeDuration(req.body?.duration),
-      updatedAt: new Date(),
-    };
+    if (isYouTubeMusicUrl(url.href)) {
+      music = {
+        url: url.href,
+        publicId: null,
+        provider: 'youtube',
+        available: true,
+        filename:
+          req.body?.filename?.slice(0, 200) ||
+          `YouTube (${extractYouTubeId(url.href) || 'video'})`,
+        mimeType: 'video/youtube',
+        duration: normalizeDuration(req.body?.duration),
+        updatedAt: new Date(),
+      };
+    } else {
+      const probe = await assertDirectAudioLink(url.href);
+      music = {
+        url: url.href,
+        publicId: null,
+        provider: 'external',
+        available: probe.available,
+        filename:
+          req.body?.filename?.slice(0, 200) ||
+          url.pathname.split('/').pop() ||
+          null,
+        mimeType: req.body?.mimeType || null,
+        duration: normalizeDuration(req.body?.duration),
+        updatedAt: new Date(),
+      };
+    }
   }
 
   const previous = event.settings?.music;

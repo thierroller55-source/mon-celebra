@@ -55,19 +55,61 @@ const AUDIO_TYPES = [
 ];
 
 const BLOCKED_AUDIO_HOSTS = [
-  'youtube.com',
-  'youtu.be',
   'spotify.com',
   'deezer.com',
   'soundcloud.com',
   'music.apple.com',
 ];
 
+function extractYouTubeId(value) {
+  try {
+    const url = new URL(value);
+    const host = url.hostname.replace(/^www\./i, '').toLowerCase();
+    if (host === 'youtu.be') {
+      const id = url.pathname.split('/').filter(Boolean)[0];
+      return /^[A-Za-z0-9_-]{6,}$/.test(id || '') ? id : null;
+    }
+    if (
+      host === 'youtube.com' ||
+      host.endsWith('.youtube.com') ||
+      host === 'youtube-nocookie.com'
+    ) {
+      if (url.pathname === '/watch') {
+        const id = url.searchParams.get('v');
+        return /^[A-Za-z0-9_-]{6,}$/.test(id || '') ? id : null;
+      }
+      const parts = url.pathname.split('/').filter(Boolean);
+      if (
+        (parts[0] === 'embed' || parts[0] === 'shorts' || parts[0] === 'live') &&
+        parts[1]
+      ) {
+        return /^[A-Za-z0-9_-]{6,}$/.test(parts[1]) ? parts[1] : null;
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function isYouTubeMusicUrl(value) {
+  return Boolean(extractYouTubeId(value));
+}
+
+function toYouTubeEmbedUrl(value) {
+  const id = extractYouTubeId(value);
+  return id ? `https://www.youtube-nocookie.com/embed/${id}` : '';
+}
+
 function readEventMusic(event) {
   const music = event?.settings?.music;
   if (music?.url) return music;
   if (event?.settings?.musicUrl) return { url: event.settings.musicUrl };
   return null;
+}
+
+function normalizeMusicPreview(url = '') {
+  return isYouTubeMusicUrl(url) ? toYouTubeEmbedUrl(url) : url;
 }
 
 function buildInitial(categorySlug, event = null, initialTemplateId = '') {
@@ -166,7 +208,10 @@ export default function EventForm({
   const [musicFile, setMusicFile] = useState(null);
   const [musicLink, setMusicLink] = useState('');
   const [musicSavedUrl, setMusicSavedUrl] = useState('');
-  const [musicPreview, setMusicPreview] = useState(() => readEventMusic(event)?.url || '');
+  const [musicPreviewIsYouTube, setMusicPreviewIsYouTube] = useState(
+    () => isYouTubeMusicUrl(readEventMusic(event)?.url || ''),
+  );
+  const [musicPreview, setMusicPreview] = useState(() => normalizeMusicPreview(readEventMusic(event)?.url || ''));
   const [musicMeta, setMusicMeta] = useState(() => {
     const music = readEventMusic(event);
     return music
@@ -348,6 +393,7 @@ export default function EventForm({
     const objectUrl = URL.createObjectURL(file);
     setMusicFile(file);
     setMusicSavedUrl('');
+    setMusicPreviewIsYouTube(false);
     setMusicLink('');
     setMusicRemove(false);
     setMusicError('');
@@ -381,6 +427,17 @@ export default function EventForm({
       return;
     }
     const host = parsed.hostname.replace(/^www\./i, '').toLowerCase();
+    if (
+      host === 'youtu.be' ||
+      host === 'youtube.com' ||
+      host.endsWith('.youtube.com') ||
+      host === 'youtube-nocookie.com'
+    ) {
+      if (!isYouTubeMusicUrl(value)) {
+        setMusicError(t('music.invalidLink'));
+        return;
+      }
+    }
     const blocked = BLOCKED_AUDIO_HOSTS.some(
       (domain) => host === domain || host.endsWith(`.${domain}`),
     );
@@ -389,15 +446,20 @@ export default function EventForm({
       return;
     }
     if (musicPreview?.startsWith('blob:')) URL.revokeObjectURL(musicPreview);
+    const youtube = isYouTubeMusicUrl(value);
+    const previewUrl = youtube ? toYouTubeEmbedUrl(value) : value;
     setMusicFile(null);
     setMusicRemove(false);
     setMusicError('');
     setMusicSavedUrl(value);
-    setMusicPreview(value);
+    setMusicPreviewIsYouTube(youtube);
+    setMusicPreview(previewUrl);
     setMusicMeta({
-      filename: decodeURIComponent(parsed.pathname.split('/').pop() || ''),
+      filename: youtube
+        ? `YouTube (${extractYouTubeId(value)})`
+        : decodeURIComponent(parsed.pathname.split('/').pop() || ''),
       duration: null,
-      mimeType: '',
+      mimeType: youtube ? 'video/youtube' : '',
     });
     setMusicLink('');
   };
@@ -407,6 +469,7 @@ export default function EventForm({
     setMusicFile(null);
     setMusicLink('');
     setMusicSavedUrl('');
+    setMusicPreviewIsYouTube(false);
     setMusicPreview('');
     setMusicMeta(null);
     setMusicRemove(true);
@@ -869,7 +932,20 @@ export default function EventForm({
                 </span>
               ) : null}
             </div>
-            <audio controls src={musicPreview} className="h-11 w-full max-w-full" preload="metadata" />
+            {musicPreviewIsYouTube ? (
+              <div className="overflow-hidden rounded-xl border border-line bg-black">
+                <iframe
+                  title={musicMeta?.filename || 'Aperçu YouTube'}
+                  src={musicPreview}
+                  className="aspect-video w-full"
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
+            ) : (
+              <audio controls src={musicPreview} className="h-11 w-full max-w-full" preload="metadata" />
+            )}
             <div className="flex flex-wrap gap-2">
               <label htmlFor="musicFile" className="btn-outline cursor-pointer">
                 <Upload size={15} />

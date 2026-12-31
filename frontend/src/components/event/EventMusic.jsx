@@ -3,6 +3,37 @@ import { Music, Volume2, VolumeX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { publicService } from '../../services/public.service.js';
 
+function extractYouTubeId(value) {
+  try {
+    const url = new URL(value);
+    const host = url.hostname.replace(/^www\./i, '').toLowerCase();
+    if (host === 'youtu.be') {
+      const id = url.pathname.split('/').filter(Boolean)[0];
+      return /^[A-Za-z0-9_-]{6,}$/.test(id || '') ? id : null;
+    }
+    if (host === 'youtube.com' || host.endsWith('.youtube.com') || host === 'youtube-nocookie.com') {
+      if (url.pathname === '/watch') {
+        const id = url.searchParams.get('v');
+        return /^[A-Za-z0-9_-]{6,}$/.test(id || '') ? id : null;
+      }
+      const parts = url.pathname.split('/').filter(Boolean);
+      if ((parts[0] === 'embed' || parts[0] === 'shorts' || parts[0] === 'live') && parts[1]) {
+        return /^[A-Za-z0-9_-]{6,}$/.test(parts[1]) ? parts[1] : null;
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function toYouTubeEmbedUrl(value, { muted = false } = {}) {
+  const id = extractYouTubeId(value);
+  return id
+    ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=${muted ? 1 : 0}&loop=1&playlist=${id}&rel=0&modestbranding=1&playsinline=1`
+    : '';
+}
+
 const TARGET_VOLUME = 0.6;
 const FADE_MS = 1500;
 const MUTE_KEY = 'moncelebra:music-muted';
@@ -55,12 +86,14 @@ export default function EventMusic({ src, slug, title }) {
   const resumeRef = useRef(false);
   const unavailableRef = useRef(false);
   const mutedRef = useRef(typeof window !== 'undefined' ? readMutedPreference() : false);
+  const youtubeId = extractYouTubeId(src || '');
 
   const [muted, setMuted] = useState(mutedRef.current);
   const [playing, setPlaying] = useState(false);
   const [showOpening, setShowOpening] = useState(false);
   const [showControls, setShowControls] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
+  const [youtubeStarted, setYoutubeStarted] = useState(false);
 
   const track = useCallback(
     (type) => {
@@ -197,6 +230,14 @@ export default function EventMusic({ src, slug, title }) {
 
   useEffect(() => {
     if (!src) return undefined;
+    if (youtubeId) {
+      setYoutubeStarted(false);
+      setPlaying(false);
+      setShowControls(true);
+      setShowOpening(true);
+      setUnavailable(false);
+      return undefined;
+    }
 
     const audio = audioRef.current;
     if (!audio) return undefined;
@@ -229,7 +270,7 @@ export default function EventMusic({ src, slug, title }) {
       fadeTimer.current = null;
       audio.pause();
     };
-  }, [src, attemptPlay, track]);
+  }, [src, youtubeId, attemptPlay, track]);
 
   useEffect(() => {
     const handler = (event) => {
@@ -305,6 +346,22 @@ export default function EventMusic({ src, slug, title }) {
   };
 
   const handleFloatingClick = () => {
+    if (youtubeId) {
+      if (!youtubeStarted) {
+        setYoutubeStarted(true);
+        setPlaying(true);
+        setShowOpening(false);
+        track('open_click');
+        return;
+      }
+      const next = !mutedRef.current;
+      mutedRef.current = next;
+      setMuted(next);
+      saveMutedPreference(next);
+      track(next ? 'mute' : 'unmute');
+      return;
+    }
+
     const audio = audioRef.current;
     if (!audio) return;
 
@@ -325,6 +382,13 @@ export default function EventMusic({ src, slug, title }) {
   const handleSkip = (event) => {
     event.preventDefault();
     event.stopPropagation();
+    if (youtubeId) {
+      setShowOpening(false);
+      setYoutubeStarted(false);
+      setPlaying(false);
+      track('skip');
+      return;
+    }
     blockedRef.current = false;
     setShowOpening(false);
     setShowControls(true);
@@ -334,6 +398,13 @@ export default function EventMusic({ src, slug, title }) {
   const handleOpen = (event) => {
     event.preventDefault();
     event.stopPropagation();
+    if (youtubeId) {
+      setYoutubeStarted(true);
+      setPlaying(true);
+      setShowOpening(false);
+      track('open_click');
+      return;
+    }
     playFromGesture('open_click');
   };
 
@@ -343,21 +414,39 @@ export default function EventMusic({ src, slug, title }) {
 
   return (
     <>
-      <audio
-        ref={audioRef}
-        src={src}
-        preload="none"
-        loop
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onError={() => {
-          unavailableRef.current = true;
-          setUnavailable(true);
-          setShowControls(false);
-          setShowOpening(false);
-          track('error');
-        }}
-      />
+      {youtubeId ? (
+        youtubeStarted ? (
+          <div
+            data-floating-music-control="true"
+            className="glass-card fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-[calc(1rem+env(safe-area-inset-right))] z-40 w-56 overflow-hidden rounded-xl border border-line shadow-card"
+          >
+            <iframe
+              key={muted ? 'muted' : 'sound'}
+              title={title || 'Musique YouTube'}
+              src={toYouTubeEmbedUrl(src, { muted })}
+              className="aspect-video w-full"
+              allow="autoplay; encrypted-media; picture-in-picture"
+              allowFullScreen
+            />
+          </div>
+        ) : null
+      ) : (
+        <audio
+          ref={audioRef}
+          src={src}
+          preload="none"
+          loop
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onError={() => {
+            unavailableRef.current = true;
+            setUnavailable(true);
+            setShowControls(false);
+            setShowOpening(false);
+            track('error');
+          }}
+        />
+      )}
 
       {unavailable && (
         <p
@@ -417,7 +506,7 @@ export default function EventMusic({ src, slug, title }) {
           data-floating-music-control="true"
           onClick={handleFloatingClick}
           aria-label={
-            playing
+            (youtubeId ? youtubeStarted : playing)
               ? muted
                 ? t('music.unmute')
                 : t('music.mute')
@@ -425,8 +514,8 @@ export default function EventMusic({ src, slug, title }) {
           }
           className="glass-card fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-[calc(1rem+env(safe-area-inset-right))] z-40 flex h-12 w-12 items-center justify-center rounded-pill text-gold transition"
         >
-          {playing ? (
-            soundOff ? (
+          {(youtubeId ? youtubeStarted : playing) ? (
+            (youtubeId ? (muted || !youtubeStarted) : soundOff) ? (
               <VolumeX size={19} />
             ) : (
               <Volume2 size={19} />

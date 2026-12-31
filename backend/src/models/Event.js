@@ -46,7 +46,7 @@ const musicSchema = new mongoose.Schema(
     publicId: { type: String, default: null },
     provider: {
       type: String,
-      enum: ['local', 'cloudinary', 'external'],
+      enum: ['local', 'cloudinary', 'external', 'youtube'],
       default: 'external',
     },
     filename: { type: String, trim: true, maxlength: 200 },

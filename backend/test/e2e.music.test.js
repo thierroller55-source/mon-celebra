@@ -85,15 +85,16 @@ test('musique : lien direct enregistre, expose publiquement puis supprime', asyn
   assert.ok(!removed.body.data.event.settings.music);
 });
 
-test('musique : lien YouTube refuse', async () => {
+test('musique : lien YouTube accepte comme apercu integre', async () => {
   const { api } = await createUserClient(baseUrl);
   const event = await makeEvent(api);
+  const link = 'https://www.youtube.com/watch?v=abc123';
 
-  const res = await api.post(`/events/${event._id}/music`, {
-    url: 'https://www.youtube.com/watch?v=abc123',
-  });
-  assert.equal(res.status, 400);
-  assert.equal(res.body.code, 'AUDIO_LINK_NOT_DIRECT');
+  const res = await api.post(`/events/${event._id}/music`, { url: link });
+  assert.equal(res.status, 201, JSON.stringify(res.body));
+  assert.equal(res.body.data.event.settings.music.url, link);
+  assert.equal(res.body.data.event.settings.music.provider, 'youtube');
+  assert.equal(res.body.data.event.settings.music.available, true);
 });
 
 test('musique : seul le proprietaire peut la modifier', async () => {
