@@ -42,6 +42,47 @@ const source = `const CACHE = '${version}';
 const SHELL = '/index.html';
 const PRECACHE = ${JSON.stringify(precache, null, 2)};
 const STATIC_DESTINATIONS = new Set(['style', 'script', 'font', 'image', 'manifest']);
+const SHARE_TARGET_PATH = '/share-target-audio';
+const SHARE_CACHE = 'celebra-share-target';
+const SHARE_AUDIO_KEY = '/shared-audio';
+const SHARE_MAX_BYTES = 25 * 1024 * 1024;
+
+async function handleShareTarget(request) {
+  try {
+    const formData = await request.formData();
+    let shared = formData.get('audio');
+    if (!shared || typeof shared.arrayBuffer !== 'function') {
+      for (const value of formData.values()) {
+        if (value && typeof value.arrayBuffer === 'function') {
+          shared = value;
+          break;
+        }
+      }
+    }
+    if (!shared || typeof shared.arrayBuffer !== 'function') {
+      return new Response('Aucun fichier audio partage.', { status: 400 });
+    }
+    if (shared.size > SHARE_MAX_BYTES) {
+      return new Response('Fichier audio trop volumineux.', { status: 413 });
+    }
+
+    const headers = new Headers();
+    headers.set('content-type', shared.type || 'application/octet-stream');
+    headers.set('x-file-name', encodeURIComponent(shared.name || 'musique'));
+    headers.set('x-file-type', shared.type || 'application/octet-stream');
+    headers.set('x-file-size', String(shared.size));
+    headers.set('x-file-last-modified', String(shared.lastModified || Date.now()));
+
+    const cache = await caches.open(SHARE_CACHE);
+    await cache.put(SHARE_AUDIO_KEY, new Response(shared, { headers }));
+    return new Response(null, {
+      status: 303,
+      headers: { Location: '/dashboard/importer-musique?partage=audio' },
+    });
+  } catch (error) {
+    return new Response('Partage audio invalide.', { status: 400 });
+  }
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -72,10 +113,20 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
+  const url = new URL(request.url);
+
+  if (
+    request.method === 'POST' &&
+    url.origin === self.location.origin &&
+    url.pathname.replace(/\\/+$/, '') === SHARE_TARGET_PATH
+  ) {
+    event.respondWith(handleShareTarget(request));
+    return;
+  }
+
   if (request.method !== 'GET') return;
   if (request.headers.has('range')) return;
 
-  const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/uploads/') || url.pathname === '/sw.js') return;
 

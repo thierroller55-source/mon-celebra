@@ -10,6 +10,7 @@ import { notify } from '../services/notification.service.js';
 import { getEventEntitlements } from '../services/plan.service.js';
 import { refreshEventShareImage } from '../services/ogImage.service.js';
 import { checkEventShare as runShareCheck } from '../services/socialPreview.service.js';
+import { inspectAudioUpload } from '../services/audioFile.service.js';
 import { QUOTAS } from '../config/constants.js';
 
 export const listEvents = asyncHandler(async (req, res) => {
@@ -171,19 +172,6 @@ export const deleteEventPoster = asyncHandler(async (req, res) => {
   res.json({ success: true, data: { event } });
 });
 
-const AUDIO_EXT_BY_MIME = {
-  'audio/mpeg': 'mp3',
-  'audio/mp3': 'mp3',
-  'audio/wav': 'wav',
-  'audio/x-wav': 'wav',
-  'audio/wave': 'wav',
-  'audio/mp4': 'm4a',
-  'audio/x-m4a': 'm4a',
-  'audio/aac': 'aac',
-  'audio/ogg': 'ogg',
-  'audio/webm': 'webm',
-};
-
 const BLOCKED_AUDIO_HOSTS = [
   'spotify.com',
   'deezer.com',
@@ -305,17 +293,20 @@ export const uploadEventMusic = asyncHandler(async (req, res) => {
   let music;
 
   if (req.file) {
-    const extension = AUDIO_EXT_BY_MIME[req.file.mimetype] || 'mp3';
+    const audioFile = inspectAudioUpload(req.file);
     const stored = await uploadAudio(req.file.buffer, {
       folder: `moncelebra/events/${event._id}/music`,
-      extension,
+      extension: audioFile.extension.slice(1),
     });
     music = {
       url: stored.url,
       publicId: stored.publicId,
       provider: stored.provider,
-      filename: req.file.originalname?.slice(0, 200) || null,
-      mimeType: req.file.mimetype,
+      filename:
+        req.body?.filename?.slice(0, 200) ||
+        req.file.originalname?.slice(0, 200) ||
+        null,
+      mimeType: audioFile.mimeType,
       duration: normalizeDuration(req.body?.duration),
       updatedAt: new Date(),
     };

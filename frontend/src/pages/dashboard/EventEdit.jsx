@@ -80,6 +80,8 @@ export default function EventEdit() {
       if (music?.file) {
         await eventService.uploadMusic(id, {
           file: music.file,
+          filename: music.filename,
+          mimeType: music.mimeType,
           duration: music.duration,
         });
       } else if (music?.url) {

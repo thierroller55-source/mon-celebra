@@ -129,15 +129,41 @@ export const ALLOWED_ALBUM_IMAGE_EXT = Object.freeze([
 ]);
 
 /** Formats audio acceptes pour la musique d'ambiance. */
+export const ALLOWED_AUDIO_EXT = Object.freeze([
+  '.mp3',
+  '.m4a',
+  '.aac',
+  '.wav',
+  '.ogg',
+  '.webm',
+]);
+
 export const ALLOWED_AUDIO_MIME = Object.freeze([
   'audio/mpeg',
   'audio/mp3',
+  'audio/x-mpeg',
+  'audio/mpga',
   'audio/wav',
   'audio/x-wav',
   'audio/wave',
+  'audio/vnd.wave',
   'audio/mp4',
   'audio/x-m4a',
+  'audio/m4a',
   'audio/aac',
+  'audio/x-aac',
+  'audio/aacp',
+  'audio/vnd.dlna.adts',
   'audio/ogg',
   'audio/webm',
+  'audio/x-webm',
 ]);
+
+export const AUDIO_MIME_BY_EXT = Object.freeze({
+  '.mp3': 'audio/mpeg',
+  '.m4a': 'audio/mp4',
+  '.aac': 'audio/aac',
+  '.wav': 'audio/wav',
+  '.ogg': 'audio/ogg',
+  '.webm': 'audio/webm',
+});

@@ -106,11 +106,11 @@ export async function uploadImage(buffer, { folder = 'moncelebra', extension = '
   return uploadToLocal(buffer, { extension, folder });
 }
 
-function uploadAudioToCloudinary(buffer, { folder }) {
+function uploadAudioToCloudinary(buffer, { folder, extension }) {
   return new Promise((resolve, reject) => {
     const stream = cloudinaryV2.uploader.upload_stream(
       // Cloudinary range l'audio sous la ressource "video".
-      { folder, resource_type: 'video' },
+      { folder, resource_type: 'video', format: extension },
       (error, result) => {
         if (error) return reject(error);
         return resolve({
@@ -130,7 +130,7 @@ function uploadAudioToCloudinary(buffer, { folder }) {
  */
 export async function uploadAudio(buffer, { folder = 'moncelebra/music', extension = 'mp3' } = {}) {
   if (env.cloudinary.enabled) {
-    return uploadAudioToCloudinary(buffer, { folder });
+    return uploadAudioToCloudinary(buffer, { folder, extension });
   }
   return uploadToLocal(buffer, { extension, folder });
 }

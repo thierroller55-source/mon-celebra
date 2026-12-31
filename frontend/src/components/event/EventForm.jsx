@@ -7,6 +7,7 @@ import {
   Link2,
   Loader,
   Music,
+  FolderOpen,
   Upload,
   Trash2,
 } from 'lucide-react';
@@ -15,7 +16,8 @@ import { useNavigate } from 'react-router-dom';
 import PremiumTemplateDialog from '../plans/PremiumTemplateDialog.jsx';
 import CategoryForm from '../form/CategoryForm.jsx';
 import MapPicker from '../map/MapPicker.jsx';
-import { PLACE_TYPES, MAX_AUDIO_SIZE_MB } from '../../utils/constants.js';
+import { AUDIO_ACCEPT, MAX_AUDIO_SIZE_MB, PLACE_TYPES } from '../../utils/constants.js';
+import { normalizeAudioFile, readAudioDuration } from '../../lib/audioFile.js';
 import { geoService } from '../../services/geo.service.js';
 import { templateService } from '../../services/template.service.js';
 import { getErrorMessage } from '../../services/api.js';
@@ -40,19 +42,6 @@ function formatDuration(seconds) {
   const rest = total % 60;
   return `${minutes}:${String(rest).padStart(2, '0')}`;
 }
-
-const AUDIO_TYPES = [
-  'audio/mpeg',
-  'audio/mp3',
-  'audio/wav',
-  'audio/x-wav',
-  'audio/wave',
-  'audio/mp4',
-  'audio/x-m4a',
-  'audio/aac',
-  'audio/ogg',
-  'audio/webm',
-];
 
 const BLOCKED_AUDIO_HOSTS = [
   'spotify.com',
@@ -380,36 +369,40 @@ export default function EventForm({
   };
 
   const handleMusicSelect = (file) => {
-    if (!file) return;
-    if (file.type && !AUDIO_TYPES.includes(file.type)) {
-      setMusicError(t('music.invalidType'));
+    const normalized = normalizeAudioFile(file);
+    if (!normalized.ok) {
+      setMusicError(
+        normalized.error === 'tooLarge'
+          ? t('music.tooLarge', { max: MAX_AUDIO_SIZE_MB })
+          : normalized.error === 'empty'
+            ? t('music.emptyFile')
+            : t('music.invalidType'),
+      );
       return;
     }
-    if (file.size > MAX_AUDIO_SIZE_MB * 1024 * 1024) {
-      setMusicError(t('music.tooLarge', { max: MAX_AUDIO_SIZE_MB }));
-      return;
-    }
+
     if (musicPreview?.startsWith('blob:')) URL.revokeObjectURL(musicPreview);
-    const objectUrl = URL.createObjectURL(file);
-    setMusicFile(file);
+    const objectUrl = URL.createObjectURL(normalized.file);
+    setMusicFile(normalized.file);
     setMusicSavedUrl('');
     setMusicPreviewIsYouTube(false);
     setMusicLink('');
     setMusicRemove(false);
     setMusicError('');
     setMusicPreview(objectUrl);
-    setMusicMeta({ filename: file.name, duration: null, mimeType: file.type });
+    setMusicMeta({
+      filename: normalized.filename,
+      duration: null,
+      mimeType: normalized.mimeType,
+    });
 
-    const audio = new Audio();
-    audio.preload = 'metadata';
-    audio.src = objectUrl;
-    audio.onloadedmetadata = () => {
-      const value = audio.duration;
-      setMusicMeta((meta) => ({
-        ...(meta || {}),
-        duration: Number.isFinite(value) && value > 0 ? value : null,
-      }));
-    };
+    readAudioDuration(normalized.file).then((duration) => {
+      setMusicMeta((meta) =>
+        meta?.filename === normalized.filename
+          ? { ...meta, duration }
+          : meta,
+      );
+    });
   };
 
   const handleMusicLink = () => {
@@ -876,16 +869,27 @@ export default function EventForm({
         <p className="text-sm text-muted">{t('music.sectionHint')}</p>
 
         <div>
-          <label htmlFor="musicFile" className="label">
-            {t('music.import')}
-          </label>
           <input
             id="musicFile"
             type="file"
-            accept={AUDIO_TYPES.join(',')}
-            className="input"
-            onChange={(e) => handleMusicSelect(e.target.files?.[0])}
+            accept={AUDIO_ACCEPT}
+            className="hidden"
+            onChange={(e) => {
+              handleMusicSelect(e.target.files?.[0]);
+              e.target.value = '';
+            }}
           />
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <label htmlFor="musicFile" className="btn-primary w-full cursor-pointer sm:w-auto">
+              <Music size={15} />
+              {t('music.choose')}
+            </label>
+            <label htmlFor="musicFile" className="btn-outline w-full cursor-pointer sm:w-auto">
+              <FolderOpen size={15} />
+              {t('music.importFromFiles')}
+            </label>
+          </div>
+          <p className="mt-2 text-sm text-muted">{t('music.iosHint')}</p>
           <p className="mt-1 text-sm text-muted">{t('music.formats', { max: MAX_AUDIO_SIZE_MB })}</p>
         </div>
 

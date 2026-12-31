@@ -37,6 +37,32 @@
       "purpose": "maskable"
     }
   ],
+  "share_target": {
+    "action": "/share-target-audio",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        {
+          "name": "audio",
+          "accept": [
+            ".mp3",
+            ".m4a",
+            ".aac",
+            ".wav",
+            ".ogg",
+            ".webm",
+            "audio/mpeg",
+            "audio/mp4",
+            "audio/aac",
+            "audio/wav",
+            "audio/ogg",
+            "audio/webm"
+          ]
+        }
+      ]
+    }
+  },
   "shortcuts": [
     {
       "name": "Créer un événement",

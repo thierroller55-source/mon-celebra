@@ -79,6 +79,8 @@ export default function CreateEvent({ categorySlug: categorySlugProp }) {
       if (music?.file) {
         event = await eventService.uploadMusic(event._id, {
           file: music.file,
+          filename: music.filename,
+          mimeType: music.mimeType,
           duration: music.duration,
         });
       } else if (music?.url) {

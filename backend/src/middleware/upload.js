@@ -5,6 +5,7 @@ import { ApiError } from '../utils/ApiError.js';
 import {
   ALLOWED_ALBUM_IMAGE_EXT,
   ALLOWED_ALBUM_IMAGE_MIME,
+  ALLOWED_AUDIO_EXT,
   ALLOWED_AUDIO_MIME,
   ALLOWED_IMAGE_MIME,
   QUOTAS,
@@ -26,12 +27,29 @@ function fileFilter(req, file, cb) {
 }
 
 function audioFilter(req, file, cb) {
-  if (ALLOWED_AUDIO_MIME.includes(file.mimetype)) {
+  const mime = String(file.mimetype || '').split(';')[0].trim().toLowerCase();
+  const extension = path.extname(String(file.originalname || '')).toLowerCase();
+  const genericMime = ['', 'application/octet-stream', 'binary/octet-stream'].includes(mime);
+  const mimeAllowed = ALLOWED_AUDIO_MIME.includes(mime);
+  const extensionAllowed = ALLOWED_AUDIO_EXT.includes(extension);
+
+  // Les navigateurs mobiles peuvent envoyer un MIME vide/generique pour un
+  // fichier .m4a/.mp3 venant de Fichiers ou iCloud Drive : on laisse passer
+  // l'extension autorisee, puis le controlleur verifie la signature reelle.
+  if (mimeAllowed || (extensionAllowed && (genericMime || mime.startsWith('audio/')))) {
     return cb(null, true);
+  }
+  if (extension && !extensionAllowed) {
+    return cb(
+      ApiError.badRequest(
+        'Format audio non autorise. Formats acceptes : MP3, WAV, M4A, AAC, OGG, WebM.',
+        'INVALID_AUDIO_TYPE',
+      ),
+    );
   }
   return cb(
     ApiError.badRequest(
-      "Format audio non autorise. Formats acceptes : MP3, WAV, M4A, AAC, OGG.",
+      'Format audio non autorise. Formats acceptes : MP3, WAV, M4A, AAC, OGG, WebM.',
       'INVALID_AUDIO_TYPE',
     ),
   );
