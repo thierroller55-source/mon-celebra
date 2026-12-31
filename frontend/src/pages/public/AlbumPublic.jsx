@@ -106,16 +106,16 @@ export default function AlbumPublic() {
 
   const shareBatch = async (files) => {
     const nav = typeof navigator === 'undefined' ? null : navigator;
-    if (!nav?.canShare?.({ files })) {
-      if (files.length === 1) return false;
-      // iOS limite parfois le nombre de fichiers partageables d'un coup.
-      const half = Math.ceil(files.length / 2);
-      await shareBatch(files.slice(0, half));
-      await shareBatch(files.slice(half));
-      return true;
+    if (nav?.canShare?.({ files })) {
+      await nav.share({ files });
+      return 'shared';
     }
-    await nav.share({ files });
-    return true;
+    if (files.length <= 1) return 'unsupported';
+    // iOS limite parfois le nombre de fichiers partageables d'un coup.
+    const half = Math.ceil(files.length / 2);
+    const left = await shareBatch(files.slice(0, half));
+    const right = await shareBatch(files.slice(half));
+    return left === 'shared' || right === 'shared' ? 'shared' : 'unsupported';
   };
 
   const downloadSelection = async (photoIds = null) => {
@@ -166,13 +166,17 @@ export default function AlbumPublic() {
         if (!files.length) break;
 
         if (useShare) {
+          let shareResult = 'unsupported';
           try {
-            await shareBatch(files);
+            shareResult = await shareBatch(files);
           } catch (err) {
             if (err?.name === 'AbortError') {
               cancelled = true;
               break;
             }
+            shareResult = 'unsupported';
+          }
+          if (shareResult === 'unsupported') {
             // Partage indisponible (navigation depuis WhatsApp, restriction navigateur) :
             // on enregistre les fichiers directement a la place.
             for (const file of files) {
@@ -221,8 +225,13 @@ export default function AlbumPublic() {
         albumPhotoDownloadUrl(album.slug, photo._id, code),
         index,
       );
-      await shareBatch([file]);
-      setDownloadNotice('1/1 photo enregistrée dans Photos !');
+      const result = await shareBatch([file]);
+      if (result === 'unsupported') {
+        await saveFileDirect(file);
+        setDownloadNotice('1/1 photo téléchargée dans votre galerie !');
+      } else {
+        setDownloadNotice('1/1 photo enregistrée dans Photos !');
+      }
     } catch (err) {
       if (err?.name !== 'AbortError') setDownloadError(getErrorMessage(err));
     } finally {
